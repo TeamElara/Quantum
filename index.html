@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f7ee">
+  <meta name="description" content="An interactive four-week introduction to quantum computing by Team Elara.">
+  <title>Quantum in Four · Team Elara</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="shell masthead">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">✳</span> Quantum<span class="brand-muted">in Four</span></a>
+      <nav aria-label="Main navigation">
+        <a href="#roadmap">Roadmap</a>
+        <a class="button button-small" href="#lesson">Try the lab <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> An introduction to quantum computing</p>
+        <h1 id="hero-title">Learn quantum<br>in <em>four weeks.</em></h1>
+        <p>Start with a single qubit. Finish with a quantum circuit you built yourself.</p>
+        <div class="hero-actions">
+          <a class="button" href="#lesson">Start the first lesson <span aria-hidden="true">↗</span></a>
+          <a class="secondary-link" href="#roadmap">View roadmap <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <canvas id="qubit-art" aria-hidden="true"></canvas>
+        <span class="figure-tag" aria-hidden="true"><span class="dot"></span> QUBIT / STATE SPACE</span>
+        <figcaption>The Bloch sphere represents the state of one qubit.</figcaption>
+      </figure>
+    </section>
+    <section id="roadmap" class="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">The curriculum</p><h2 id="roadmap-title">Your four-week roadmap</h2></div>
+        <p>Build up from measurement to your first two-qubit circuit.</p>
+      </div>
+      <div class="weeks">
+        <article class="week week-live">
+          <p class="week-meta">Week 01 <span id="lesson-status">Lab open</span></p>
+          <h3>Your first qubit</h3><p>Prepare a qubit, put it in superposition, and measure the result.</p>
+          <a href="#lesson">Open lesson <span aria-hidden="true">↗</span></a>
+        </article>
+        <article class="week">
+          <p class="week-meta">Week 02</p><h3>Quantum gates</h3><p>Combine gates and explore how interference changes measurement outcomes.</p>
+          <span class="week-outcome">Goal · Build a gate sequence</span>
+        </article>
+        <article class="week">
+          <p class="week-meta">Week 03</p><h3>Two qubits</h3><p>Use a controlled gate and explore how two qubits can become entangled.</p>
+          <span class="week-outcome">Goal · Prepare a Bell state</span>
+        </article>
+        <article class="week">
+          <p class="week-meta">Week 04</p><h3>Build a circuit</h3><p>Design a two-qubit experiment, predict its output, and explain your results.</p>
+          <span class="week-outcome">Goal · Present your experiment</span>
+        </article>
+      </div>
+    </section>
+    <section id="lesson" class="lesson" aria-labelledby="lesson-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Week 01 · Interactive lesson</p><h2 id="lesson-title">Meet your first qubit</h2></div>
+        <p>Start in |0⟩. An X gate flips |0⟩ and |1⟩. An H gate puts either basis state into a superposition with equal chances of measuring 0 or 1.</p>
+      </div>
+      <div class="lab">
+        <div class="lab-main">
+          <div class="lab-title"><h3>Circuit builder</h3><span class="sim-label"><span class="dot"></span> Local simulator</span></div>
+          <p class="lab-help">Add gates from left to right, then measure 100 fresh runs of the circuit.</p>
+          <div id="circuit" class="circuit" role="img" aria-label="Qubit starts in zero with no gates"></div>
+          <div class="gate-controls" aria-label="Circuit controls">
+            <button type="button" class="gate-button" id="add-x"><strong>X</strong> Flip</button>
+            <button type="button" class="gate-button" id="add-h"><strong>H</strong> Hadamard</button>
+            <button type="button" class="text-button" id="undo">Undo</button>
+            <button type="button" class="text-button" id="reset">Reset</button>
+          </div>
+          <button class="button run" type="button" id="run">Measure 100 times <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="lab-results" aria-live="polite" aria-atomic="true">
+          <h3>Measurement results</h3>
+          <p class="result-detail" id="result-detail">Run the circuit to sample its outcomes.</p>
+          <div class="result"><span>|0⟩</span><progress id="bar-zero" value="0" max="100" aria-label="Zero outcomes"></progress><strong id="count-zero">—</strong></div>
+          <div class="result"><span>|1⟩</span><progress id="bar-one" value="0" max="100" aria-label="One outcomes"></progress><strong id="count-one">—</strong></div>
+          <p id="expected" class="expected"></p>
+        </div>
+      </div>
+      <form id="challenge" class="challenge">
+        <fieldset>
+          <legend>Quick check</legend>
+          <p>What happens if you start in |0⟩ and apply two H gates in a row?</p>
+          <div class="answer-options">
+            <label><input type="radio" name="answer" value="zero" required> Always measure 0</label>
+            <label><input type="radio" name="answer" value="one"> Always measure 1</label>
+            <label><input type="radio" name="answer" value="split"> About half 0 and half 1</label>
+          </div>
+        </fieldset>
+        <button class="button button-small" type="submit">Check answer</button>
+        <p id="feedback" class="feedback" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Quantum in Four · Team Elara</span><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
