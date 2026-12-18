@@ -1,8 +1,12 @@
-# Quantum in Four
+# One Month homepage and Quantum in Four
+
+Open `index.html` in a browser for the One Month homepage replica. Its styles, fonts, and artwork are included locally in `one-month-assets`. Course, account, and footer links use the original site.
+
+## Quantum prototype
 
 Team Elara's hackathon prototype for a four-week introduction to quantum computing. The homepage lists the courses. Quantum Computing Foundations has a dedicated syllabus and a playable Week 1 lesson. Weeks 2–4 describe the planned curriculum.
 
-Open `index.html` in a browser. The prototype runs locally without a build step, sign-in, or external API.
+Open `quantum.html` in a browser for the quantum prototype. It runs locally without a build step, sign-in, or external API.
 
 ## Demo
 
