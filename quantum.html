@@ -3,90 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1728">
-  <meta name="description" content="Learn quantum computing from scratch with self-paced courses and browser-based labs by Team Elara.">
-  <title>Quantum in Four · Learn quantum computing</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>Quantum in Four</title>
   <script>
-    function redirectOldCourseLink() {
-      if (location.hash === '#roadmap' || location.hash === '#lesson') {
-        location.replace('course.html' + location.hash);
-      }
-    }
-    redirectOldCourseLink();
-    window.addEventListener('hashchange', redirectOldCourseLink);
+    const destination = location.hash || '#home';
+    location.replace('index.html' + (destination === '#top' ? '#home' : destination));
   </script>
 </head>
-<body>
-  <header class="site-header" id="top">
-    <div class="shell masthead">
-      <a class="brand" href="quantum.html" aria-current="page"><span class="brand-mark" aria-hidden="true">✳</span> Quantum <span class="brand-muted">in Four</span></a>
-      <nav aria-label="Main navigation">
-        <a href="#courses">Courses</a>
-        <a class="button button-small" href="course.html#lesson">Try the lab <span aria-hidden="true">↗</span></a>
-      </nav>
-    </div>
-  </header>
-  <main>
-    <section class="home-hero" aria-labelledby="hero-title">
-      <div class="shell hero-content">
-        <p class="eyebrow"><span class="dot"></span> Beginner-friendly <span class="meta-divider">/</span> Self-paced</p>
-        <h1 id="hero-title">Your first month in<br><em>quantum computing.</em></h1>
-        <p class="home-intro">Start with one qubit. In four weeks, work your way up to a quantum circuit you can build and explain yourself.</p>
-        <div class="hero-actions">
-          <a class="button" href="course.html">Get started <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="#courses">Browse courses <span aria-hidden="true">↓</span></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="shell catalog" id="courses" aria-labelledby="courses-title">
-      <div class="section-heading">
-        <h2 id="courses-title">Quantum computing courses</h2>
-        <p>Start with the foundations and see what you can learn next.</p>
-      </div>
-      <div class="course-grid">
-        <article class="course-card">
-          <a class="course-card-link" href="course.html" aria-labelledby="foundations-title">
-            <div class="course-cover cover-qubit" aria-hidden="true">
-              <div class="state-sphere"><span></span></div>
-              <span class="cover-coordinate">|ψ⟩</span>
-            </div>
-            <div class="course-card-body">
-              <p class="card-meta"><span class="dot"></span> Available <span>·</span> 4 weeks</p>
-              <h3 id="foundations-title">Quantum Computing Foundations</h3>
-              <p>Explore qubits, superposition and measurement in an interactive browser lab.</p>
-              <span class="card-cta">View course <span aria-hidden="true">↗</span></span>
-            </div>
-          </a>
-        </article>
-        <article class="course-card">
-          <div class="course-cover cover-circuit" aria-hidden="true">
-            <div class="cover-circuit-wire"><span>H</span><i></i></div>
-            <div class="cover-circuit-wire"><b>⊕</b></div>
-          </div>
-          <div class="course-card-body">
-            <p class="card-meta">Planned course</p>
-            <h3>Quantum Circuits</h3>
-            <p>Connect gates, measure multiple qubits, and explore entanglement.</p>
-          </div>
-        </article>
-        <article class="course-card">
-          <div class="course-cover cover-algorithms" aria-hidden="true">
-            <div class="cover-chart"><i></i><i></i><i></i><i></i></div>
-          </div>
-          <div class="course-card-body">
-            <p class="card-meta">Planned course</p>
-            <h3>Quantum Algorithms</h3>
-            <p>See how interference helps quantum programs find patterns and solutions.</p>
-          </div>
-        </article>
-      </div>
-    </section>
-  </main>
-  <footer class="shell footer">
-    <a class="footer-brand" href="quantum.html">Quantum in Four <span>by Team Elara</span></a>
-    <a href="course.html#roadmap">Course syllabus</a>
-  </footer>
-</body>
+<body><a href="index.html#home">Open Quantum in Four</a></body>
 </html>

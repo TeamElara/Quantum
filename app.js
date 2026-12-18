@@ -74,20 +74,39 @@ renderCircuit();
 const challenge = document.querySelector('#challenge');
 const feedback = document.querySelector('#feedback');
 const lessonStatus = document.querySelector('#lesson-status');
-const progressKey = 'quantum-in-four:first-qubit';
+const courseStatus = document.querySelector('#course-status');
+const guestKey = 'quantum-in-four:first-qubit';
+let progressKey;
 
-try {
-  if (localStorage.getItem(progressKey) === 'complete') lessonStatus.textContent = 'Complete';
-} catch {
-  // The lesson still works in browsers that block local storage.
+function renderProgress(complete) {
+  lessonStatus.textContent = complete ? 'Complete' : 'Available';
+  courseStatus.textContent = complete ? 'Week 1 complete' : 'Start here';
 }
+
+function loadProgress() {
+  progressKey = activeName ? guestKey + ':' + activeName.toLowerCase() : guestKey;
+  try {
+    renderProgress(localStorage.getItem(progressKey) === 'complete');
+  } catch {
+    renderProgress(false);
+  }
+}
+
+loadProgress();
+window.addEventListener('profilechange', () => {
+  gates.length = 0;
+  renderCircuit();
+  challenge.reset();
+  feedback.textContent = '';
+  loadProgress();
+});
 
 challenge.addEventListener('change', () => { feedback.textContent = ''; });
 challenge.addEventListener('submit', (event) => {
   event.preventDefault();
   if (new FormData(challenge).get('answer') === 'zero') {
     feedback.textContent = 'Correct. Applying H twice returns the qubit to |0⟩. Try it in the circuit builder.';
-    lessonStatus.textContent = 'Complete';
+    renderProgress(true);
     try { localStorage.setItem(progressKey, 'complete'); } catch { /* Current page still shows completion. */ }
   } else {
     feedback.textContent = 'Try again. Add H twice and compare the result with a circuit that has only one H.';
@@ -108,11 +127,11 @@ function drawQubit() {
   const radius = Math.min(width, height) * 0.32;
 
   const halo = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius * 2);
-  halo.addColorStop(0, '#214a58');
-  halo.addColorStop(1, '#0d1b2e');
+  halo.addColorStop(0, '#49325f');
+  halo.addColorStop(1, '#111116');
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#3c667a';
+  ctx.fillStyle = '#544164';
   for (let x = 14; x < width; x += 18) {
     for (let y = 14; y < height; y += 18) ctx.fillRect(x, y, 1, 1);
   }
@@ -125,16 +144,16 @@ function drawQubit() {
   }
 
   ctx.lineWidth = 1;
-  ellipse(radius, radius, 0, '#a9eadf');
-  for (const tilt of [-0.72, 0, 0.72]) ellipse(radius * 0.37, radius, tilt, '#6a9ca8');
+  ellipse(radius, radius, 0, '#d2c6ff');
+  for (const tilt of [-0.72, 0, 0.72]) ellipse(radius * 0.37, radius, tilt, '#9579b2');
   for (const latitude of [-0.55, 0, 0.55]) {
     const span = Math.sqrt(1 - latitude ** 2) * radius;
-    ellipse(span, span * 0.23, 0, '#6a9ca8', radius * latitude);
+    ellipse(span, span * 0.23, 0, '#9579b2', radius * latitude);
   }
   ctx.beginPath();
   ctx.moveTo(centerX, centerY - radius * 1.12);
   ctx.lineTo(centerX, centerY + radius * 1.12);
-  ctx.strokeStyle = '#76adba';
+  ctx.strokeStyle = '#a58fbd';
   ctx.stroke();
   ctx.font = '13px Consolas, monospace';
   ctx.textAlign = 'center';
@@ -147,19 +166,56 @@ function drawQubit() {
   ctx.beginPath();
   ctx.moveTo(centerX, centerY);
   ctx.lineTo(endX, endY);
-  ctx.strokeStyle = '#89efd2';
+  ctx.strokeStyle = '#dfc4ff';
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(endX, endY, 5, 0, Math.PI * 2);
-  ctx.fillStyle = '#89efd2';
-  ctx.shadowColor = '#89efd2';
+  ctx.fillStyle = '#dfc4ff';
+  ctx.shadowColor = '#dfc4ff';
   ctx.shadowBlur = 17;
   ctx.fill();
   ctx.shadowBlur = 0;
 }
 
 if (ctx) {
-  drawQubit();
   window.addEventListener('resize', drawQubit);
 }
+
+const home = document.querySelector('#home');
+const foundations = document.querySelector('#foundations');
+const preview = document.querySelector('#preview');
+
+function showPage() {
+  const route = location.hash.slice(1);
+  const inCourse = ['foundations', 'roadmap', 'lesson'].includes(route);
+  home.hidden = inCourse;
+  foundations.hidden = !inCourse;
+  document.title = inCourse
+    ? 'Quantum Computing Foundations · Quantum in Four'
+    : 'Learn quantum in four weeks · Quantum in Four';
+  if (preview.open) preview.close();
+  setMenuOpen(false);
+  if (inCourse && ctx) drawQubit();
+  if (['courses', 'roadmap', 'lesson'].includes(route)) {
+    document.getElementById(route).scrollIntoView();
+  } else {
+    window.scrollTo(0, 0);
+  }
+}
+
+const summaries = {
+  circuits: 'This course will cover circuit diagrams, controlled gates and Bell states. You can already try X and H gates in the Foundations lab.',
+  algorithms: 'This course will explore how a quantum program uses interference to amplify a desired result. Start with the two-H experiment in Foundations.'
+};
+
+for (const card of document.querySelectorAll('[data-preview]')) {
+  card.addEventListener('click', () => {
+    document.querySelector('#preview-title').textContent = card.querySelector('h3').textContent;
+    document.querySelector('#preview-summary').textContent = summaries[card.dataset.preview];
+    preview.showModal();
+  });
+}
+
+window.addEventListener('hashchange', showPage);
+showPage();

@@ -1,12 +1,10 @@
-# One Month homepage and Quantum in Four
+# Quantum in Four
 
-Open `index.html` in a browser for the One Month homepage replica. Its styles, fonts, and artwork are included locally in `one-month-assets`. Course, account, and footer links use the original site.
+Open `index.html` directly in a browser to use Team Elara’s quantum learning prototype offline. The homepage, syllabus, profiles and lab share this file so browser storage works across views. The earlier `quantum.html` and `course.html` links still open their corresponding views.
 
-## Quantum prototype
+**Sign Up** creates a browser-local username and PIN. **Log In** reopens that profile in the same browser. Signing out returns to guest progress. Profiles are a convenience for a local demo, and clearing site data removes them. All lessons are also available as a guest.
 
-Team Elara's hackathon prototype for a four-week introduction to quantum computing. The homepage lists the courses. Quantum Computing Foundations has a dedicated syllabus and a playable Week 1 lesson. Weeks 2–4 describe the planned curriculum.
-
-Open `quantum.html` in a browser for the quantum prototype. It runs locally without a build step, sign-in, or external API.
+**Get started** opens Quantum Computing Foundations. Week 1 includes a working simulation and quiz. Weeks 2–4 are syllabus previews. The two additional course cards preview planned topics.
 
 ## Demo
 
