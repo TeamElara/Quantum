@@ -113,4 +113,6 @@ progress::-moz-progress-bar { background: var(--lime); }
   .week { padding: 13px; min-height: 185px; }
   .week-meta { flex-wrap: wrap; }
   .week h3 { font-size: 1.12rem; }
+  .circuit { gap: 4px; }
+  .circuit-part { min-width: 24px; }
 }
