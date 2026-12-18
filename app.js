@@ -108,11 +108,11 @@ function drawQubit() {
   const radius = Math.min(width, height) * 0.32;
 
   const halo = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius * 2);
-  halo.addColorStop(0, '#334b2b');
-  halo.addColorStop(1, '#1b221c');
+  halo.addColorStop(0, '#214a58');
+  halo.addColorStop(1, '#0d1b2e');
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#53694d';
+  ctx.fillStyle = '#3c667a';
   for (let x = 14; x < width; x += 18) {
     for (let y = 14; y < height; y += 18) ctx.fillRect(x, y, 1, 1);
   }
@@ -125,20 +125,20 @@ function drawQubit() {
   }
 
   ctx.lineWidth = 1;
-  ellipse(radius, radius, 0, '#bcdb85');
-  for (const tilt of [-0.72, 0, 0.72]) ellipse(radius * 0.37, radius, tilt, '#759764');
+  ellipse(radius, radius, 0, '#a9eadf');
+  for (const tilt of [-0.72, 0, 0.72]) ellipse(radius * 0.37, radius, tilt, '#6a9ca8');
   for (const latitude of [-0.55, 0, 0.55]) {
     const span = Math.sqrt(1 - latitude ** 2) * radius;
-    ellipse(span, span * 0.23, 0, '#759764', radius * latitude);
+    ellipse(span, span * 0.23, 0, '#6a9ca8', radius * latitude);
   }
   ctx.beginPath();
   ctx.moveTo(centerX, centerY - radius * 1.12);
   ctx.lineTo(centerX, centerY + radius * 1.12);
-  ctx.strokeStyle = '#9db77b';
+  ctx.strokeStyle = '#76adba';
   ctx.stroke();
   ctx.font = '13px Consolas, monospace';
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#dfeccc';
+  ctx.fillStyle = '#e3f7fc';
   ctx.fillText('|0⟩', centerX, centerY - radius * 1.16);
   ctx.fillText('|1⟩', centerX, centerY + radius * 1.24);
 
@@ -147,13 +147,13 @@ function drawQubit() {
   ctx.beginPath();
   ctx.moveTo(centerX, centerY);
   ctx.lineTo(endX, endY);
-  ctx.strokeStyle = '#dcfa7e';
+  ctx.strokeStyle = '#89efd2';
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(endX, endY, 5, 0, Math.PI * 2);
-  ctx.fillStyle = '#dcfa7e';
-  ctx.shadowColor = '#dcfa7e';
+  ctx.fillStyle = '#89efd2';
+  ctx.shadowColor = '#89efd2';
   ctx.shadowBlur = 17;
   ctx.fill();
   ctx.shadowBlur = 0;

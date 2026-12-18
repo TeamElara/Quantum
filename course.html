@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1728">
+  <meta name="description" content="Four self-paced weeks of beginner quantum computing. Start with an interactive one-qubit lab.">
+  <title>Quantum Computing Foundations · Quantum in Four</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body class="course-page">
+  <header class="site-header" id="top">
+    <div class="shell masthead">
+      <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">✳</span> Quantum <span class="brand-muted">in Four</span></a>
+      <nav aria-label="Main navigation">
+        <a href="index.html#courses">Courses</a>
+        <a href="#roadmap">Syllabus</a>
+        <a class="button button-small" href="#lesson">Start learning <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="course-hero" aria-labelledby="course-title">
+      <div>
+        <a class="back-link" href="index.html#courses">← All courses</a>
+        <p class="eyebrow course-meta">4 weeks <span>·</span> Self-paced <span>·</span> Beginner</p>
+        <h1 id="course-title">Quantum Computing Foundations</h1>
+        <p class="course-intro">Learn how qubits behave by building and running your own circuits. Start with a single qubit and work toward a two-qubit experiment.</p>
+        <div class="hero-actions">
+          <a class="button" href="#lesson">Start the first lesson <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#roadmap">See the syllabus <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <figure class="hero-art">
+        <canvas id="qubit-art" aria-hidden="true"></canvas>
+        <figcaption>The Bloch sphere represents the state of one qubit.</figcaption>
+      </figure>
+    </section>
+
+    <section class="syllabus" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="syllabus-intro">
+        <h2 id="roadmap-title">Course syllabus</h2>
+        <p>Each week ends with a small experiment you can explain in your own words.</p>
+      </div>
+      <div class="weeks">
+        <details class="week" open>
+          <summary><span class="week-number">Week 01</span><strong>Your first qubit</strong><span class="lesson-status" id="lesson-status">Available</span></summary>
+          <div class="week-content">
+            <p>Prepare a qubit, put it in superposition, and measure the result.</p>
+            <a class="text-link" href="#lesson">Open interactive lesson <span aria-hidden="true">↗</span></a>
+          </div>
+        </details>
+        <details class="week">
+          <summary><span class="week-number">Week 02</span><strong>Quantum gates</strong><span class="lesson-status planned">Planned</span></summary>
+          <div class="week-content"><p>Combine gates and explore how interference changes measurement outcomes. The goal is to build a short gate sequence and predict its output.</p></div>
+        </details>
+        <details class="week">
+          <summary><span class="week-number">Week 03</span><strong>Two qubits</strong><span class="lesson-status planned">Planned</span></summary>
+          <div class="week-content"><p>Use a controlled gate and explore entanglement. The goal is to prepare a Bell state and inspect its correlated outcomes.</p></div>
+        </details>
+        <details class="week">
+          <summary><span class="week-number">Week 04</span><strong>Build a circuit</strong><span class="lesson-status planned">Planned</span></summary>
+          <div class="week-content"><p>Design a two-qubit experiment, predict its output, and explain the measurement results as your final project.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section id="lesson" class="lesson" aria-labelledby="lesson-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Week 01 · Interactive lesson</p><h2 id="lesson-title">Meet your first qubit</h2></div>
+        <p>Start in |0⟩. An X gate flips |0⟩ and |1⟩. An H gate puts either basis state into a superposition with equal chances of measuring 0 or 1.</p>
+      </div>
+      <div class="lab">
+        <div class="lab-main">
+          <div class="lab-title"><h3>Circuit builder</h3><span class="sim-label"><span class="dot"></span> Local simulator</span></div>
+          <p class="lab-help">Add gates from left to right, then measure 100 fresh runs of the circuit.</p>
+          <div id="circuit" class="circuit" role="img" aria-label="Qubit starts in zero with no gates"></div>
+          <div class="gate-controls" aria-label="Circuit controls">
+            <button type="button" class="gate-button" id="add-x"><strong>X</strong> Flip</button>
+            <button type="button" class="gate-button" id="add-h"><strong>H</strong> Hadamard</button>
+            <button type="button" class="text-button" id="undo">Undo</button>
+            <button type="button" class="text-button" id="reset">Reset</button>
+          </div>
+          <button class="button run" type="button" id="run">Measure 100 times <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="lab-results" aria-live="polite" aria-atomic="true">
+          <h3>Measurement results</h3>
+          <p class="result-detail" id="result-detail">Run the circuit to sample its outcomes.</p>
+          <div class="result"><span>|0⟩</span><progress id="bar-zero" value="0" max="100" aria-label="Zero outcomes"></progress><strong id="count-zero">—</strong></div>
+          <div class="result"><span>|1⟩</span><progress id="bar-one" value="0" max="100" aria-label="One outcomes"></progress><strong id="count-one">—</strong></div>
+          <p id="expected" class="expected"></p>
+        </div>
+      </div>
+      <form id="challenge" class="challenge">
+        <fieldset>
+          <legend>Quick check</legend>
+          <p>What happens if you start in |0⟩ and apply two H gates in a row?</p>
+          <div class="answer-options">
+            <label><input type="radio" name="answer" value="zero" required> Always measure 0</label>
+            <label><input type="radio" name="answer" value="one"> Always measure 1</label>
+            <label><input type="radio" name="answer" value="split"> About half 0 and half 1</label>
+          </div>
+        </fieldset>
+        <button class="button button-small" type="submit">Check answer</button>
+        <p id="feedback" class="feedback" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <a class="footer-brand" href="index.html">Quantum in Four <span>by Team Elara</span></a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>
