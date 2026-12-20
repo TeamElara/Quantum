@@ -8,6 +8,12 @@ Team Elara's hackathon prototype for a four-week introduction to quantum computi
 
 Open `quantum.html` in a browser for the quantum prototype. It runs locally without a build step, sign-in, or external API.
 
+## Learning resources
+
+`resources.html` is a filterable library of 53 quantum learning resources: courses, books and notes, labs and games, SDKs and real hardware, school and teacher materials, frameworks, and community programs. The list merges two research passes (Claude and Gemini), de-duplicated and link-checked in December 2026. Edit the entries in `resources-data.js`. An entry with a `week` number also appears under "Go deeper" in that week of the course syllabus.
+
+Licence notes on each card show when material can be reused. Where none is shown, link to the resource rather than copying it.
+
 ## Demo
 
 1. Choose **Get started**, open the first lesson, and measure the empty circuit. All 100 runs should return `0`.

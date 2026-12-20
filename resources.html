@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1728">
+  <meta name="description" content="A curated library of free and paid quantum computing courses, books, labs, hardware access and teaching materials.">
+  <title>Learning resources · Quantum in Four</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="resources-data.js" defer></script>
+  <script src="resources.js" defer></script>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="shell masthead">
+      <a class="brand" href="quantum.html"><span class="brand-mark" aria-hidden="true">✳</span> Quantum <span class="brand-muted">in Four</span></a>
+      <nav aria-label="Main navigation">
+        <a href="quantum.html#courses">Courses</a>
+        <a href="resources.html" aria-current="page">Resources</a>
+        <a class="button button-small" href="course.html#lesson">Try the lab <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="library-hero" aria-labelledby="library-title">
+      <p class="eyebrow">Learning resources</p>
+      <h1 id="library-title">Go further with quantum</h1>
+      <p class="course-intro">Courses, books, labs, real quantum hardware and teaching materials from around the world, chosen to take you past this course. Most are free.</p>
+    </section>
+
+    <section class="library" aria-label="Resource library">
+      <form class="library-filters" id="library-filters" role="search">
+        <label class="search-field">
+          <span class="visually-hidden">Search resources</span>
+          <input type="search" id="resource-search" placeholder="Search by name, provider or topic" autocomplete="off">
+        </label>
+        <div class="filter-row">
+          <label>Level
+            <select id="resource-level">
+              <option value="">All levels</option>
+              <option>Beginner</option>
+              <option>Intermediate</option>
+              <option>Advanced</option>
+              <option>Educators</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="resource-free"> Free only</label>
+        </div>
+        <div class="category-chips" id="category-chips" role="group" aria-label="Category"></div>
+      </form>
+      <p class="library-count" id="library-count" role="status"></p>
+      <div class="resource-grid" id="resource-list"></div>
+      <noscript><p class="library-count">Turn on JavaScript to browse the resource library.</p></noscript>
+      <p class="library-note">Links and prices were checked in December 2026. Licence notes show when you may reuse material; where none is shown, link to it rather than copying it.</p>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <a class="footer-brand" href="quantum.html">Quantum in Four <span>by Team Elara</span></a>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+</body>
+</html>
