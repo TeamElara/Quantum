@@ -51,6 +51,8 @@ function renderCircuit() {
   countZero.textContent = countOne.textContent = '—';
   barZero.value = barOne.value = 0;
   expected.textContent = '';
+  // The live Bloch sphere in the lab (sphere.js) follows the circuit.
+  document.dispatchEvent(new CustomEvent('circuit:change', { detail: { gates: [...gates] } }));
 }
 
 addX.addEventListener('click', () => { gates.push('X'); renderCircuit(); });
@@ -93,74 +95,3 @@ challenge.addEventListener('submit', (event) => {
     feedback.textContent = 'Try again. Add H twice and compare the result with a circuit that has only one H.';
   }
 });
-
-const canvas = document.querySelector('#qubit-art');
-const ctx = canvas.getContext('2d');
-
-function drawQubit() {
-  const { width, height } = canvas.getBoundingClientRect();
-  const scale = window.devicePixelRatio || 1;
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
-  ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  const centerX = width * 0.5;
-  const centerY = height * 0.5;
-  const radius = Math.min(width, height) * 0.32;
-
-  const halo = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius * 2);
-  halo.addColorStop(0, 'rgba(143, 124, 247, 0.22)');
-  halo.addColorStop(1, 'rgba(21, 21, 22, 0)');
-  ctx.fillStyle = halo;
-  ctx.clearRect(0, 0, width, height);
-  ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
-  for (let x = 14; x < width; x += 18) {
-    for (let y = 14; y < height; y += 18) ctx.fillRect(x, y, 1, 1);
-  }
-
-  function ellipse(horizontal, vertical, rotation, ink, offset = 0) {
-    ctx.beginPath();
-    ctx.ellipse(centerX, centerY + offset, horizontal, vertical, rotation, 0, Math.PI * 2);
-    ctx.strokeStyle = ink;
-    ctx.stroke();
-  }
-
-  ctx.lineWidth = 1;
-  ellipse(radius, radius, 0, '#d8d8dc');
-  for (const tilt of [-0.72, 0, 0.72]) ellipse(radius * 0.37, radius, tilt, 'rgba(237, 237, 237, 0.28)');
-  for (const latitude of [-0.55, 0, 0.55]) {
-    const span = Math.sqrt(1 - latitude ** 2) * radius;
-    ellipse(span, span * 0.23, 0, 'rgba(237, 237, 237, 0.28)', radius * latitude);
-  }
-  ctx.beginPath();
-  ctx.moveTo(centerX, centerY - radius * 1.12);
-  ctx.lineTo(centerX, centerY + radius * 1.12);
-  ctx.strokeStyle = 'rgba(237, 237, 237, 0.45)';
-  ctx.stroke();
-  ctx.font = '13px ui-monospace, Menlo, Consolas, monospace';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#ededed';
-  ctx.fillText('|0⟩', centerX, centerY - radius * 1.16);
-  ctx.fillText('|1⟩', centerX, centerY + radius * 1.24);
-
-  const endX = centerX + radius * 0.74;
-  const endY = centerY - radius * 0.58;
-  ctx.beginPath();
-  ctx.moveTo(centerX, centerY);
-  ctx.lineTo(endX, endY);
-  ctx.strokeStyle = '#e9a83e';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(endX, endY, 5, 0, Math.PI * 2);
-  ctx.fillStyle = '#ef6b6b';
-  ctx.shadowColor = '#ef6b6b';
-  ctx.shadowBlur = 17;
-  ctx.fill();
-  ctx.shadowBlur = 0;
-}
-
-if (ctx) {
-  drawQubit();
-  window.addEventListener('resize', drawQubit);
-}

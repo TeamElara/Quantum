@@ -19,21 +19,25 @@
   </script>
   <script src="resources-data.js" defer></script>
   <script src="resources.js" defer></script>
+  <script src="sphere.js" defer></script>
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 16 16"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.7h2.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
+  <div class="gridlines" aria-hidden="true"><div class="shell grid12"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 
   <header class="site-header" id="top">
-    <div class="shell masthead">
+    <div class="shell grid12 masthead">
       <a class="brand" href="quantum.html" aria-current="page">
         <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#ededed"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#0d0d0e" stroke-width="1.6"/><ellipse cx="14" cy="14" rx="7.5" ry="2.6" fill="none" stroke="#0d0d0e" stroke-width="1.1" opacity=".5"/><circle cx="19.4" cy="8.8" r="2.5" fill="#ef6b6b"/></svg>
         Quantum <span class="brand-muted">in Four</span>
       </a>
       <nav aria-label="Main navigation">
+        <a href="#weeks">Weeks</a>
         <a href="#courses">Courses</a>
         <a href="resources.html">Resources</a>
         <a class="button button-small" href="course.html#lesson">Try the lab <svg class="icon"><use href="#i-arrow"/></svg></a>
@@ -42,51 +46,93 @@
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="hero-title">
+    <section class="hero hero-home" aria-labelledby="hero-title">
       <div class="hero-glow" aria-hidden="true"></div>
-      <div class="shell hero-content">
-        <a class="pill" href="resources.html"><span class="pill-dot" aria-hidden="true"></span> <span>New: <span data-resource-total>53</span> <span class="pill-long">hand-picked </span>learning resources</span> <span class="pill-link">Explore <svg class="icon"><use href="#i-chevron"/></svg></span></a>
-        <h1 id="hero-title">Your first month in quantum computing. <span class="tone">Start with one qubit. In four weeks, build a circuit you can explain yourself.</span></h1>
-        <div class="hero-actions">
-          <a class="button button-bar" href="course.html">Get started <svg class="icon"><use href="#i-chevron"/></svg></a>
-          <a class="button button-ghost" href="#courses">Browse courses <svg class="icon"><use href="#i-down"/></svg></a>
+      <div class="shell grid12 hero-grid">
+        <div class="hero-copy">
+          <a class="pill" href="resources.html"><span class="pill-dot" aria-hidden="true"></span> <span>New: <span data-resource-total>53</span> <span class="pill-long">hand-picked </span>learning resources</span> <span class="pill-link">Explore <svg class="icon"><use href="#i-chevron"/></svg></span></a>
+          <h1 id="hero-title">Your first month in quantum computing.</h1>
+          <p class="lede">Start with one qubit. Press <b>H</b> to put it in superposition, then measure it. In four weeks, you’ll build a circuit you can explain yourself.</p>
+          <div class="hero-actions">
+            <a class="button button-bar" href="course.html">Get started <svg class="icon"><use href="#i-chevron"/></svg></a>
+            <a class="button button-ghost" href="#courses">Browse courses <svg class="icon"><use href="#i-down"/></svg></a>
+          </div>
+        </div>
+
+        <div class="qubit-stage">
+          <div class="stage-frame">
+            <span class="stage-corner" aria-hidden="true">Live qubit · drag to rotate</span>
+            <canvas id="hero-sphere" role="img" aria-label="A Bloch sphere showing the state of one qubit. Drag to rotate it."></canvas>
+          </div>
+          <div class="console">
+            <p class="ket" aria-label="Current state"><span class="ket-psi">|ψ⟩</span> = <span id="hero-alpha">1.00</span>|0⟩ <span id="hero-sign">+</span> <span id="hero-beta">0.00</span>|1⟩</p>
+            <div class="probs">
+              <div class="prob"><span>P(0)</span><i id="hero-p0-bar" style="--p: 1"></i><strong id="hero-p0">100%</strong></div>
+              <div class="prob"><span>P(1)</span><i id="hero-p1-bar" style="--p: 0"></i><strong id="hero-p1">0%</strong></div>
+            </div>
+            <div class="console-controls" role="group" aria-label="Qubit controls">
+              <button type="button" class="key" data-gate="H" aria-label="Apply H gate"><b>H</b><span>Hadamard</span></button>
+              <button type="button" class="key" data-gate="X" aria-label="Apply X gate"><b>X</b><span>Flip</span></button>
+              <button type="button" class="key key-measure" id="hero-measure">Measure</button>
+              <button type="button" class="key key-icon" id="hero-reset" aria-label="Reset to zero"><svg class="icon"><use href="#i-reset"/></svg></button>
+            </div>
+            <div class="shot-row">
+              <ol class="shots" id="hero-shots" aria-label="Recent measurements"></ol>
+              <span class="tally" id="hero-tally">No measurements yet</span>
+            </div>
+            <p class="visually-hidden" id="hero-live" aria-live="polite"></p>
+          </div>
         </div>
       </div>
+    </section>
 
-      <ol class="shell frieze" aria-label="The four weeks of Quantum Computing Foundations">
+    <section class="band" id="weeks" aria-labelledby="weeks-title">
+      <div class="shell grid12 band-head">
+        <p class="band-label" aria-hidden="true">The course</p>
+        <h2 id="weeks-title" class="statement">Four weeks, one idea at a time. <span class="tone">Each week ends with a small experiment you can explain in your own words.</span></h2>
+      </div>
+      <ol class="shell grid12 frieze">
         <li style="--i: 0">
           <a href="course.html#lesson">
-            <span class="frieze-meta"><span>Week 1</span> Your first qubit</span>
+            <span class="frieze-num">01</span>
             <svg class="frieze-art" viewBox="0 0 200 150" aria-hidden="true"><circle class="shape" cx="100" cy="75" r="70" fill="var(--coral)"/><circle class="shape" cx="128" cy="47" r="16" fill="var(--page)"/></svg>
+            <span class="frieze-title">Your first qubit</span>
+            <span class="frieze-status">Available now</span>
           </a>
         </li>
         <li style="--i: 1">
           <a href="course.html#roadmap">
-            <span class="frieze-meta"><span>Week 2</span> Quantum gates</span>
+            <span class="frieze-num">02</span>
             <svg class="frieze-art" viewBox="0 0 200 150" aria-hidden="true"><rect class="shape" x="0" y="5" width="200" height="64" fill="var(--orange)"/><rect class="shape" x="0" y="81" width="200" height="64" fill="var(--orange)"/><rect class="shape" x="70" y="27" width="60" height="96" fill="var(--amber)"/></svg>
+            <span class="frieze-title">Quantum gates</span>
+            <span class="frieze-status">Planned</span>
           </a>
         </li>
         <li style="--i: 2">
           <a href="course.html#roadmap">
-            <span class="frieze-meta"><span>Week 3</span> Two qubits</span>
+            <span class="frieze-num">03</span>
             <svg class="frieze-art" viewBox="0 0 200 150" aria-hidden="true"><path class="shape" d="M95 5a70 70 0 0 0 0 140z" fill="var(--amber)"/><path class="shape" d="M105 5a70 70 0 0 1 0 140z" fill="var(--amber)"/><circle class="shape" cx="100" cy="75" r="14" fill="var(--coral)"/></svg>
+            <span class="frieze-title">Two qubits</span>
+            <span class="frieze-status">Planned</span>
           </a>
         </li>
         <li style="--i: 3">
           <a href="course.html#roadmap">
-            <span class="frieze-meta"><span>Week 4</span> Build a circuit</span>
+            <span class="frieze-num">04</span>
             <svg class="frieze-art" viewBox="0 0 200 150" aria-hidden="true"><rect class="shape" x="0" y="105" width="44" height="40" fill="var(--violet)"/><rect class="shape" x="52" y="70" width="44" height="75" fill="var(--violet)"/><rect class="shape" x="104" y="35" width="44" height="110" fill="var(--violet)"/><rect class="shape" x="156" y="5" width="44" height="140" fill="var(--coral)"/></svg>
+            <span class="frieze-title">Build a circuit</span>
+            <span class="frieze-status">Planned</span>
           </a>
         </li>
       </ol>
     </section>
 
     <section class="band" id="courses" aria-labelledby="courses-title">
-      <div class="shell band-head">
+      <div class="shell grid12 band-head">
         <p class="band-label" aria-hidden="true">Courses</p>
         <h2 id="courses-title" class="statement">Quantum computing courses. <span class="tone">Start with the foundations and see what you can learn next.</span></h2>
       </div>
-      <div class="shell course-grid">
+      <div class="shell grid12 course-grid">
         <article class="course-card">
           <a class="course-card-link" href="course.html" aria-labelledby="foundations-title">
             <div class="course-cover" aria-hidden="true">
@@ -124,7 +170,7 @@
     </section>
 
     <section class="band" aria-labelledby="library-teaser-title">
-      <div class="shell band-head">
+      <div class="shell grid12 band-head">
         <p class="band-label" aria-hidden="true">Library</p>
         <div>
           <h2 id="library-teaser-title" class="statement">Keep learning. <span class="tone">Over 50 hand-picked courses, books, labs and ways to run code on real quantum computers. Most are free.</span></h2>
@@ -140,21 +186,19 @@
       </div>
     </section>
 
-    <section class="band band-close" aria-labelledby="close-title">
-      <div class="shell band-head">
-        <p class="band-label" aria-hidden="true">Start</p>
-        <div>
-          <h2 id="close-title" class="statement">Meet your first qubit today. <span class="tone">No sign-in and nothing to install. The lab runs right in your browser.</span></h2>
-          <div class="hero-actions">
-            <a class="button button-bar" href="course.html#lesson">Open the lab <svg class="icon"><use href="#i-chevron"/></svg></a>
-          </div>
+    <section class="closer" aria-labelledby="close-title">
+      <div class="shell grid12">
+        <h2 id="close-title" class="closer-title">Meet your first qubit today.</h2>
+        <p class="closer-text">No sign-in and nothing to install. The lab runs right in your browser.</p>
+        <div class="closer-action">
+          <a class="button button-bar" href="course.html#lesson">Open the lab <svg class="icon"><use href="#i-chevron"/></svg></a>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <div class="shell footer-inner">
+    <div class="shell grid12 footer-inner">
       <a class="footer-brand" href="quantum.html">Quantum in Four <span>by Team Elara</span></a>
       <nav aria-label="Footer">
         <a href="course.html">Foundations course</a>

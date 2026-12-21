@@ -9,6 +9,7 @@
   <link rel="preload" href="one-month-assets/inter/InterVariable-98f9e73b.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="sphere.js" defer></script>
   <script src="resources-data.js" defer></script>
   <script src="resources.js" defer></script>
 </head>
@@ -21,8 +22,10 @@
     <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
   </svg>
 
+  <div class="gridlines" aria-hidden="true"><div class="shell grid12"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+
   <header class="site-header" id="top">
-    <div class="shell masthead">
+    <div class="shell grid12 masthead">
       <a class="brand" href="quantum.html">
         <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#ededed"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#0d0d0e" stroke-width="1.6"/><ellipse cx="14" cy="14" rx="7.5" ry="2.6" fill="none" stroke="#0d0d0e" stroke-width="1.1" opacity=".5"/><circle cx="19.4" cy="8.8" r="2.5" fill="#ef6b6b"/></svg>
         Quantum <span class="brand-muted">in Four</span>
@@ -39,7 +42,7 @@
   <main>
     <section class="hero hero-course" aria-labelledby="course-title">
       <div class="hero-glow" aria-hidden="true"></div>
-      <div class="shell course-hero">
+      <div class="shell grid12 course-hero">
         <div>
           <a class="back-link" href="quantum.html#courses"><svg class="icon"><use href="#i-back"/></svg> All courses</a>
           <h1 id="course-title">Quantum Computing Foundations</h1>
@@ -62,7 +65,7 @@
     </section>
 
     <section class="band" id="roadmap" aria-labelledby="roadmap-title">
-      <div class="shell band-head">
+      <div class="shell grid12 band-head">
         <div class="band-aside">
           <h2 id="roadmap-title" class="aside-title">Course syllabus</h2>
           <p>Each week ends with a small experiment you can explain in your own words.</p>
@@ -93,12 +96,11 @@
     </section>
 
     <section id="lesson" class="band lesson" aria-labelledby="lesson-title">
-      <div class="shell band-head">
+      <div class="shell grid12 band-head">
         <p class="band-label" aria-hidden="true">Week 01 lesson</p>
         <h2 id="lesson-title" class="statement">Meet your first qubit. <span class="tone">Start in |0⟩. An X gate flips |0⟩ and |1⟩. An H gate puts either basis state into a superposition with equal chances of measuring 0 or 1.</span></h2>
       </div>
-      <div class="shell">
-        <div class="lab">
+      <div class="shell grid12 lab">
           <div class="lab-main">
             <div class="lab-title"><h3>Circuit builder</h3><span class="sim-label"><span class="status-dot" aria-hidden="true"></span> Local simulator</span></div>
             <p class="lab-help">Add gates from left to right, then measure 100 fresh runs of the circuit.</p>
@@ -114,12 +116,12 @@
           </div>
           <div class="lab-results" aria-live="polite" aria-atomic="true">
             <h3>Measurement results</h3>
+            <canvas id="lab-sphere" class="lab-sphere" aria-hidden="true"></canvas>
             <p class="result-detail" id="result-detail">Run the circuit to sample its outcomes.</p>
             <div class="result"><span>|0⟩</span><progress id="bar-zero" value="0" max="100" aria-label="Zero outcomes"></progress><strong id="count-zero">—</strong></div>
             <div class="result"><span>|1⟩</span><progress id="bar-one" value="0" max="100" aria-label="One outcomes"></progress><strong id="count-one">—</strong></div>
             <p id="expected" class="expected"></p>
           </div>
-        </div>
         <form id="challenge" class="challenge">
           <fieldset>
             <legend>Quick check</legend>
@@ -138,7 +140,7 @@
   </main>
 
   <footer class="footer">
-    <div class="shell footer-inner">
+    <div class="shell grid12 footer-inner">
       <a class="footer-brand" href="quantum.html">Quantum in Four <span>by Team Elara</span></a>
       <nav aria-label="Footer">
         <a href="quantum.html#courses">All courses</a>
