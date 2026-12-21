@@ -108,11 +108,12 @@ function drawQubit() {
   const radius = Math.min(width, height) * 0.32;
 
   const halo = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius * 2);
-  halo.addColorStop(0, '#214a58');
-  halo.addColorStop(1, '#0d1b2e');
+  halo.addColorStop(0, 'rgba(143, 124, 247, 0.22)');
+  halo.addColorStop(1, 'rgba(21, 21, 22, 0)');
   ctx.fillStyle = halo;
+  ctx.clearRect(0, 0, width, height);
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#3c667a';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
   for (let x = 14; x < width; x += 18) {
     for (let y = 14; y < height; y += 18) ctx.fillRect(x, y, 1, 1);
   }
@@ -125,20 +126,20 @@ function drawQubit() {
   }
 
   ctx.lineWidth = 1;
-  ellipse(radius, radius, 0, '#a9eadf');
-  for (const tilt of [-0.72, 0, 0.72]) ellipse(radius * 0.37, radius, tilt, '#6a9ca8');
+  ellipse(radius, radius, 0, '#d8d8dc');
+  for (const tilt of [-0.72, 0, 0.72]) ellipse(radius * 0.37, radius, tilt, 'rgba(237, 237, 237, 0.28)');
   for (const latitude of [-0.55, 0, 0.55]) {
     const span = Math.sqrt(1 - latitude ** 2) * radius;
-    ellipse(span, span * 0.23, 0, '#6a9ca8', radius * latitude);
+    ellipse(span, span * 0.23, 0, 'rgba(237, 237, 237, 0.28)', radius * latitude);
   }
   ctx.beginPath();
   ctx.moveTo(centerX, centerY - radius * 1.12);
   ctx.lineTo(centerX, centerY + radius * 1.12);
-  ctx.strokeStyle = '#76adba';
+  ctx.strokeStyle = 'rgba(237, 237, 237, 0.45)';
   ctx.stroke();
-  ctx.font = '13px Consolas, monospace';
+  ctx.font = '13px ui-monospace, Menlo, Consolas, monospace';
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#e3f7fc';
+  ctx.fillStyle = '#ededed';
   ctx.fillText('|0⟩', centerX, centerY - radius * 1.16);
   ctx.fillText('|1⟩', centerX, centerY + radius * 1.24);
 
@@ -147,13 +148,13 @@ function drawQubit() {
   ctx.beginPath();
   ctx.moveTo(centerX, centerY);
   ctx.lineTo(endX, endY);
-  ctx.strokeStyle = '#89efd2';
+  ctx.strokeStyle = '#e9a83e';
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(endX, endY, 5, 0, Math.PI * 2);
-  ctx.fillStyle = '#89efd2';
-  ctx.shadowColor = '#89efd2';
+  ctx.fillStyle = '#ef6b6b';
+  ctx.shadowColor = '#ef6b6b';
   ctx.shadowBlur = 17;
   ctx.fill();
   ctx.shadowBlur = 0;

@@ -3,35 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1728">
+  <meta name="theme-color" content="#0d0d0e">
   <meta name="description" content="A curated library of free and paid quantum computing courses, books, labs, hardware access and teaching materials.">
   <title>Learning resources · Quantum in Four</title>
+  <link rel="preload" href="one-month-assets/inter/InterVariable-98f9e73b.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="resources-data.js" defer></script>
   <script src="resources.js" defer></script>
 </head>
 <body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 13V3M4 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
   <header class="site-header" id="top">
     <div class="shell masthead">
-      <a class="brand" href="quantum.html"><span class="brand-mark" aria-hidden="true">✳</span> Quantum <span class="brand-muted">in Four</span></a>
+      <a class="brand" href="quantum.html">
+        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="7" fill="#ededed"/><circle cx="14" cy="14" r="7.5" fill="none" stroke="#0d0d0e" stroke-width="1.6"/><ellipse cx="14" cy="14" rx="7.5" ry="2.6" fill="none" stroke="#0d0d0e" stroke-width="1.1" opacity=".5"/><circle cx="19.4" cy="8.8" r="2.5" fill="#ef6b6b"/></svg>
+        Quantum <span class="brand-muted">in Four</span>
+      </a>
       <nav aria-label="Main navigation">
         <a href="quantum.html#courses">Courses</a>
         <a href="resources.html" aria-current="page">Resources</a>
-        <a class="button button-small" href="course.html#lesson">Try the lab <span aria-hidden="true">↗</span></a>
+        <a class="button button-small" href="course.html#lesson">Try the lab <svg class="icon"><use href="#i-arrow"/></svg></a>
       </nav>
     </div>
   </header>
-  <main class="shell">
-    <section class="library-hero" aria-labelledby="library-title">
-      <p class="eyebrow">Learning resources</p>
-      <h1 id="library-title">Go further with quantum</h1>
-      <p class="course-intro">Courses, books, labs, real quantum hardware and teaching materials from around the world, chosen to take you past this course. Most are free.</p>
+
+  <main>
+    <section class="hero hero-library" aria-labelledby="library-title">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="shell hero-content">
+        <h1 id="library-title">Go further with quantum. <span class="tone">Courses, books, labs, real quantum hardware and teaching materials from around the world, chosen to take you past this course. Most are free.</span></h1>
+      </div>
     </section>
 
-    <section class="library" aria-label="Resource library">
+    <section class="shell library" aria-label="Resource library">
       <form class="library-filters" id="library-filters" role="search">
         <label class="search-field">
           <span class="visually-hidden">Search resources</span>
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
           <input type="search" id="resource-search" placeholder="Search by name, provider or topic" autocomplete="off">
         </label>
         <div class="filter-row">
@@ -54,9 +67,15 @@
       <p class="library-note">Links and prices were checked in December 2026. Licence notes show when you may reuse material; where none is shown, link to it rather than copying it.</p>
     </section>
   </main>
-  <footer class="shell footer">
-    <a class="footer-brand" href="quantum.html">Quantum in Four <span>by Team Elara</span></a>
-    <a href="#top">Back to top ↑</a>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <a class="footer-brand" href="quantum.html">Quantum in Four <span>by Team Elara</span></a>
+      <nav aria-label="Footer">
+        <a href="course.html">Foundations course</a>
+        <a href="#top">Back to top <svg class="icon"><use href="#i-up"/></svg></a>
+      </nav>
+    </div>
   </footer>
 </body>
 </html>

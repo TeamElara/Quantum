@@ -27,9 +27,13 @@ function resourceCard(resource, compact = false) {
 
   const title = document.createElement('h3');
   link.textContent = resource.title;
-  const arrow = document.createElement('span');
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const arrow = document.createElementNS(svgNS, 'svg');
+  arrow.setAttribute('class', 'icon');
   arrow.setAttribute('aria-hidden', 'true');
-  arrow.textContent = ' ↗';
+  const use = document.createElementNS(svgNS, 'use');
+  use.setAttribute('href', '#i-arrow');
+  arrow.append(use);
   link.append(arrow);
   title.append(link);
 
@@ -117,5 +121,15 @@ function setUpWeekLinks() {
   }
 }
 
+function setUpCategoryCounts() {
+  for (const slot of document.querySelectorAll('[data-category-count]')) {
+    slot.textContent = RESOURCES.filter((r) => r.category === slot.dataset.categoryCount).length;
+  }
+  for (const slot of document.querySelectorAll('[data-resource-total]')) {
+    slot.textContent = RESOURCES.length;
+  }
+}
+
 setUpLibrary();
 setUpWeekLinks();
+setUpCategoryCounts();
