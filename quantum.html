@@ -19,7 +19,6 @@
   </script>
   <script src="resources-data.js" defer></script>
   <script src="resources.js" defer></script>
-  <script src="sphere.js" defer></script>
   <script src="art.js" defer></script>
 </head>
 <body>
@@ -27,7 +26,6 @@
     <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 3v10M4 9l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-    <symbol id="i-reset" viewBox="0 0 16 16"><path d="M3.5 8a4.5 4.5 0 1 0 1.4-3.3M3.5 2.5v2.7h2.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   </svg>
   <div class="gridlines" aria-hidden="true"><div class="shell grid12"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
 
@@ -53,37 +51,39 @@
         <div class="hero-copy">
           <a class="pill" href="resources.html"><span class="pill-dot" aria-hidden="true"></span> <span>New: <span data-resource-total>53</span> <span class="pill-long">hand-picked </span>learning resources</span> <span class="pill-link">Explore <svg class="icon"><use href="#i-chevron"/></svg></span></a>
           <h1 id="hero-title">Your first month in quantum computing.</h1>
-          <p class="lede">Start with one qubit. Press <b>H</b> to put it in superposition, then measure it. In four weeks, you’ll build a circuit you can explain yourself.</p>
+          <p class="lede">Start with one qubit. In four weeks, you’ll build a circuit you can explain yourself.</p>
           <div class="hero-actions">
             <a class="button button-bar" href="course.html">Get started <svg class="icon"><use href="#i-chevron"/></svg></a>
             <a class="button button-ghost" href="#courses">Browse courses <svg class="icon"><use href="#i-down"/></svg></a>
           </div>
         </div>
 
-        <div class="qubit-stage">
-          <div class="stage-frame">
-            <span class="stage-corner" aria-hidden="true">Live qubit · drag to rotate</span>
-            <canvas id="hero-sphere" role="img" aria-label="A Bloch sphere showing the state of one qubit. Drag to rotate it."></canvas>
+        <figure class="plate">
+          <div class="plate-head"><span>Figure 1</span><span>Week 01 · Your first experiment</span></div>
+          <svg class="plate-circuit" viewBox="0 0 480 150" role="img" aria-label="Circuit: a qubit starts in zero, passes through an H gate, then is measured.">
+            <line x1="62" y1="62" x2="342" y2="62" stroke="#3a3a3e" stroke-width="1.5"/>
+            <line x1="398" y1="59" x2="440" y2="59" stroke="#3a3a3e" stroke-width="1.5"/>
+            <line x1="398" y1="65" x2="440" y2="65" stroke="#3a3a3e" stroke-width="1.5"/>
+            <text x="14" y="69" fill="#ededed" font-family="ui-monospace, Menlo, monospace" font-size="21">|0⟩</text>
+            <rect x="150" y="32" width="60" height="60" rx="9" fill="#e9a83e"/>
+            <text x="180" y="70" text-anchor="middle" fill="#1f1405" font-family="ui-monospace, Menlo, monospace" font-size="24" font-weight="700">H</text>
+            <rect x="318" y="32" width="80" height="60" rx="9" fill="#1c1c1e" stroke="#3a3a3e" stroke-width="1.5"/>
+            <path d="M334 78a24 24 0 0 1 48 0" fill="none" stroke="#a3a3a8" stroke-width="1.8"/>
+            <line x1="358" y1="78" x2="372" y2="50" stroke="#ef6b6b" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="358" cy="78" r="2.6" fill="#ededed"/>
+            <text x="452" y="68" fill="#a3a3a8" font-family="ui-monospace, Menlo, monospace" font-size="16">0/1</text>
+            <g fill="#85858b" font-family="Inter, system-ui, sans-serif" font-size="16">
+              <text x="14" y="128">Start</text>
+              <text x="180" y="128" text-anchor="middle">Superposition</text>
+              <text x="358" y="128" text-anchor="middle">Measure</text>
+            </g>
+          </svg>
+          <div class="plate-results" aria-label="Expected results from 100 runs">
+            <div class="plate-bar"><span>|0⟩</span><i style="--p: .5"></i><strong>50%</strong></div>
+            <div class="plate-bar"><span>|1⟩</span><i style="--p: .5"></i><strong>50%</strong></div>
           </div>
-          <div class="console">
-            <p class="ket" aria-label="Current state"><span class="ket-psi">|ψ⟩</span> = <span id="hero-alpha">1.00</span>|0⟩ <span id="hero-sign">+</span> <span id="hero-beta">0.00</span>|1⟩</p>
-            <div class="probs">
-              <div class="prob"><span>P(0)</span><i id="hero-p0-bar" style="--p: 1"></i><strong id="hero-p0">100%</strong></div>
-              <div class="prob"><span>P(1)</span><i id="hero-p1-bar" style="--p: 0"></i><strong id="hero-p1">0%</strong></div>
-            </div>
-            <div class="console-controls" role="group" aria-label="Qubit controls">
-              <button type="button" class="key" data-gate="H" aria-label="Apply H gate"><b>H</b><span>Hadamard</span></button>
-              <button type="button" class="key" data-gate="X" aria-label="Apply X gate"><b>X</b><span>Flip</span></button>
-              <button type="button" class="key key-measure" id="hero-measure">Measure</button>
-              <button type="button" class="key key-icon" id="hero-reset" aria-label="Reset to zero"><svg class="icon"><use href="#i-reset"/></svg></button>
-            </div>
-            <div class="shot-row">
-              <ol class="shots" id="hero-shots" aria-label="Recent measurements"></ol>
-              <span class="tally" id="hero-tally">No measurements yet</span>
-            </div>
-            <p class="visually-hidden" id="hero-live" aria-live="polite"></p>
-          </div>
-        </div>
+          <figcaption>One H gate gives equal chances of measuring 0 or 1. Apply it twice and the qubit always returns to 0. <a href="course.html#lesson">Try it in the lab <svg class="icon"><use href="#i-arrow"/></svg></a></figcaption>
+        </figure>
       </div>
     </section>
 

@@ -198,13 +198,12 @@
       this.time += Math.min((now - this.last) / 1000, 0.05);
       this.last = now;
       this.draw();
-      if (!reduceMotion.matches) this.request();
     }
 
     draw() {
       const { ctx, width, height } = this;
       if (!width || !height) return;
-      const yaw = this.base + (reduceMotion.matches ? 0 : this.spin ? this.time * 0.3 : Math.sin(this.time * 0.45) * this.sway);
+      const yaw = this.base; // still images: no rotation
       const cy = Math.cos(yaw);
       const sy = Math.sin(yaw);
       const cp = Math.cos(this.pitch);
