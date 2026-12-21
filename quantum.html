@@ -20,6 +20,7 @@
   <script src="resources-data.js" defer></script>
   <script src="resources.js" defer></script>
   <script src="sphere.js" defer></script>
+  <script src="art.js" defer></script>
 </head>
 <body>
   <svg class="sprite" aria-hidden="true" focusable="false">
@@ -95,7 +96,7 @@
         <li style="--i: 0">
           <a href="course.html#lesson">
             <span class="frieze-num">01</span>
-            <svg class="frieze-art" viewBox="0 0 200 150" aria-hidden="true"><circle class="shape" cx="100" cy="75" r="70" fill="var(--coral)"/><circle class="shape" cx="128" cy="47" r="16" fill="var(--page)"/></svg>
+            <canvas class="frieze-art dot-art" data-art="qubit" aria-hidden="true"></canvas>
             <span class="frieze-title">Your first qubit</span>
             <span class="frieze-status">Available now</span>
           </a>
@@ -103,7 +104,7 @@
         <li style="--i: 1">
           <a href="course.html#roadmap">
             <span class="frieze-num">02</span>
-            <svg class="frieze-art" viewBox="0 0 200 150" aria-hidden="true"><rect class="shape" x="0" y="5" width="200" height="64" fill="var(--orange)"/><rect class="shape" x="0" y="81" width="200" height="64" fill="var(--orange)"/><rect class="shape" x="70" y="27" width="60" height="96" fill="var(--amber)"/></svg>
+            <canvas class="frieze-art dot-art" data-art="gates" aria-hidden="true"></canvas>
             <span class="frieze-title">Quantum gates</span>
             <span class="frieze-status">Planned</span>
           </a>
@@ -111,7 +112,7 @@
         <li style="--i: 2">
           <a href="course.html#roadmap">
             <span class="frieze-num">03</span>
-            <svg class="frieze-art" viewBox="0 0 200 150" aria-hidden="true"><path class="shape" d="M95 5a70 70 0 0 0 0 140z" fill="var(--amber)"/><path class="shape" d="M105 5a70 70 0 0 1 0 140z" fill="var(--amber)"/><circle class="shape" cx="100" cy="75" r="14" fill="var(--coral)"/></svg>
+            <canvas class="frieze-art dot-art" data-art="pair" aria-hidden="true"></canvas>
             <span class="frieze-title">Two qubits</span>
             <span class="frieze-status">Planned</span>
           </a>
@@ -119,7 +120,7 @@
         <li style="--i: 3">
           <a href="course.html#roadmap">
             <span class="frieze-num">04</span>
-            <svg class="frieze-art" viewBox="0 0 200 150" aria-hidden="true"><rect class="shape" x="0" y="105" width="44" height="40" fill="var(--violet)"/><rect class="shape" x="52" y="70" width="44" height="75" fill="var(--violet)"/><rect class="shape" x="104" y="35" width="44" height="110" fill="var(--violet)"/><rect class="shape" x="156" y="5" width="44" height="140" fill="var(--coral)"/></svg>
+            <canvas class="frieze-art dot-art" data-art="circuit" aria-hidden="true"></canvas>
             <span class="frieze-title">Build a circuit</span>
             <span class="frieze-status">Planned</span>
           </a>
@@ -136,7 +137,7 @@
         <article class="course-card">
           <a class="course-card-link" href="course.html" aria-labelledby="foundations-title">
             <div class="course-cover" aria-hidden="true">
-              <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><circle cx="160" cy="90" r="62" fill="var(--coral)"/><ellipse cx="160" cy="90" rx="118" ry="30" fill="none" stroke="var(--ink)" stroke-opacity=".45" stroke-width="1.5"/><circle cx="196" cy="58" r="13" fill="var(--cover)"/><circle cx="270" cy="96" r="6" fill="var(--amber)"/></svg>
+              <canvas class="dot-art" data-art="qubit" data-yaw="-0.3"></canvas>
             </div>
             <div class="course-card-body">
               <p class="card-meta"><span class="status-dot" aria-hidden="true"></span> Available · 4 weeks</p>
@@ -148,7 +149,7 @@
         </article>
         <article class="course-card is-planned">
           <div class="course-cover" aria-hidden="true">
-            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect x="0" y="52" width="320" height="4" fill="var(--orange)"/><rect x="0" y="124" width="320" height="4" fill="var(--orange)"/><rect x="72" y="26" width="56" height="56" fill="var(--orange)"/><circle cx="210" cy="54" r="11" fill="var(--amber)"/><rect x="208" y="54" width="4" height="70" fill="var(--amber)"/><circle cx="210" cy="126" r="22" fill="var(--amber)"/></svg>
+              <canvas class="dot-art" data-art="circuit" data-yaw="-0.3"></canvas>
           </div>
           <div class="course-card-body">
             <p class="card-meta">Planned course</p>
@@ -158,7 +159,7 @@
         </article>
         <article class="course-card is-planned">
           <div class="course-cover" aria-hidden="true">
-            <svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><rect x="70" y="122" width="34" height="38" fill="var(--violet)"/><rect x="112" y="98" width="34" height="62" fill="var(--violet)"/><rect x="154" y="22" width="34" height="138" fill="var(--coral)"/><rect x="196" y="110" width="34" height="50" fill="var(--violet)"/><rect x="238" y="130" width="34" height="30" fill="var(--violet)"/><rect x="40" y="160" width="250" height="2" fill="var(--ink)" fill-opacity=".45"/></svg>
+              <canvas class="dot-art" data-art="algorithms" data-yaw="-0.3"></canvas>
           </div>
           <div class="course-card-body">
             <p class="card-meta">Planned course</p>
