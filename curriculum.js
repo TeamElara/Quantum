@@ -1,5 +1,24 @@
 'use strict';
 
+const dailyCourses = {};
+const lectureMedia = {};
+
+// Each day heading is followed by four lines of title, reading, practice, and solution.
+function addLectureDays(level, material) {
+  const days = material.trim().split(/^# /m).filter(Boolean).map((block) => {
+    const [title, ...entries] = block.trim().split(/\r?\n/);
+    const lectures = entries.filter(line => line.trim()).map(line => {
+      const [name, reading, practice, solution] = line.split('¦').map(part => part.trim());
+      if (!name || !reading || !practice || !solution) throw new Error(`Incomplete lecture in ${title}`);
+      return { title: name, reading, practice, solution };
+    });
+    if (lectures.length !== 4) throw new Error(`Expected four lectures in ${title}`);
+    return { title, lectures };
+  });
+  if (days.length !== 30) throw new Error(`Expected 30 days in ${level}`);
+  dailyCourses[level] = days;
+}
+
 const courses = [
   {
     id: 'beginner', level: 'Beginner', title: 'Foundations of Quantum Mechanics',

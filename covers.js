@@ -186,44 +186,58 @@ let trackTurn = 0;
 let selectedTurn = null;
 let selectionScroll = 0;
 let trackFrame = 0;
+let lastTrackFrame = 0;
+let activeTrack = -1;
+let orbitRadius = 0;
+let scrollStart = 0;
+let scrollRange = 0;
 
 function closestTurn(target) {
   const count = trackCards.length;
   return target + count * Math.round((trackTurn - target) / count);
 }
 
-function scrollTurn() {
-  const pinnedDistance = trackScroll.offsetHeight - trackStage.offsetHeight;
-  if (pinnedDistance <= 0) return trackTurn;
+function measureTrack() {
+  orbitRadius = trackGrid.clientWidth * 0.37;
+  scrollRange = trackScroll.offsetHeight - trackStage.offsetHeight;
   const pinTop = parseFloat(getComputedStyle(trackStage).top) || 0;
-  const progress = (pinTop - trackScroll.getBoundingClientRect().top) / pinnedDistance;
+  scrollStart = window.scrollY + trackScroll.getBoundingClientRect().top - pinTop;
+  scheduleTracks();
+}
+
+function scrollTurn() {
+  if (scrollRange <= 0) return trackTurn;
+  const progress = (window.scrollY - scrollStart) / scrollRange;
   return Math.max(0, Math.min(1, progress)) * (trackCards.length - 1);
 }
 
 function drawTrackCards() {
-  const radius = trackGrid.clientWidth * 0.37;
   const active = ((Math.round(trackTurn) % trackCards.length) + trackCards.length) % trackCards.length;
   trackCards.forEach((card, index) => {
     const angle = circle * (index - trackTurn) / trackCards.length;
     const x = Math.sin(angle);
     const depth = Math.cos(angle);
-    card.style.setProperty('--track-x', `${x * radius}px`);
-    card.style.setProperty('--track-y', `${(1 - depth) * 12 - x * 15}px`);
-    card.style.setProperty('--track-yaw', `${-x * 43}deg`);
-    card.style.setProperty('--track-roll', `${x * 7}deg`);
-    card.style.setProperty('--track-scale', String(0.79 + 0.21 * depth));
+    const y = (1 - depth) * 12 - x * 15;
+    const scale = 0.79 + 0.21 * depth;
+    card.style.setProperty('--track-transform', `translate3d(${x * orbitRadius}px, ${y}px, 0) rotateY(${-x * 43}deg) rotate(${x * 7}deg) scale(${scale})`);
     card.style.setProperty('--track-depth', String(1 + Math.round((depth + 1) * 100)));
-    trackButtons[index].setAttribute('aria-pressed', String(index === active));
   });
+  if (active !== activeTrack) {
+    activeTrack = active;
+    trackButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === active)));
+  }
 }
 
-function updateTracks() {
+function updateTracks(now) {
   trackFrame = 0;
-  if (reducedMotion.matches || !trackGrid.clientWidth) return;
+  if (reducedMotion.matches || !orbitRadius) return;
+  const elapsed = lastTrackFrame ? Math.min(36, now - lastTrackFrame) : 1000 / 60;
   const target = selectedTurn ?? closestTurn(scrollTurn());
   const distance = target - trackTurn;
-  trackTurn = Math.abs(distance) < 0.004 ? target : trackTurn + distance * 0.28;
+  const blend = 1 - Math.exp(-elapsed / 95);
+  trackTurn = Math.abs(distance) < 0.002 ? target : trackTurn + distance * blend;
   drawTrackCards();
+  lastTrackFrame = trackTurn === target ? 0 : now;
   if (trackTurn !== target) scheduleTracks();
 }
 
@@ -241,7 +255,8 @@ function selectTrack(index, immediate = false) {
 function syncTrackMotion() {
   trackCatalog.classList.toggle('track-enhanced', !reducedMotion.matches);
   trackControls.hidden = reducedMotion.matches;
-  scheduleTracks();
+  lastTrackFrame = 0;
+  measureTrack();
 }
 
 trackControls.addEventListener('click', event => {
@@ -258,7 +273,10 @@ window.addEventListener('scroll', () => {
   if (Math.abs(window.scrollY - selectionScroll) > 18) selectedTurn = null;
   scheduleTracks();
 }, { passive: true });
-window.addEventListener('resize', scheduleTracks);
-window.addEventListener('hashchange', scheduleTracks);
+window.addEventListener('resize', measureTrack);
+window.addEventListener('hashchange', measureTrack);
+const trackSize = new ResizeObserver(measureTrack);
+trackSize.observe(trackScroll);
+trackSize.observe(heroSection);
 reducedMotion.addEventListener('change', syncTrackMotion);
 syncTrackMotion();
