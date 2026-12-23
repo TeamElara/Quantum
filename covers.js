@@ -1,81 +1,100 @@
 'use strict';
 
-// Draw the course covers at twice their desktop display size.
-function cover(id, center, edge) {
+function createCover(id, background, dots) {
   const canvas = document.getElementById(id);
-  canvas.width = 960;
-  canvas.height = 540;
+  canvas.width = 800;
+  canvas.height = 300;
   const context = canvas.getContext('2d');
-  const light = context.createRadialGradient(480, 240, 40, 480, 240, 550);
-  light.addColorStop(0, center);
-  light.addColorStop(1, edge);
-  context.fillStyle = light;
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.fillStyle = background;
+  context.fillRect(0, 0, 800, 300);
+  context.fillStyle = dots;
+  for (let y = 14; y < 300; y += 24) {
+    for (let x = 16; x < 800; x += 24) {
+      context.beginPath();
+      context.arc(x, y, 2, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+  context.lineCap = 'round';
+  context.lineJoin = 'round';
   return context;
 }
 
 function drawOrbitals() {
-  const context = cover('foundations-art', '#36246d', '#121332');
-  context.translate(480, 270);
-  context.rotate(-0.45);
-  context.lineWidth = 1.4;
-  for (let ring = 0; ring < 45; ring++) {
-    context.strokeStyle = ring % 9 === 0 ? '#edbdffbf' : '#ab86ff4a';
+  const context = createCover('beginner-art', '#e9e2fa', '#cfc3eb');
+  context.translate(400, 150);
+  context.fillStyle = '#f8f4ff';
+  context.beginPath();
+  context.arc(0, 0, 92, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = '#54418e';
+  context.lineWidth = 4;
+  for (const angle of [-0.65, 0, 0.65]) {
     context.beginPath();
-    context.ellipse(0, 0, 428, 98 + ring * 4, 0.012 * ring, 0, 2 * Math.PI);
+    context.ellipse(0, 0, 145, 46, angle, 0, Math.PI * 2);
     context.stroke();
   }
-  context.shadowColor = '#ff91f8';
-  context.shadowBlur = 30;
-  context.fillStyle = '#ffe6fa';
-  for (const [x, y] of [[-392, 40], [341, -94], [90, 245]]) {
+  for (const [x, y, radius, color] of [[0, 0, 14, '#5541b0'], [122, -56, 13, '#ec9d68'], [-112, -30, 10, '#698b76']]) {
+    context.fillStyle = color;
     context.beginPath();
-    context.arc(x, y, 11, 0, Math.PI * 2);
+    context.arc(x, y, radius, 0, Math.PI * 2);
     context.fill();
   }
 }
 
 function drawCircuitCover() {
-  const context = cover('circuits-art', '#0b4659', '#031a35');
-  context.strokeStyle = '#81efff96';
-  context.lineWidth = 3;
-  context.shadowColor = '#32cdea';
-  context.shadowBlur = 12;
-  for (let row = 0; row < 7; row++) {
-    const y = 52 + row * 73;
-    const gateX = 75 + ((row * 163) % 790);
-    context.beginPath();
-    context.moveTo(0, y);
-    context.lineTo(gateX - 22, y);
-    context.moveTo(gateX + 22, y);
-    context.lineTo(960, y);
-    context.stroke();
-    context.strokeRect(gateX - 22, y - 22, 44, 44);
-    context.fillStyle = '#98f3ff';
-    context.fillRect(gateX - 7, y - 7, 14, 14);
-    if (row % 2 === 0 && row < 6) {
-      const x = 813 - row * 176;
-      context.fillRect(x - 7, y - 7, 14, 14);
-      context.beginPath();
-      context.moveTo(x, y);
-      context.lineTo(x, y + 93);
-      context.stroke();
-      context.beginPath();
-      context.arc(x, y + 73, 20, 0, Math.PI * 2);
-      context.stroke();
-    }
-  }
+  const context = createCover('intermediate-art', '#dff0e8', '#bfdacb');
+  context.strokeStyle = '#37745e';
+  context.lineWidth = 5;
+  context.beginPath();
+  context.moveTo(195, 102);
+  context.lineTo(605, 102);
+  context.moveTo(195, 198);
+  context.lineTo(605, 198);
+  context.moveTo(496, 102);
+  context.lineTo(496, 198);
+  context.stroke();
+  context.fillStyle = '#37745e';
+  context.beginPath();
+  context.arc(496, 102, 11, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = '#f8fffb';
+  context.beginPath();
+  context.arc(496, 198, 23, 0, Math.PI * 2);
+  context.fill();
+  context.stroke();
+  context.beginPath();
+  context.moveTo(483, 198);
+  context.lineTo(509, 198);
+  context.moveTo(496, 185);
+  context.lineTo(496, 211);
+  context.stroke();
+  context.beginPath();
+  context.roundRect(276, 65, 74, 74, 14);
+  context.fill();
+  context.stroke();
+  context.fillStyle = '#275846';
+  context.font = 'bold 34px Consolas';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText('H', 313, 102);
 }
 
 function drawInterference() {
-  const context = cover('algorithms-art', '#702339', '#270f2a');
-  for (let wave = 0; wave < 64; wave++) {
+  const context = createCover('advanced-art', '#faebd7', '#eacfb2');
+  const waves = [
+    { color: '#bc775d', amplitude: 39, offset: 5 },
+    { color: '#a34a50', amplitude: 67, offset: 0 },
+    { color: '#795179', amplitude: 85, offset: -6 }
+  ];
+  for (const { color, amplitude, offset } of waves) {
     context.beginPath();
-    context.strokeStyle = wave % 10 === 0 ? '#ffe4b7' : '#ff9c807a';
-    context.lineWidth = wave % 10 === 0 ? 2 : 1;
-    for (let x = 0; x <= 960; x += 3) {
-      const amplitude = 95 + wave * 2.1;
-      const y = 270 + amplitude * Math.sin(x / 106 + wave / 28) + 65 * Math.cos(x / 58 - wave / 40);
+    context.strokeStyle = color;
+    context.lineWidth = 5;
+    context.moveTo(160, 150 + offset);
+    for (let x = 160; x <= 640; x += 3) {
+      const position = (x - 160) / 480;
+      const y = 150 + offset + amplitude * Math.sin(position * Math.PI) * Math.sin(position * 4 * Math.PI + offset / 18);
       context.lineTo(x, y);
     }
     context.stroke();
@@ -85,3 +104,85 @@ function drawInterference() {
 drawOrbitals();
 drawCircuitCover();
 drawInterference();
+
+const wave = document.querySelector('#hero-wave');
+const waveContext = wave.getContext('2d');
+const ramp = waveContext.createLinearGradient(0, 0, 0, wave.height);
+ramp.addColorStop(0, '#272044');
+ramp.addColorStop(1, '#19162d');
+waveContext.fillStyle = ramp;
+waveContext.fillRect(0, 0, wave.width, wave.height);
+waveContext.strokeStyle = '#ffffff20';
+waveContext.lineWidth = 1;
+for (let x = 20; x < wave.width; x += 32) {
+  waveContext.beginPath();
+  waveContext.moveTo(x, 0);
+  waveContext.lineTo(x, wave.height);
+  waveContext.stroke();
+}
+for (let y = 17; y < wave.height; y += 32) {
+  waveContext.beginPath();
+  waveContext.moveTo(0, y);
+  waveContext.lineTo(wave.width, y);
+  waveContext.stroke();
+}
+waveContext.beginPath();
+waveContext.moveTo(0, 175);
+waveContext.lineTo(wave.width, 175);
+waveContext.strokeStyle = '#ccb6f883';
+waveContext.stroke();
+
+const waveAt = x => 175 - Math.sin(x / 32) * Math.exp(-(((x - 340) / 158) ** 2)) * 105;
+waveContext.beginPath();
+waveContext.moveTo(0, 175);
+for (let x = 0; x <= wave.width; x += 2) waveContext.lineTo(x, waveAt(x));
+waveContext.lineTo(wave.width, 175);
+waveContext.closePath();
+waveContext.fillStyle = '#8f6af145';
+waveContext.fill();
+waveContext.beginPath();
+waveContext.moveTo(0, waveAt(0));
+for (let x = 2; x <= wave.width; x += 2) waveContext.lineTo(x, waveAt(x));
+waveContext.strokeStyle = '#dec3ff';
+waveContext.lineWidth = 4;
+waveContext.stroke();
+
+const heroStage = document.querySelector('.hero-stage');
+const heroSection = document.querySelector('.hero');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let scrollFrame = 0;
+
+function updateStage() {
+  scrollFrame = 0;
+  if (reducedMotion.matches) {
+    heroStage.style.removeProperty('--turn');
+    return;
+  }
+  const range = Math.min(450, heroSection.offsetHeight);
+  if (!range) return;
+  const traveled = -heroSection.getBoundingClientRect().top;
+  const progress = Math.max(0, Math.min(1, traveled / range));
+  heroStage.style.setProperty('--turn', String(progress));
+}
+function scheduleStage() {
+  if (!scrollFrame) scrollFrame = requestAnimationFrame(updateStage);
+}
+
+window.addEventListener('scroll', scheduleStage, { passive: true });
+window.addEventListener('resize', scheduleStage);
+window.addEventListener('hashchange', scheduleStage);
+reducedMotion.addEventListener('change', scheduleStage);
+updateStage();
+
+if ('IntersectionObserver' in window && !reducedMotion.matches) {
+  const section = document.querySelector('.course-grid');
+  section.classList.add('reveal-ready');
+  const reveal = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('revealed');
+      reveal.disconnect();
+    }
+  }, { threshold: 0.12 });
+  reveal.observe(section);
+}
