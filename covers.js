@@ -174,15 +174,91 @@ window.addEventListener('hashchange', scheduleStage);
 reducedMotion.addEventListener('change', scheduleStage);
 updateStage();
 
-if ('IntersectionObserver' in window && !reducedMotion.matches) {
-  const section = document.querySelector('.course-grid');
-  section.classList.add('reveal-ready');
-  const reveal = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      entry.target.classList.add('revealed');
-      reveal.disconnect();
-    }
-  }, { threshold: 0.12 });
-  reveal.observe(section);
+const trackCatalog = document.querySelector('#courses');
+const trackScroll = trackCatalog.querySelector('.track-scroll');
+const trackStage = trackCatalog.querySelector('.track-stage');
+const trackGrid = trackCatalog.querySelector('.course-grid');
+const trackCards = [...trackGrid.querySelectorAll('.course-card')];
+const trackControls = trackCatalog.querySelector('.track-controls');
+const trackButtons = [...trackControls.querySelectorAll('button')];
+const circle = 2 * Math.PI;
+let trackTurn = 0;
+let selectedTurn = null;
+let selectionScroll = 0;
+let trackFrame = 0;
+
+function closestTurn(target) {
+  const count = trackCards.length;
+  return target + count * Math.round((trackTurn - target) / count);
 }
+
+function scrollTurn() {
+  const pinnedDistance = trackScroll.offsetHeight - trackStage.offsetHeight;
+  if (pinnedDistance <= 0) return trackTurn;
+  const pinTop = parseFloat(getComputedStyle(trackStage).top) || 0;
+  const progress = (pinTop - trackScroll.getBoundingClientRect().top) / pinnedDistance;
+  return Math.max(0, Math.min(1, progress)) * (trackCards.length - 1);
+}
+
+function drawTrackCards() {
+  const radius = trackGrid.clientWidth * 0.37;
+  const active = ((Math.round(trackTurn) % trackCards.length) + trackCards.length) % trackCards.length;
+  trackCards.forEach((card, index) => {
+    const angle = circle * (index - trackTurn) / trackCards.length;
+    const x = Math.sin(angle);
+    const depth = Math.cos(angle);
+    card.style.setProperty('--track-x', `${x * radius}px`);
+    card.style.setProperty('--track-y', `${(1 - depth) * 12 - x * 15}px`);
+    card.style.setProperty('--track-yaw', `${-x * 43}deg`);
+    card.style.setProperty('--track-roll', `${x * 7}deg`);
+    card.style.setProperty('--track-scale', String(0.79 + 0.21 * depth));
+    card.style.setProperty('--track-depth', String(1 + Math.round((depth + 1) * 100)));
+    trackButtons[index].setAttribute('aria-pressed', String(index === active));
+  });
+}
+
+function updateTracks() {
+  trackFrame = 0;
+  if (reducedMotion.matches || !trackGrid.clientWidth) return;
+  const target = selectedTurn ?? closestTurn(scrollTurn());
+  const distance = target - trackTurn;
+  trackTurn = Math.abs(distance) < 0.004 ? target : trackTurn + distance * 0.28;
+  drawTrackCards();
+  if (trackTurn !== target) scheduleTracks();
+}
+
+function scheduleTracks() {
+  if (!trackFrame) trackFrame = requestAnimationFrame(updateTracks);
+}
+
+function selectTrack(index, immediate = false) {
+  selectedTurn = closestTurn(index);
+  selectionScroll = window.scrollY;
+  if (immediate) trackTurn = selectedTurn;
+  scheduleTracks();
+}
+
+function syncTrackMotion() {
+  trackCatalog.classList.toggle('track-enhanced', !reducedMotion.matches);
+  trackControls.hidden = reducedMotion.matches;
+  scheduleTracks();
+}
+
+trackControls.addEventListener('click', event => {
+  const button = event.target.closest('[data-track]');
+  if (button) selectTrack(Number(button.dataset.track));
+});
+
+trackGrid.addEventListener('focusin', event => {
+  const card = event.target.closest('.course-card:focus-visible');
+  if (card && !reducedMotion.matches) selectTrack(trackCards.indexOf(card), true);
+});
+
+window.addEventListener('scroll', () => {
+  if (Math.abs(window.scrollY - selectionScroll) > 18) selectedTurn = null;
+  scheduleTracks();
+}, { passive: true });
+window.addEventListener('resize', scheduleTracks);
+window.addEventListener('hashchange', scheduleTracks);
+reducedMotion.addEventListener('change', syncTrackMotion);
+syncTrackMotion();

@@ -81,7 +81,16 @@
           <h2 id="courses-heading">Choose your starting point.</h2>
           <p>Each track has a four-week roadmap, worked examples, and a checklist.</p>
         </div>
-        <div class="course-grid" id="course-cards"></div>
+        <div class="track-scroll">
+          <div class="track-stage">
+            <div class="course-grid" id="course-cards" aria-label="Course tracks"></div>
+            <div class="track-controls" role="group" aria-label="Bring a course track forward" hidden>
+              <button type="button" data-track="0" aria-controls="course-cards" aria-pressed="true">Beginner</button>
+              <button type="button" data-track="1" aria-controls="course-cards" aria-pressed="false">Intermediate</button>
+              <button type="button" data-track="2" aria-controls="course-cards" aria-pressed="false">Advanced</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
