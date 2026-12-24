@@ -251,12 +251,14 @@ function renderTrack(course) {
               <h3>${lesson.title}</h3>
               <p>${lesson.objective}</p>
               ${taskList(course, week)}
+              <div class="week-resources" data-week-resources="${week}"></div>
             </div>
             <a class="btn btn-secondary" href="${courseRoute(course, week)}">Open lesson <span class="sr-only">for Week ${week}</span><span aria-hidden="true">→</span></a>
           </li>`;
         }).join('')}
       </ol></details>
     </section>`;
+  setUpWeekLinks(views.track);
 }
 
 function escaped(text) {

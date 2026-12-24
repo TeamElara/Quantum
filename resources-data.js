@@ -1,0 +1,84 @@
+'use strict';
+
+// Curated quantum learning resources, checked December 2026.
+// Merged from two research passes and de-duplicated. Each entry:
+// title, provider, url, category, level, cost, licence (only when reuse terms are known), about, week (optional link to a course week).
+
+const RESOURCE_CATEGORIES = [
+  { id: 'courses', label: 'Courses' },
+  { id: 'reading', label: 'Books & notes' },
+  { id: 'labs', label: 'Labs & games' },
+  { id: 'hardware', label: 'Code & real hardware' },
+  { id: 'schools', label: 'Schools & teachers' },
+  { id: 'frameworks', label: 'Frameworks & careers' },
+  { id: 'community', label: 'Community & events' },
+];
+
+const RESOURCES = [
+  // Courses
+  { title: 'IBM Quantum Learning', provider: 'IBM', url: 'https://quantum.cloud.ibm.com/learning', category: 'courses', level: 'Beginner', cost: 'Free', licence: 'Text CC BY-SA 4.0', about: 'More than ten free Qiskit courses in the browser, from first qubits to quantum and HPC workflows. It replaced the archived Qiskit Textbook.' },
+  { title: 'Understanding Quantum Information and Computation', provider: 'IBM · John Watrous', url: 'https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information', category: 'courses', level: 'Intermediate', cost: 'Free', licence: 'Text CC BY-SA 4.0', about: 'A 16-lesson series that builds the maths and theory carefully, from single systems to quantum algorithms and error correction.', week: 2 },
+  { title: 'PennyLane Codebook', provider: 'Xanadu', url: 'https://pennylane.ai/codebook', category: 'courses', level: 'Beginner', cost: 'Free', about: 'Exercise-first modules with short coding challenges, from single-qubit gates to Grover, Shor and error correction.', week: 2 },
+  { title: 'Quantum Katas', provider: 'Microsoft', url: 'https://quantum.microsoft.com/en-us/tools/quantum-katas', category: 'courses', level: 'Beginner', cost: 'Free', about: 'Self-checking programming puzzles in Q#, now built into the Quantum Development Kit with optional AI hints.' },
+  { title: 'Hands-on quantum error correction', provider: 'Google Quantum AI · Coursera', url: 'https://www.coursera.org/learn/quantum-error-correction', category: 'courses', level: 'Advanced', cost: 'Free to audit', about: 'Repetition and surface codes taught with the Stim and Crumble tools. A well-reviewed route into error correction.' },
+  { title: 'Quantum computing on edX', provider: 'TU Delft, UChicago, Purdue and others', url: 'https://www.edx.org/learn/quantum-computing', category: 'courses', level: 'Beginner', cost: 'Free to audit', about: 'University courses and certificates, including Delft\'s Quantum 101/201/301 and quantum internet courses and UChicago\'s Quantum Computing for Everyone.' },
+  { title: 'Understanding Quantum Computers', provider: 'Keio University · FutureLearn', url: 'https://www.futurelearn.com/courses/intro-to-quantum-computing', category: 'courses', level: 'Beginner', cost: 'Free (limited)', about: 'A gentle, mostly conceptual introduction. A Japanese edition is also available.' },
+  { title: 'Introduction to Quantum Computing: Quantum Algorithms and Qiskit', provider: 'IIT Madras · NPTEL', url: 'https://nptel.ac.in/courses/106106232', category: 'courses', level: 'Intermediate', cost: 'Free (exam fee for certificate)', about: 'Four weeks and 23 lessons on gates, Deutsch-Jozsa, Grover, VQE and an introduction to error correction. Its 2026 run had more than 200,000 learners.' },
+  { title: 'Quantum Information Science I (8.370x)', provider: 'MIT OpenCourseWare', url: 'https://ocw.mit.edu/courses/8-370x-quantum-information-science-i-spring-2018/', category: 'courses', level: 'Advanced', cost: 'Free', licence: 'CC BY-NC-SA (non-commercial)', about: 'A rigorous, linear-algebra-heavy university course, archived with videos and problem sets.' },
+  { title: 'QBronze workshop', provider: 'QWorld', url: 'https://qworld.net/event/qbronze/', category: 'courses', level: 'Beginner', cost: 'Free', licence: 'Text CC BY 4.0 · code Apache 2.0', about: 'An open introduction that goes from basic matrices to Grover\'s search, run worldwide by volunteer chapters.' },
+  { title: 'Introduction to Quantum Computing', provider: 'The Coding School · Qubit by Qubit', url: 'https://www.qubitbyqubit.org', category: 'courses', level: 'Beginner', cost: 'Free for partner schools', about: 'A year-long course with live lectures and TA-led labs. Geometry is the only prerequisite, and it is accredited for high-school credit in the US.' },
+  { title: 'Quantum Country', provider: 'Andy Matuschak & Michael Nielsen', url: 'https://quantum.country', category: 'courses', level: 'Beginner', cost: 'Free', about: 'Essays with built-in spaced-repetition questions so the ideas stick, from qubits to the quantum search algorithm.' },
+  { title: 'Black Opal', provider: 'Q-CTRL', url: 'https://q-ctrl.com/black-opal', category: 'courses', level: 'Beginner', cost: 'Free tier · paid plans', about: 'A visual, interactive course with hundreds of short activities, plus plans for schools and companies.' },
+  { title: 'CUDA-Q Academic', provider: 'NVIDIA', url: 'https://github.com/NVIDIA/cuda-q-academic', category: 'courses', level: 'Intermediate', cost: 'Free', about: 'Notebooks on hybrid quantum and GPU workflows using the CUDA-Q platform.' },
+  { title: 'Classiq for academia', provider: 'Classiq', url: 'https://www.classiq.io/academia', category: 'courses', level: 'Advanced', cost: 'Free for universities', about: 'Course materials on high-level circuit design and synthesis, plus training for instructors.' },
+
+  // Books & notes
+  { title: 'Essence of Linear Algebra', provider: '3Blue1Brown', url: 'https://www.3blue1brown.com/topics/linear-algebra', category: 'reading', level: 'Beginner', cost: 'Free', about: 'Visual videos on vectors, matrices and eigenvectors. The best warm-up for the maths behind quantum states.', week: 1 },
+  { title: 'Introduction to Classical and Quantum Computing', provider: 'Thomas Wong', url: 'https://www.thomaswong.net/', category: 'reading', level: 'Beginner', cost: 'Free PDF', licence: 'All rights reserved (link only)', about: 'A full undergraduate textbook that needs only trigonometry. A good companion to this course.', week: 1 },
+  { title: 'Quantum Computing: Lecture Notes', provider: 'Ronald de Wolf', url: 'https://arxiv.org/abs/1907.09415', category: 'reading', level: 'Advanced', cost: 'Free', about: 'Widely used, regularly updated notes covering the main algorithms, complexity and error correction.' },
+  { title: 'Lecture Notes on Quantum Algorithms', provider: 'Andrew Childs · University of Maryland', url: 'https://www.cs.umd.edu/~amchilds/qa/', category: 'reading', level: 'Advanced', cost: 'Free', about: 'A graduate-level tour of quantum algorithms, from the Fourier transform to quantum walks.', week: 4 },
+  { title: 'Ph219: Quantum Computation', provider: 'John Preskill · Caltech', url: 'https://preskill.caltech.edu/ph219/', category: 'reading', level: 'Advanced', cost: 'Free', about: 'Classic lecture notes on quantum information, entanglement and fault tolerance.' },
+  { title: 'Quantum Algorithm Zoo', provider: 'Stephen Jordan', url: 'https://quantumalgorithmzoo.org', category: 'reading', level: 'Advanced', cost: 'Free', about: 'A searchable index of known quantum algorithms and their speed-ups.', week: 4 },
+  { title: 'Qiskit Textbook (archived)', provider: 'IBM · GitHub', url: 'https://github.com/Qiskit/textbook', category: 'reading', level: 'Intermediate', cost: 'Free', licence: 'Apache 2.0', about: 'The original open textbook. Archived in 2024 and its code is out of date, but the content can be reused.' },
+
+  // Labs & games
+  { title: 'Quirk', provider: 'Craig Gidney', url: 'https://algassert.com/quirk', category: 'labs', level: 'Beginner', cost: 'Free', licence: 'Apache 2.0', about: 'A drag-and-drop circuit simulator for up to 16 qubits that runs in the browser and updates as you edit.', week: 2 },
+  { title: 'IBM Quantum Composer', provider: 'IBM', url: 'https://quantum.cloud.ibm.com/composer', category: 'labs', level: 'Beginner', cost: 'Free', about: 'Build circuits visually, see the state change, and send them to a real IBM quantum computer.', week: 3 },
+  { title: 'Virtual Lab', provider: 'Quantum Flytrap', url: 'https://lab.quantumflytrap.com', category: 'labs', level: 'Beginner', cost: 'Free', about: 'A browser optics table for exploring superposition, interference and entanglement with photons.', week: 3 },
+  { title: 'PhET Interactive Simulations', provider: 'University of Colorado Boulder', url: 'https://phet.colorado.edu', category: 'labs', level: 'Beginner', cost: 'Free', about: 'Classroom-tested physics and maths simulations, including quantum phenomena.' },
+  { title: 'Quantum Odyssey', provider: 'Quarks Interactive · Steam', url: 'https://store.steampowered.com/app/2802710/Quantum_Odyssey', category: 'labs', level: 'Beginner', cost: 'Paid', about: 'A puzzle game where you build quantum logic visually. One of the few quantum games with a published evaluation.' },
+  { title: 'Science Arcade', provider: 'Center for Quantum Nanoscience', url: 'https://qns.science/science-arcade/', category: 'labs', level: 'Beginner', cost: 'Free', about: 'Short quantum-themed games for younger learners and outreach.' },
+
+  // Code & real hardware
+  { title: 'Qiskit', provider: 'IBM', url: 'https://github.com/Qiskit/qiskit', category: 'hardware', level: 'Intermediate', cost: 'Free', about: 'The most widely used Python toolkit for building circuits and running them on simulators or IBM hardware.' },
+  { title: 'PennyLane', provider: 'Xanadu', url: 'https://pennylane.ai', category: 'hardware', level: 'Intermediate', cost: 'Free', licence: 'Apache 2.0', about: 'A Python library for quantum programming and quantum machine learning that works with many devices and simulators.' },
+  { title: 'Cirq', provider: 'Google Quantum AI', url: 'https://quantumai.google/cirq', category: 'hardware', level: 'Intermediate', cost: 'Free', about: 'Google\'s Python framework for writing and simulating circuits.' },
+  { title: 'IBM Quantum Open Plan', provider: 'IBM', url: 'https://www.ibm.com/quantum/pricing', category: 'hardware', level: 'Beginner', cost: 'Free', about: 'Ten free minutes on real IBM quantum computers every 28 days, enough for most of IBM\'s tutorials.', week: 4 },
+  { title: 'IBM Quantum Classroom Accounts', provider: 'IBM', url: 'https://quantum.cloud.ibm.com/docs/en/ibm-quantum-platform/classroom-accounts', category: 'hardware', level: 'Educators', cost: 'Free', about: 'Free accounts for teachers: each student gets their own hardware quota, and the teacher can follow progress.' },
+  { title: 'Amazon Braket', provider: 'AWS', url: 'https://aws.amazon.com/braket/pricing/', category: 'hardware', level: 'Intermediate', cost: 'Pay per use', about: 'Run jobs on several kinds of quantum computers. The local simulator is free; a 10,000-shot run on Rigetti costs about $4.55.' },
+  { title: 'Azure Quantum', provider: 'Microsoft', url: 'https://azure.microsoft.com/en-us/products/quantum', category: 'hardware', level: 'Intermediate', cost: 'Pay per use', about: 'Cloud access to IonQ, Quantinuum and others through Q#, Qiskit or Cirq. The free credit program ended in 2025.' },
+  { title: 'qBraid', provider: 'qBraid', url: 'https://qbraid.com', category: 'hardware', level: 'Intermediate', cost: 'Free tier · paid plans', about: 'Ready-made cloud notebooks with most quantum toolkits installed, plus access to more than 20 quantum computers.' },
+  { title: 'D-Wave Leap', provider: 'D-Wave', url: 'https://cloud.dwavesys.com/leap/', category: 'hardware', level: 'Intermediate', cost: 'Free trial', about: 'Cloud access to quantum annealers for optimisation problems.' },
+  { title: 'Qiskit v2.X Developer certification', provider: 'IBM', url: 'https://www.ibm.com/training/certification/ibm-certified-quantum-computation-using-qiskit-v2x-developer-associate-C9008600', category: 'hardware', level: 'Intermediate', cost: 'Paid exam', about: 'The best-known industry credential for quantum programmers. A good goal after you finish the foundations.' },
+
+  // Schools & teachers
+  { title: 'QuanTime activities', provider: 'National Q-12 Education Partnership', url: 'https://q12education.org/learning-materials/quantime', category: 'schools', level: 'Educators', cost: 'Free', about: 'Ready-to-run 45 to 60 minute classroom activities for introducing quantum ideas at school.' },
+  { title: 'Quantum Explorer Packs', provider: 'National Q-12 Education Partnership', url: 'https://q12education.org/learning-materials/quantime/quantum-explorer-packs', category: 'schools', level: 'Educators', cost: 'Free for selected teachers', about: 'Whole-class kits with teacher guides, office hours and a stipend, being rolled out across the US.' },
+  { title: 'Quantum for Educators', provider: 'Institute for Quantum Computing · Waterloo', url: 'https://uwaterloo.ca/institute-for-quantum-computing/outreach/teachers', category: 'schools', level: 'Educators', cost: 'Free', about: 'Training and lesson materials for high-school teachers worldwide.' },
+  { title: 'Quantum School for Young Students (QSYS)', provider: 'Institute for Quantum Computing · Waterloo', url: 'https://uwaterloo.ca/institute-for-quantum-computing/events/quantum-school-young-students-2026', category: 'schools', level: 'Beginner', cost: 'Free', about: 'A summer program for high-school students. Live sessions are now for students in Canada.' },
+  { title: 'Quantum Girls', provider: 'UWA · Pawsey', url: 'https://quantumgirls.org', category: 'schools', level: 'Beginner', cost: 'Free', about: 'An Australian program introducing girls in Years 5 to 12 to quantum computing.' },
+  { title: 'Online resources for learning quantum computing', provider: 'UK National Quantum Computing Centre', url: 'https://nqcc.ac.uk/a-guide-to-online-resources-for-learning-quantum-computing', category: 'schools', level: 'Beginner', cost: 'Free', about: 'A curated guide from the UK\'s national centre, with school resources for ages 4 to 16.' },
+
+  // Frameworks & careers
+  { title: 'European Competence Framework for Quantum Technologies', provider: 'EU Quantum Flagship', url: 'https://zenodo.org/doi/10.5281/zenodo.6834598', category: 'frameworks', level: 'Educators', cost: 'Free', about: 'Six proficiency levels from awareness to innovation, three skill areas and nine job profiles. Useful for planning what to learn next.' },
+  { title: 'Key Concepts for Future QIS Learners', provider: 'NSF · OSTP', url: 'https://qis-learners.research.illinois.edu/about', category: 'frameworks', level: 'Educators', cost: 'Free', about: 'Nine core ideas every learner should meet first, used to shape school curricula in the US.' },
+  { title: 'National Quantum Mission', provider: 'Government of India · DST', url: 'https://dst.gov.in/national-quantum-mission-nqm', category: 'frameworks', level: 'Educators', cost: 'Free', about: 'India\'s programme for quantum computing, communication, sensing and materials, including new university teaching labs.' },
+  { title: 'UK Quantum Skills Taskforce report', provider: 'UK Government', url: 'https://www.gov.uk/government/publications/uk-quantum-skills-taskforce-report/uk-quantum-skills-taskforce-report', category: 'frameworks', level: 'Educators', cost: 'Free', about: 'What skills the quantum industry needs, with recommendations on apprenticeships, degrees and teacher training.' },
+
+  // Community & events
+  { title: 'Qiskit Global Summer School', provider: 'IBM', url: 'https://research.ibm.com/blog/qiskit-summer-school-2026', category: 'community', level: 'Intermediate', cost: 'Free', about: 'A free two-week online school each summer with lectures and graded labs.' },
+  { title: 'Quantum Computing Mentorship Program', provider: 'Quantum Open Source Foundation', url: 'https://qosf.org/qc_mentorship/', category: 'community', level: 'Intermediate', cost: 'Free', about: 'Pairs learners with mentors from research and industry on an open-source project.' },
+  { title: 'Unitary Foundation', provider: 'Unitary Foundation', url: 'https://unitary.foundation', category: 'community', level: 'Intermediate', cost: 'Free', about: 'A non-profit supporting open-source quantum software, with small grants open to individuals.' },
+  { title: 'Womanium Quantum', provider: 'Womanium', url: 'https://womanium.org/Quantum', category: 'community', level: 'Beginner', cost: 'Free', about: 'A global quantum program and scholarships that have reached more than 8,000 learners.' },
+  { title: 'Quantum Computing Stack Exchange', provider: 'Stack Exchange', url: 'https://quantumcomputing.stackexchange.com', category: 'community', level: 'Beginner', cost: 'Free', about: 'Ask questions and read answers from the quantum computing community.' },
+];
