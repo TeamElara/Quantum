@@ -1,24 +1,20 @@
-# One Month homepage and Quantum in Four
+# Quantum in Four
 
-Open `index.html` in a browser for the One Month homepage replica. Its styles, fonts, and artwork are included locally in `one-month-assets`. Course, account, and footer links use the original site.
+Open `index.html` directly in a browser. Choose Beginner, Intermediate, or Advanced for a 30-day quantum mechanics track. Each day has a guide with a worked example and four written lectures with practice questions and revealable explanations, for 120 lectures per track. The original four weekly quizzes are available as optional reviews.
 
-## Quantum prototype
+The course works offline. Guest and profile progress are stored separately in the browser, and clearing browser data removes progress. **Sign Up** creates a local profile and **Log In** reopens it in the same browser. The earlier `quantum.html` and `course.html` links still open the site.
 
-Team Elara's hackathon prototype for a four-week introduction to quantum computing. The homepage lists the courses. Quantum Computing Foundations has a dedicated syllabus and a playable Week 1 lesson. Weeks 2–4 describe the planned curriculum.
+The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. Apply one H gate to get an expected 50/50 split, or two H gates to return to the starting state.
 
-Open `quantum.html` in a browser for the quantum prototype. It runs locally without a build step, sign-in, or external API.
+The **Resources** section links to Team Elara’s full library in `resources.html`, with search and filters for level, topic, and cost. Weekly reviews include related recommendations from the library.
 
-## Learning resources
+## Add videos and resources later
 
-`resources.html` is a filterable library of 53 quantum learning resources: courses, books and notes, labs and games, SDKs and real hardware, school and teacher materials, frameworks, and community programs. The list merges two research passes (Claude and Gemini), de-duplicated and link-checked in December 2026. Edit the entries in `resources-data.js`. An entry with a `week` number also appears under "Go deeper" in that week of the course syllabus.
+Written content is in `lectures-beginner.js`, `lectures-intermediate.js`, and `lectures-advanced.js`. In `curriculum.js`, add an entry to `lectureMedia` keyed by `level/day/lecture`, such as `beginner/1/1`. Use an optional `video` path and a `resources` array of `{ title, url }` entries. The lecture displays these sections once they have content.
 
-Licence notes on each card show when material can be reused. Where none is shown, link to the resource rather than copying it.
+## Course references
 
-## Demo
-
-1. Choose **Get started**, open the first lesson, and measure the empty circuit. All 100 runs should return `0`.
-2. Add `X` and measure again. All 100 runs should return `1`.
-3. Reset and add `H`. The expected probabilities are 50% for each outcome. Sampled counts will usually vary.
-4. Add another `H`. All runs should return `0` again. Answer the quick check to mark Week 1 complete in that browser.
-
-The lab simulates one ideal qubit with X and H gates. Each run starts with a fresh qubit in `|0⟩`.
+- [MIT Quantum Physics I](https://ocw.mit.edu/courses/8-04-quantum-physics-i-spring-2016/)
+- [MIT Quantum Physics II](https://ocw.mit.edu/courses/8-05-quantum-physics-ii-fall-2013/)
+- [MIT Quantum Physics III](https://ocw.mit.edu/courses/8-06-quantum-physics-iii-spring-2018/)
+- [Team Elara learning resources research](https://github.com/TeamElara/Quantum/commit/069fe87)

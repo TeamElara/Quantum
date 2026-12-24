@@ -23,11 +23,6 @@ window.addEventListener('keydown', (event) => {
   menuButton.focus();
 });
 
-function redirectPreviousCourseLink() {
-  if (location.hash === '#roadmap' || location.hash === '#lesson') {
-    location.replace('course.html' + location.hash);
-  }
-}
-
-redirectPreviousCourseLink();
-window.addEventListener('hashchange', redirectPreviousCourseLink);
+navigation.addEventListener('click', (event) => {
+  if (event.target.closest('.nav-container a, .nav-container button')) setMenuOpen(false);
+});

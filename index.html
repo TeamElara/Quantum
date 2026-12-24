@@ -1,494 +1,211 @@
-<!DOCTYPE html>
-<html class="" lang="en">
-  <head>
-    <meta charset="utf-8">
-    <title>Learn To Code In 30 days | One Month</title>
-<meta name="title" content="Learn To Code In 30 days | One Month">
-<meta name="description" content="Online coding courses designed specifically for beginners. Learn Ruby, Rails, Python, HTML &amp; CSS, Javascript and more with our fun video courses and tutorials.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://onemonth.com/">
-<meta property="og:title" content="Learn To Code In 30 days | One Month">
-<meta property="og:description" content="Online coding courses designed specifically for beginners. Learn Ruby, Rails, Python, HTML &amp; CSS, Javascript and more with our fun video courses and tutorials.">
-<meta property="og:image" content="https://onemonth.com/assets/opengraph-b085df56.png">
-<meta name="twitter:card" content="summary">
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="description" content="Learn quantum mechanics in 30 days. Choose a level, work through four written lectures a day, and track your progress.">
+  <title>Quantum in Four · Learn quantum mechanics</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="one-month-menu.js" defer></script>
+  <script src="profiles.js" defer></script>
+  <script src="curriculum.js" defer></script>
+  <script src="lectures-beginner.js" defer></script>
+  <script src="lectures-intermediate.js" defer></script>
+  <script src="lectures-advanced.js" defer></script>
+  <script src="day-guides.js" defer></script>
+  <script src="resources-data.js" defer></script>
+  <script src="resources.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="covers.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="top-nav shell">
+      <a class="wordmark" href="#home"><span class="brand-mark" aria-hidden="true">Q</span> Quantum in Four</a>
+      <div id="account-nav" class="nav-container hidden" data-toggle-target="toggleable">
+        <nav class="course-nav" aria-label="Course">
+          <a href="#courses">Courses</a>
+          <a href="#how">How it works</a>
+          <a href="#resources">Resources</a>
+        </nav>
+        <nav aria-label="Account">
+          <div class="btn-container" id="signed-out">
+            <button type="button" class="btn btn-secondary" id="login">Log In</button>
+            <button type="button" class="btn btn-primary" id="signup">Sign Up</button>
+          </div>
+          <div class="btn-container" id="signed-in" hidden>
+            <a class="btn btn-secondary" href="#roadmap" id="learner"></a>
+            <button type="button" class="btn btn-primary" id="logout">Log Out</button>
+          </div>
+        </nav>
+      </div>
+      <button type="button" class="menu-toggle" id="sidebar-open" aria-label="Menu" aria-controls="account-nav"><span aria-hidden="true">☰</span></button>
+    </div>
+  </header>
 
-<meta name="twitter:title" content="Learn To Code In 30 days | One Month">
-<meta name="twitter:description" content="Online coding courses designed specifically for beginners. Learn Ruby, Rails, Python, HTML &amp; CSS, Javascript and more with our fun video courses and tutorials.">
-<meta name="twitter:image" content="https://onemonth.com/assets/opengraph-b085df56.png">
-  <link rel="icon" href="one-month-assets/favicon.ico" sizes="32x32">
-  <link rel="icon" href="one-month-assets/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="one-month-assets/apple-touch-icon.png">
-<meta name="application-name" content="One Month">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171717" media="(prefers-color-scheme: dark)">
-
-<meta name="mobile-web-app-capable" content="yes">
-<link rel="canonical" href="https://onemonth.com/">
-
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
-<link rel="stylesheet" href="one-month-assets/lexxy-variables-7bc21a9f.css" media="all" data-turbo-track="reload" />
-<link rel="stylesheet" href="one-month-assets/lexxy-content-6b202f47.css" media="all" data-turbo-track="reload" />
-<link rel="stylesheet" href="one-month-assets/lexxy-editor-17a82b29.css" media="all" data-turbo-track="reload" />
-<link rel="stylesheet" href="one-month-assets/tailwind-d211ba4b.css" media="all" data-turbo-track="reload" />
-
-    <script>document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches);</script>
-    <script src="one-month-menu.js" defer></script>
-  </head>
-  <body data-controller="theme bridge--menu-button " data-theme-preference-value="">
-    <header>
-
-      <div id="flash" data-turbo-temporary>
-
-</div>
-
-<div id="toasts" data-turbo-temporary>
-</div>
-
-      <div class="top-nav" data-controller="toggle" data-action="keydown.esc@window->toggle#escape">
-  <section class="logo">
-    <a class="tap-target" href="index.html">
-
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Layer_1" x="0px" y="0px" viewBox="0 0 426 66" enable-background="new 0 0 426 66" xml:space="preserve" role="img" class="fill-current"><title>Logo</title>
-<g>
-	<path fill="#306E95" d="M95.4,20.4c-5.3,0-9,1.8-11.4,5.5v-4.3H69.7v42H84V41.1c0-4.5,3-6.5,6-6.5c3.3,0,5.3,2.2,5.3,6.4v22.6h15.1   V36.2C110.4,26.6,104.1,20.4,95.4,20.4"/>
-	<polygon fill="#306E95" points="211.4,39.9 199.5,4.2 177.2,4.2 177.2,63.6 193.3,63.6 193.3,26.4 204,63.6 211.4,63.6 218.8,63.6   229.5,26.4 229.5,63.6 245.6,63.6 245.6,4.2 223.3,4.2  "/>
-	<path fill="#306E95" d="M409.1,20.4c-4.7,0-8.3,1.5-10.6,4.4V2.4h-15.1v61.1h15.1V41.1c0-4.6,2.3-6.5,5.3-6.5   c3.3,0,5.3,2.2,5.3,6.4v22.6h15.1V36.2C424.1,26.6,417.8,20.4,409.1,20.4"/>
-	<path fill="#306E95" d="M366.1,9.5H351v7.1c0,2.9-2.3,4.9-5.2,4.9h-2.4v13.3h7.6v11.1c0,10.3,4.9,17.6,16.8,17.6h10.8v-2v-3.8v-8.2   h-6.9c-3.3,0-5.6-1.4-5.6-5.9v-8.7h9.8h2.8V21.6h-12.6V9.5z"/>
-	<path fill="#306E95" d="M33.8,3.1C15.4,3.1,2.4,16.2,2.4,33.9s13,30.8,31.4,30.8s31.4-13.1,31.4-30.8S52.1,3.1,33.8,3.1 M33.8,49.2   c-8.6,0-14.6-6.3-14.6-15.3s6-15.3,14.6-15.3s14.6,6.3,14.6,15.3C48.4,43,42.4,49.2,33.8,49.2"/>
-	<path fill="#306E95" d="M135.7,20.4c-12.9,0-21.8,9.2-21.8,22.5c0,1.4,0.1,2.8,0.3,4.1c1.7,10.7,10.1,17.6,22.1,17.6   c8.3,0,14.9-2.9,19-7.3l-10.3-8.6c-2.3,2.2-5.2,3.4-7.9,3.4c-4,0-6.5-1.7-7.5-5.1h22.7h4.7c0.2-0.8,0.3-3.1,0.3-4.5   C157.1,29.4,148.4,20.4,135.7,20.4 M129.5,37.9c1-3.3,3.1-4.8,6.3-4.8c3.1,0,5.3,1.6,6.4,4.8H129.5z"/>
-	<path fill="#306E95" d="M273.1,20.4c-13,0-22.6,9.1-22.9,21.6c0,0.2,0,0.4,0,0.6c0,12.8,9.7,22.1,22.9,22.1   c13.2,0,22.9-9.4,22.9-22.1c0-0.2,0-0.4,0-0.6C295.7,29.5,286.1,20.4,273.1,20.4 M273.1,50.6c-4.3,0-7.5-3.4-7.5-8.1   c0-0.2,0-0.4,0-0.6c0.2-4.4,3.3-7.5,7.4-7.5c4.2,0,7.2,3.1,7.4,7.5c0,0.2,0,0.4,0,0.6C280.6,47.2,277.5,50.6,273.1,50.6"/>
-	<path fill="#306E95" d="M325.3,20.4c-5.3,0-9,1.8-11.4,5.5v-4.3h-14.4v42H314V41.1c0-4.5,3-6.5,6-6.5c3.3,0,5.3,2.2,5.3,6.4v22.6   h15.1V36.2C340.3,26.6,334,20.4,325.3,20.4"/>
-	<path fill="#679ABA" d="M33.8,3.1C15.4,3.1,2.4,16.2,2.4,33.9h16.7c0-9.1,6-15.3,14.6-15.3s14.6,6.3,14.6,15.3h16.7   C65.1,16.2,52.1,3.1,33.8,3.1"/>
-	<polygon fill="#679ABA" points="84,21.6 69.7,21.6 69.7,63.6 84,63.6 84,41.1 84,25.9  "/>
-	<path fill="#679ABA" d="M135.7,20.4c-12.9,0-21.8,9.2-21.8,22.5c0,1.4,0.1,2.8,0.3,4.1h15.3h22.7h4.7c0.2-0.8,0.3-3.1,0.3-4.5   C157.1,29.4,148.4,20.4,135.7,20.4 M129.5,37.9c1-3.3,3.1-4.8,6.3-4.8c3.1,0,5.3,1.6,6.4,4.8H129.5z"/>
-	<polygon fill="#679ABA" points="199.5,4.2 177.2,4.2 177.2,63.6 193.3,63.6 193.3,26.4 204,63.6 211.4,63.6 211.4,39.9  "/>
-	<path fill="#679ABA" d="M273.1,20.4c-13,0-22.6,9.1-22.9,21.6h15.4c0.2-4.4,3.3-7.5,7.4-7.5c4.2,0,7.2,3.1,7.4,7.5H296   C295.7,29.5,286.1,20.4,273.1,20.4"/>
-	<polygon fill="#679ABA" points="398.5,2.4 383.4,2.4 383.4,63.6 398.5,63.6 398.5,41.1 398.5,24.9  "/>
-	<path fill="#679ABA" d="M351,45.9c0,10.3,4.9,17.6,16.8,17.6h10.8v-2v-3.8v-8.2h-6.9c-3.3,0-5.6-1.4-5.6-5.9v-8.7H351L351,45.9   L351,45.9z"/>
-	<path fill="#679ABA" d="M325.3,20.4c-5.3,0-9,1.8-11.4,5.5v15.2c0-4.5,3-6.5,6-6.5c3.3,0,5.3,2.2,5.3,6.4v22.6h15.1V36.2   C340.3,26.6,334,20.4,325.3,20.4"/>
-</g>
-</svg>
-
-      <span class="sr-only">One Month</span>
-</a>  </section>
-
-  <section class="nav-container hidden lg:flex" data-toggle-target="toggleable">
-    <nav aria-label="Main"></nav>
-    <nav aria-label="Secondary">  <div class="btn-container">
-    <a class="btn btn-secondary" href="https://onemonth.com/login">Log In</a>
-    <a class="btn btn-primary" href="https://onemonth.com/signup">Sign Up</a>
-  </div>
-</nav>
-  </section>
-
-  <section class="nav-user-controls">
-    <button type="button" id="sidebar-open" aria-label="Menu" data-toggle-target="button" data-action="click->toggle#toggle">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6" aria-hidden="true">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-      </svg>
-    </button>
-
-  </section>
-</div>
-
-    </header>
-
-    <main>
-
-<div class="relative isolate px-6 pt-14 lg:px-8">
-  <div aria-hidden="true" style="pointer-events: none" class="absolute inset-x-0 -top-40 -z-10 transform-gpu overflow-hidden blur-3xl sm:-top-80">
-    <div style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)" class="relative left-[calc(50%-11rem)] aspect-1155/678 w-144.5 -translate-x-1/2 rotate-30 bg-linear-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%-30rem)] sm:w-288.75"></div>
-  </div>
-  <div class="mx-auto max-w-7xl py-24">
-    <div class="text-center">
-        <div class="hidden sm:mb-8 sm:flex sm:justify-center">
-          <div class="relative rounded-full px-3 py-1 text-sm/6 text-gray-600 ring-1 ring-gray-900/10 hover:ring-gray-900/20 dark:text-gray-400 dark:ring-white/10 dark:hover:ring-white/20">
-            Announcing our next chapter. <a class="font-semibold text-indigo-600 dark:text-indigo-400" href="https://onemonth.com/announcements/1-one-month-has-been"><span aria-hidden="true" class="absolute inset-0"></span>Read more <span aria-hidden="true">→</span></a>
+  <main id="home">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner shell">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="indicator"></span> A 30-DAY LEARNING PLAN</p>
+          <h1 id="hero-title">Quantum mechanics.<br><em>In one month.</em></h1>
+          <p>From the double-slit experiment to entangled particles. Choose your level and work through four short written lectures a day.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#courses">Explore courses <span aria-hidden="true">↘</span></a>
+            <a class="text-link" href="#lesson">Try the lab <span aria-hidden="true">→</span></a>
+          </div>
+          <ul class="hero-facts" aria-label="Course format">
+            <li><strong>3</strong> levels</li><li><strong>120</strong> lectures per level</li><li>Self-paced</li>
+          </ul>
+        </div>
+        <div class="hero-stage" aria-hidden="true">
+          <div class="stage-panel stage-left">
+            <p>Measurement</p>
+            <div class="stage-bars"><i></i><i></i><i></i><i></i><i></i></div>
+            <span>PROBABILITY DENSITY</span>
+          </div>
+          <div class="stage-panel stage-right">
+            <p>States & spin</p>
+            <div class="stage-orbit"><i></i><i></i><b></b></div>
+            <span>STATE SPACE</span>
+          </div>
+          <div class="stage-panel stage-center">
+            <div class="stage-panel-heading"><p>The wavefunction</p><span>ψ(x)</span></div>
+            <canvas id="hero-wave" width="680" height="350"></canvas>
+            <div class="stage-panel-foot"><span>AMPLITUDE VS. POSITION</span><span>ψ</span></div>
           </div>
         </div>
-      <h1 class="text-4xl tracking-tight text-balance text-(--text) sm:text-7xl">Learn to code in <span class="italic underline">One Month</span></h1>
-      <p class="mt-8 text-lg font-medium text-pretty text-gray-500 sm:text-xl/8">The first month of learning anything new is always the hardest.</p>
-      <div class="mt-10 flex items-center justify-center gap-x-6">
-        <a class="btn btn-primary btn-xl" href="https://onemonth.com/signup">Get started</a>
       </div>
-    </div>
-  </div>
-  <div aria-hidden="true" class="absolute inset-x-0 top-[calc(100%-13rem)] -z-10 transform-gpu overflow-hidden blur-3xl sm:top-[calc(100%-30rem)]">
-    <div style="clip-path: polygon(74.1% 44.1%, 100% 61.6%, 97.5% 26.9%, 85.5% 0.1%, 80.7% 2%, 72.5% 32.5%, 60.2% 62.4%, 52.4% 68.1%, 47.5% 58.3%, 45.2% 34.5%, 27.5% 76.7%, 0.1% 64.9%, 17.9% 100%, 27.6% 76.8%, 76.1% 97.7%, 74.1% 44.1%)" class="relative left-[calc(50%+3rem)] aspect-1155/678 w-144.5 -translate-x-1/2 bg-linear-to-tr from-[#ff80b5] to-[#9089fc] opacity-30 sm:left-[calc(50%+36rem)] sm:w-288.75"></div>
-  </div>
-</div>
+      <div class="hero-bottom shell"><a href="#courses">↓ &nbsp; Find your course</a></div>
+    </section>
 
-<div class="mx-auto max-w-7xl mt-24">
-  <div class="mx-auto max-w-2xl text-center">
-    <h2 class="text-4xl font-semibold tracking-tight text-balance text-(--text) sm:text-5xl">Computer Programming, Coding, and Business Courses</h2>
-    <p class="mt-2 text-lg/8 text-gray-600">Learn from experts and accelerate your career.</p>
-  </div>
-
-  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8 p-4">
-    <a id="course_11" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/refactoring-rails">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/refactoring-rails.jpg" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-green-100 text-green-800">New!</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">Refactoring Rails</h3>
-    <p class="text-pretty">Learn the refactorings, patterns, and best practices that will let you ship quickly even as your Rails app matures.</p>
-  </div>
-</a><a id="course_8" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/project-management">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/project-management.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-green-100 text-green-800">New!</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">Project Management</h3>
-    <p class="text-pretty">Learn how to lead, plan, organize, and manage projects successfully</p>
-  </div>
-</a><a id="course_12" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/payments-with-rails">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/GoRailsStripeCourseGraphic%20(1).jpg" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-green-100 text-green-800">New!</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">Payments with Rails</h3>
-    <p class="text-pretty">A step-by-step course for anyone wanting to integrate Stripe payments with Ruby on Rails</p>
-  </div>
-</a><a id="course_2" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/ruby">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/ruby-3.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-green-100 text-green-800">New!</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">Ruby</h3>
-    <p class="text-pretty">Learn the Ruby programming language</p>
-  </div>
-</a><a id="course_10" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/advanced-ruby-for-rails-devs">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/Advanced%20Ruby%20Image.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-green-100 text-green-800">New!</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">Advanced Ruby: Behind The Magic</h3>
-    <p class="text-pretty">An advanced Ruby course for Rails developers to explain the &quot;magic&quot; that makes Rails code so impressive. </p>
-  </div>
-</a><a id="course_3" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/javascript">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/javascript.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-indigo-100 text-indigo-800">Coming soon</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">JavaScript</h3>
-    <p class="text-pretty">Learn frontend development with JavaScript</p>
-  </div>
-</a><a id="course_4" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/sql">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/sql.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-indigo-100 text-indigo-800">Coming soon</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">SQL</h3>
-    <p class="text-pretty">Learn relational databases with SQL</p>
-  </div>
-</a><a id="course_7" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/programming-for-non-programmers">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/pfnp.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-indigo-100 text-indigo-800">Coming soon</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">Programming for Non-Programmers</h3>
-    <p class="text-pretty">Learn how to code and the basics of writing software</p>
-  </div>
-</a><a id="course_5" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/html-css">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/html-css.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-indigo-100 text-indigo-800">Coming soon</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">HTML &amp; CSS</h3>
-    <p class="text-pretty">Learn how to build websites with HTML &amp; CSS</p>
-  </div>
-</a><a id="course_9" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/wordpress">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/wordpress.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-indigo-100 text-indigo-800">Coming soon</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">Wordpress</h3>
-    <p class="text-pretty">Learn how to build, design, and deploy websites with Wordpress</p>
-  </div>
-</a><a id="course_1" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/rails">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/rails-8.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-indigo-100 text-indigo-800">Coming soon</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">Rails</h3>
-    <p class="text-pretty">Learn web development with Ruby on Rails</p>
-  </div>
-</a><a id="course_6" class="group overflow-hidden text-(--text) no-underline border border-gray-200 rounded-lg text-center dark:border-gray-700" href="https://onemonth.com/courses/python">
-  <div class="relative">
-    <img alt="" class="group-hover:opacity-75" src="one-month-assets/courses/python.png" />
-
-    <div class="absolute top-2 right-2">
-        <div class="inline-flex items-center gap-1 rounded-md py-0.5 px-2 text-xs font-medium leading-normal whitespace-nowrap mr-2 bg-indigo-100 text-indigo-800">Coming soon</div>
-    </div>
-  </div>
-
-  <div class="p-4">
-    <h3 class="text-balance">Python</h3>
-    <p class="text-pretty">Learn the Python programming language</p>
-  </div>
-</a>
-  </div>
-
-  <div class="text-center mt-8">
-    <a class="font-medium" href="https://onemonth.com/courses">View all courses →</a>
-  </div>
-
-  <div class="mx-auto max-w-7xl px-6 lg:px-8 py-8 sm:py-16">
-  <h2 class="mb-8 text-center tracking-tight text-pretty text-(--text) sm:text-balance">Our students work at amazing companies</h2>
-  <div class="text-gray-500 mx-auto grid max-w-lg grid-cols-4 items-center gap-x-8 gap-y-12 sm:max-w-xl sm:grid-cols-6 sm:gap-x-10 sm:gap-y-14 lg:mx-0 lg:max-w-none lg:grid-cols-5">
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 272 92" width="272" height="92" role="img" class="fill-current col-span-2 max-h-12 w-full object-contain lg:col-span-1">
-  <title>Companies/google</title>
-  <path d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/>
-  <path d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z"/>
-  <path d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z"/>
-  <path d="M225 3v65h-9.5V3h9.5z"/>
-  <path d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z"/>
-  <path d="M35.29 41.41V32H67c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 34.91.36 15.93 16.32.47 35.3.47c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.49.01z"/>
-</svg>
-
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="102.28 102.2 886 158.33" role="img" class="fill-current col-span-2 max-h-12 w-full object-contain lg:col-span-1"><title>Companies/facebook</title>
-  <path d="M881.583 257.897h29.48v-47.696l41.137 47.696h36.072l-47.89-54.969 40.909-47.663h-32.825l-37.403 43.93v-96.982l-29.48 3.864v151.82Zm-67.988-105.261c-32.728 0-55.455 22.013-55.455 53.929s22.727 53.929 55.455 53.929c32.727 0 55.455-22.013 55.455-53.929s-22.728-53.929-55.455-53.929Zm0 82.728c-15.163 0-25.552-11.721-25.552-28.799s10.389-28.799 25.552-28.799c15.162 0 25.552 11.721 25.552 28.799s-10.39 28.799-25.552 28.799Zm-119.807-82.728c-32.727 0-55.455 22.013-55.455 53.929s22.728 53.929 55.455 53.929c32.728 0 55.455-22.013 55.455-53.929s-22.727-53.929-55.455-53.929Zm0 82.728c-15.162 0-25.552-11.721-25.552-28.799s10.39-28.799 25.552-28.799c15.163 0 25.552 11.721 25.552 28.799s-10.389 28.799-25.552 28.799Zm-112.826-82.728c-13.636 0-24.935 5.357-32.013 15.162v-65.585l-29.513 3.831v151.82h26.169l.519-15.844c6.981 11.818 19.481 18.474 34.838 18.474 27.988 0 48.475-22.728 48.475-53.929 0-31.202-20.39-53.929-48.475-53.929Zm-6.98 82.728c-15.163 0-25.552-11.721-25.552-28.799s10.389-28.799 25.552-28.799c15.162 0 25.552 11.721 25.552 28.799s-10.39 28.799-25.552 28.799Zm-113.638 1.331c-15.649 0-26.883-7.273-30.714-19.805h72.63c.715-3.831 1.202-8.377 1.202-11.429 0-33.02-18.475-52.825-49.514-52.825-31.331 0-53.02 22.013-53.02 53.929 0 32.338 22.728 53.929 56.462 53.929 17.467 0 34.448-5.844 45.065-15.552l-10.617-18.701c-10.292 7.11-20.39 10.454-31.494 10.454Zm-6.591-61.137c13.637 0 22.338 8.279 22.338 21.104v.098h-47.078c2.825-13.604 11.623-21.202 24.74-21.202Zm-98.994 84.968c15.26 0 30.195-5.844 40.714-15.974l-11.526-19.383c-8.182 6.364-17.467 9.805-26.266 9.805-16.364 0-27.273-11.429-27.273-28.377s10.909-28.377 27.273-28.377c8.084 0 16.883 2.922 24.026 8.085l11.721-19.806c-9.481-8.571-24.156-13.831-38.702-13.831-32.013 0-54.643 22.338-54.643 53.929.032 31.494 22.662 53.929 54.676 53.929Zm-93.735-105.261-.519 15.975c-6.981-11.916-19.481-18.572-34.838-18.572-28.085 0-48.475 22.728-48.475 53.929 0 31.202 20.52 53.929 48.475 53.929 15.357 0 27.889-6.656 34.838-18.474l.519 15.844h26.169V155.265h-26.169Zm-28.377 80.099c-15.162 0-25.552-11.721-25.552-28.799s10.39-28.799 25.552-28.799c15.163 0 25.552 11.721 25.552 28.799s-10.422 28.799-25.552 28.799Zm-57.663-79.906h-26.526v-8.767c0-13.117 5.13-18.149 18.442-18.149 4.123 0 7.467.097 9.383.292v-22.5c-3.637-1.007-12.5-2.013-17.63-2.013-27.111 0-39.611 12.792-39.611 40.422v10.682h-16.753v24.806h16.753v77.631h29.448v-77.599h21.949l4.545-24.805Z"/>
-</svg>
-
-    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="68px" height="84px" viewBox="0 0 68 83" version="1.1" role="img" class="fill-current col-span-2 max-h-12 w-full object-contain lg:col-span-1"><title>Companies/apple</title>
-<g id="surface1">
-<path d="M 65.835938 28.292969 C 65.351562 28.667969 56.796875 33.457031 56.796875 44.105469 C 56.796875 56.421875 67.683594 60.78125 68.007812 60.890625 C 67.957031 61.15625 66.277344 66.855469 62.269531 72.667969 C 58.695312 77.78125 54.960938 82.882812 49.277344 82.882812 C 43.597656 82.882812 42.136719 79.605469 35.578125 79.605469 C 29.1875 79.605469 26.914062 82.992188 21.71875 82.992188 C 16.523438 82.992188 12.898438 78.261719 8.730469 72.449219 C 3.902344 65.628906 0 55.027344 0 44.96875 C 0 28.835938 10.558594 20.277344 20.953125 20.277344 C 26.472656 20.277344 31.074219 23.878906 34.542969 23.878906 C 37.84375 23.878906 42.988281 20.0625 49.269531 20.0625 C 51.652344 20.0625 60.207031 20.277344 65.835938 28.292969 Z M 46.289062 13.230469 C 48.886719 10.167969 50.722656 5.917969 50.722656 1.667969 C 50.722656 1.078125 50.675781 0.480469 50.566406 0 C 46.339844 0.15625 41.308594 2.796875 38.277344 6.292969 C 35.894531 8.980469 33.675781 13.230469 33.675781 17.539062 C 33.675781 18.183594 33.78125 18.832031 33.832031 19.039062 C 34.101562 19.089844 34.535156 19.148438 34.96875 19.148438 C 38.761719 19.148438 43.53125 16.625 46.289062 13.230469 Z M 46.289062 13.230469 "/>
-</g>
-</svg>
-
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Layer_1" x="0px" y="0px" viewBox="115 -9.6 257.8 47.6" enable-background="new 115 -9.6 257.8 47.6" xml:space="preserve" role="img" class="fill-current col-span-2 max-h-12 w-full object-contain lg:col-span-1"><title>Companies/bloomberg</title>
-<g>
-	<path d="M115-9.6h18.9c3.6,0,6.3,0.9,8.3,2.4c2.2,1.8,3.4,4.4,3.4,7.6c0,3.7-1.5,6-4.5,7.4V8c4,1.3,6.3,4.9,6.3,9.2   c0,4.1-1.6,7.3-4.2,9.3c-2.2,1.6-5,2.3-8.8,2.3H115V-9.6z M132,5.4c2,0,3.5-1.1,3.5-3.4c0-2.2-1.5-3.3-3.6-3.3h-6.5v6.6H132z    M132.9,20.3c2.3,0,4-1.4,4-3.9c0-2.7-1.8-3.9-4-3.9h-7.4v7.9H132.9z"/>
-	<path d="M149.1-9.6h9.9v38.5h-9.9V-9.6z"/>
-	<path d="M161,15.2c0-8.7,5.6-14.5,14.3-14.5s14.2,5.9,14.2,14.5c0,8.7-5.5,14.5-14.2,14.5   C166.6,29.7,161,23.9,161,15.2z M179.6,15.2c0-4.8-1.5-7.8-4.5-7.8s-4.4,3-4.4,7.8c0,4.8,1.4,7.9,4.4,7.9   C178.1,23,179.6,20,179.6,15.2z"/>
-	<path d="M190.6,15.2c0-8.7,5.6-14.5,14.3-14.5S219,6.5,219,15.2c0,8.7-5.5,14.5-14.2,14.5   C196.2,29.7,190.6,23.9,190.6,15.2z M209.2,15.2c0-4.8-1.5-7.8-4.5-7.8c-3,0-4.4,3-4.4,7.8c0,4.8,1.4,7.9,4.4,7.9   C207.7,23,209.2,20,209.2,15.2z"/>
-	<path d="M221,1.4h9.2v4.1h0.2c1.8-3.2,4.3-4.9,8.3-4.9c3.5,0,6.1,1.7,7.4,4.7h0.2c2.2-3.6,5.1-4.7,8.5-4.7   c6.4,0,9.1,4.7,9.1,11v17.2h-9.6V13.3c0-2.8-0.9-4.6-3.3-4.6c-2.4,0-3.6,2.2-3.6,5.2v14.9h-9.6V13.3c0-2.8-0.9-4.6-3.3-4.6   c-2.4,0-3.6,2.2-3.6,5.2v14.9H221C221,28.8,221,1.4,221,1.4z"/>
-	<path d="M276,25.2h-0.1v3.6h-9.2V-9.6h9.6V4.2h0.2c1.8-2.4,4.3-3.7,7.8-3.7c6.9,0,10.9,6.2,10.9,14.5   c0,9.3-4.3,14.7-11.5,14.7C280.7,29.7,277.6,28.3,276,25.2z M285.3,14.9c0-4.4-1.6-7.3-4.5-7.3c-3,0-4.8,2.9-4.8,7.3   c0,4.4,1.9,7.3,4.8,7.3S285.3,19.4,285.3,14.9z"/>
-	<path d="M296.3,15.1c0-8.6,5.7-14.5,13.9-14.5c4.1,0,7.2,1.3,9.6,3.6c3.2,3.1,4.6,7.9,4.5,13.5h-18.4   c0.4,3.4,2,5.2,4.9,5.2c1.7,0,3.2-0.8,3.8-2.6h9.3c-1.6,6.3-6.5,9.4-13.4,9.4C302,29.6,296.3,23.8,296.3,15.1z M305.9,12.2h8.8   c-0.2-3.3-2-5-4.3-5C307.7,7.1,306.2,9,305.9,12.2z"/>
-	<path d="M335.2,6.1h0.2c2-3.8,4.6-5.3,7.9-5.3c0.8,0,1.3,0.1,1.6,0.3v8.4h-0.2c-5.7-1-9,1.7-9,7.9v11.5H326V1.4h9.2   V6.1z"/>
-	<path d="M345.9,28.9h9.3c0.4,1.2,1.6,2.3,3.9,2.3c3.1,0,4.2-1.9,4.2-4.8v-2h-0.2c-1.5,1.8-3.6,3.1-6.6,3.1   c-5.9,0-11.1-4.4-11.1-13c0-7.9,4.2-14,10.6-14c3.7,0,5.9,1.5,7.4,3.8h0.2v-3h9.2v23.8c0,4.4-1.5,7.8-3.8,9.8c-2.4,2.1-5.8,3-9.7,3   C351.9,38,346.8,35,345.9,28.9z M363.7,14.1c0-3.4-1.6-6.2-4.4-6.2c-2.7,0-4.4,2.4-4.4,6.2c0,3.7,1.7,6.3,4.4,6.3   C362,20.4,363.7,17.7,363.7,14.1z"/>
-</g>
-</svg>
-
-    <svg xmlns="http://www.w3.org/2000/svg" xmlns:cc="http://creativecommons.org/ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" viewBox="0 0 273 191" role="img" class="fill-current col-span-2 max-h-12 w-full object-contain lg:col-span-1"><title>Companies/salesforce</title>
-
-<desc>A cloud computing company based in San Francisco, California, United States</desc>
- <metadata>
-  <rdf:RDF>
-   <cc:Work rdf:about="">
-    <dc:format>image/svg+xml</dc:format>
-    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:title/>
-   </cc:Work>
-  </rdf:RDF>
- </metadata>
- <defs>
-  <path id="a" d="m0.06 0.5h272v190h-272z"/>
- </defs>
- <g fill-rule="evenodd">
-  <mask id="b">
-   <use xlink:href="#a"/>
-  </mask>
-  <path d="m113 21.3c8.78-9.14 21-14.8 34.5-14.8 18 0 33.6 10 42 24.9a58 58 0 0 1 23.7-5.05c32.4 0 58.7 26.5 58.7 59.2s-26.3 59.2-58.7 59.2c-3.96 0-7.82-0.398-11.6-1.15-7.35 13.1-21.4 22-37.4 22a42.7 42.7 0 0 1-18.8-4.32c-7.45 17.5-24.8 29.8-45 29.8-21.1 0-39-13.3-45.9-32a45.1 45.1 0 0 1-9.34 0.972c-25.1 0-45.4-20.6-45.4-45.9 0-17 9.14-31.8 22.7-39.8a52.6 52.6 0 0 1-4.35-21c0-29.2 23.7-52.8 52.9-52.8 17.1 0 32.4 8.15 42 20.8"/>
-  <path d="m39.4 99.3c-0.171 0.446 0.061 0.539 0.116 0.618 0.511 0.37 1.03 0.638 1.55 0.939 2.78 1.47 5.4 1.9 8.14 1.9 5.58 0 9.05-2.97 9.05-7.75v-0.094c0-4.42-3.92-6.03-7.58-7.18l-0.479-0.155c-2.77-0.898-5.16-1.68-5.16-3.5v-0.093c0-1.56 1.4-2.71 3.56-2.71 2.4 0 5.26 0.799 7.09 1.81 0 0 0.542 0.35 0.739-0.173 0.107-0.283 1.04-2.78 1.14-3.06 0.106-0.293-0.08-0.514-0.271-0.628-2.1-1.28-5-2.15-8-2.15l-0.557 2e-3c-5.11 0-8.68 3.09-8.68 7.51v0.095c0 4.66 3.94 6.18 7.62 7.23l0.592 0.184c2.68 0.824 5 1.54 5 3.42v0.094c0 1.73-1.51 3.02-3.93 3.02-0.941 0-3.94-0.016-7.19-2.07-0.393-0.229-0.617-0.394-0.92-0.579-0.16-0.097-0.56-0.272-0.734 0.252l-1.1 3.06m81.7 0c-0.171 0.446 0.061 0.539 0.118 0.618 0.509 0.37 1.03 0.638 1.55 0.939 2.78 1.47 5.4 1.9 8.14 1.9 5.58 0 9.05-2.97 9.05-7.75v-0.094c0-4.42-3.91-6.03-7.58-7.18l-0.479-0.155c-2.77-0.898-5.16-1.68-5.16-3.5v-0.093c0-1.56 1.4-2.71 3.56-2.71 2.4 0 5.25 0.799 7.09 1.81 0 0 0.542 0.35 0.74-0.173 0.106-0.283 1.04-2.78 1.13-3.06 0.107-0.293-0.08-0.514-0.27-0.628-2.1-1.28-5-2.15-8-2.15l-0.558 2e-3c-5.11 0-8.68 3.09-8.68 7.51v0.095c0 4.66 3.94 6.18 7.62 7.23l0.591 0.184c2.69 0.824 5 1.54 5 3.42v0.094c0 1.73-1.51 3.02-3.93 3.02-0.943 0-3.95-0.016-7.19-2.07-0.393-0.229-0.623-0.387-0.921-0.579-0.101-0.064-0.572-0.248-0.733 0.252l-1.1 3.06m55.8-9.36c0 2.7-0.504 4.83-1.49 6.34-0.984 1.49-2.47 2.22-4.54 2.22s-3.55-0.724-4.52-2.21c-0.977-1.5-1.47-3.64-1.47-6.34 0-2.7 0.496-4.82 1.47-6.31 0.968-1.48 2.44-2.19 4.52-2.19s3.56 0.717 4.54 2.19c0.992 1.49 1.49 3.61 1.49 6.31m4.66-5.01c-0.459-1.55-1.17-2.91-2.12-4.05-0.951-1.14-2.15-2.06-3.58-2.72-1.42-0.665-3.1-1-5-1s-3.57 0.337-5 1c-1.42 0.664-2.63 1.58-3.58 2.72-0.948 1.14-1.66 2.5-2.12 4.05-0.455 1.54-0.686 3.22-0.686 5.01 0 1.79 0.231 3.47 0.686 5.01 0.457 1.55 1.17 2.91 2.12 4.05 0.951 1.14 2.16 2.05 3.58 2.7 1.43 0.648 3.11 0.978 5 0.978 1.89 0 3.57-0.33 4.99-0.978 1.42-0.648 2.63-1.56 3.58-2.7 0.949-1.14 1.66-2.5 2.12-4.05 0.454-1.54 0.685-3.22 0.685-5.01 0-1.78-0.231-3.47-0.685-5.01m38.3 12.8c-0.153-0.453-0.595-0.282-0.595-0.282-0.677 0.259-1.4 0.499-2.17 0.619-0.776 0.122-1.64 0.183-2.55 0.183-2.25 0-4.05-0.671-5.33-2-1.29-1.33-2.01-3.47-2-6.37 7e-3 -2.64 0.645-4.62 1.79-6.14 1.13-1.5 2.87-2.28 5.17-2.28 1.92 0 3.39 0.223 4.93 0.705 0 0 0.365 0.159 0.54-0.322 0.409-1.13 0.711-1.94 1.15-3.18 0.124-0.355-0.18-0.505-0.291-0.548-0.604-0.236-2.03-0.623-3.11-0.786-1.01-0.154-2.18-0.234-3.5-0.234-1.96 0-3.7 0.335-5.19 0.999-1.49 0.663-2.75 1.58-3.75 2.72-1 1.14-1.76 2.5-2.27 4.05-0.505 1.54-0.76 3.23-0.76 5.02 0 3.86 1.04 6.99 3.1 9.28 2.06 2.3 5.16 3.46 9.2 3.46 2.39 0 4.84-0.483 6.6-1.18 0 0 0.336-0.162 0.19-0.554l-1.15-3.16m8.15-10.4c0.223-1.5 0.634-2.75 1.28-3.72 0.967-1.48 2.44-2.29 4.51-2.29 2.07 0 3.44 0.814 4.42 2.29 0.65 0.975 0.934 2.27 1.04 3.72l-11.3-2e-3zm15.7-3.3c-0.397-1.49-1.38-3-2.02-3.69-1.02-1.09-2.01-1.86-3-2.28a11.5 11.5 0 0 0-4.52-0.917c-1.97 0-3.76 0.333-5.21 1.01-1.45 0.682-2.67 1.61-3.63 2.77-0.959 1.16-1.68 2.53-2.14 4.1-0.46 1.55-0.692 3.25-0.692 5.03 0 1.82 0.241 3.51 0.715 5.04 0.479 1.54 1.25 2.89 2.29 4.01 1.04 1.13 2.37 2.01 3.97 2.63 1.59 0.615 3.52 0.934 5.73 0.927 4.56-0.015 6.96-1.03 7.94-1.58 0.175-0.098 0.34-0.267 0.134-0.754l-1.03-2.89c-0.158-0.431-0.594-0.275-0.594-0.275-1.13 0.422-2.73 1.18-6.48 1.17-2.45-4e-3 -4.26-0.727-5.4-1.86-1.16-1.16-1.74-2.85-1.83-5.25l15.8 0.012s0.416-4e-3 0.459-0.41c0.017-0.168 0.541-3.24-0.471-6.79zm-142 3.3c0.223-1.5 0.635-2.75 1.28-3.72 0.968-1.48 2.44-2.29 4.51-2.29 2.07 0 3.44 0.814 4.42 2.29 0.649 0.975 0.933 2.27 1.04 3.72l-11.3-2e-3zm15.7-3.3c-0.396-1.49-1.38-3-2.02-3.69-1.02-1.09-2.01-1.86-3-2.28a11.5 11.5 0 0 0-4.52-0.917c-1.97 0-3.76 0.333-5.21 1.01-1.45 0.682-2.67 1.61-3.63 2.77-0.957 1.16-1.68 2.53-2.14 4.1-0.459 1.55-0.69 3.25-0.69 5.03 0 1.82 0.239 3.51 0.716 5.04 0.478 1.54 1.25 2.89 2.28 4.01 1.04 1.13 2.37 2.01 3.97 2.63 1.59 0.615 3.51 0.934 5.73 0.927 4.56-0.015 6.96-1.03 7.94-1.58 0.174-0.098 0.34-0.267 0.133-0.754l-1.03-2.89c-0.159-0.431-0.595-0.275-0.595-0.275-1.13 0.422-2.73 1.18-6.48 1.17-2.44-4e-3 -4.26-0.727-5.4-1.86-1.16-1.16-1.74-2.85-1.83-5.25l15.8 0.012s0.416-4e-3 0.459-0.41c0.017-0.168 0.541-3.24-0.472-6.79zm-49.8 13.6c-0.619-0.494-0.705-0.615-0.91-0.936-0.313-0.483-0.473-1.17-0.473-2.05 0-1.38 0.46-2.38 1.41-3.05-0.01 2e-3 1.36-1.18 4.58-1.14a32 32 0 0 1 4.28 0.365v7.17h2e-3s-2 0.431-4.26 0.567c-3.21 0.193-4.63-0.924-4.62-0.921zm6.28-11.1c-0.64-0.047-1.47-0.07-2.46-0.07-1.35 0-2.66 0.168-3.88 0.498-1.23 0.332-2.34 0.846-3.29 1.53a7.63 7.63 0 0 0-2.29 2.6c-0.559 1.04-0.844 2.26-0.844 3.64 0 1.4 0.243 2.61 0.723 3.6a6.54 6.54 0 0 0 2.06 2.47c0.877 0.638 1.96 1.11 3.21 1.39 1.24 0.283 2.64 0.426 4.18 0.426 1.62 0 3.23-0.136 4.79-0.399a95.1 95.1 0 0 0 3.97-0.772c0.526-0.121 1.11-0.28 1.11-0.28 0.39-0.099 0.36-0.516 0.36-0.516l-9e-3 -14.4c0-3.16-0.844-5.51-2.51-6.96-1.66-1.45-4.09-2.18-7.24-2.18-1.18 0-3.09 0.16-4.23 0.389 0 0-3.44 0.668-4.86 1.78 0 0-0.312 0.192-0.142 0.627l1.12 3c0.139 0.389 0.518 0.256 0.518 0.256s0.119-0.047 0.259-0.13c3.03-1.65 6.87-1.6 6.87-1.6 1.7 0 3.02 0.345 3.9 1.02 0.861 0.661 1.3 1.66 1.3 3.76v0.667c-1.35-0.196-2.6-0.309-2.6-0.309zm127-8.13a0.428 0.428 0 0 0-0.237-0.568c-0.269-0.102-1.61-0.385-2.64-0.449-1.98-0.124-3.08 0.21-4.07 0.654-0.978 0.441-2.06 1.15-2.66 1.97l-2e-3 -1.92c0-0.264-0.187-0.477-0.453-0.477h-4.04c-0.262 0-0.452 0.213-0.452 0.477v23.5a0.48 0.48 0 0 0 0.479 0.479h4.14a0.479 0.479 0 0 0 0.478-0.479v-11.8c0-1.58 0.174-3.15 0.521-4.14 0.342-0.979 0.807-1.76 1.38-2.32a4.79 4.79 0 0 1 1.95-1.17 7.68 7.68 0 0 1 2.12-0.298c0.825 0 1.73 0.212 1.73 0.212 0.304 0.034 0.473-0.152 0.576-0.426 0.271-0.721 1.04-2.88 1.19-3.31" fill="#FFFFFE"/>
-  <path d="M162.201 67.548a13.258 13.258 0 0 0-1.559-.37 12.217 12.217 0 0 0-2.144-.166c-2.853 0-5.102.806-6.681 2.398-1.568 1.58-2.635 3.987-3.17 7.154l-.193 1.069h-3.581s-.437-.018-.529.459l-.588 3.28c-.041.314.094.51.514.508h3.486l-3.537 19.743c-.277 1.59-.594 2.898-.945 3.889-.346.978-.684 1.711-1.1 2.243-.403.515-.785.894-1.444 1.115-.544.183-1.17.267-1.856.267-.382 0-.89-.064-1.265-.139-.375-.074-.57-.158-.851-.276 0 0-.409-.156-.57.254-.131.335-1.06 2.89-1.17 3.206-.112.312.045.558.243.629.464.166.809.272 1.441.421.878.207 1.618.22 2.311.22 1.452 0 2.775-.204 3.872-.6 1.104-.399 2.065-1.094 2.915-2.035.919-1.015 1.497-2.078 2.05-3.528.547-1.437 1.013-3.221 1.386-5.3l3.554-20.109h5.196s.438.016.529-.459l.588-3.28c.041-.314-.093-.51-.515-.508h-5.043c.025-.114.254-1.888.833-3.558.247-.713.712-1.288 1.106-1.683a3.273 3.273 0 0 1 1.321-.822 5.48 5.48 0 0 1 1.693-.244c.475 0 .941.057 1.296.131.489.104.679.159.807.197.514.157.583.005.684-.244l1.206-3.312c.124-.356-.178-.506-.29-.55m-70.474 34.117c0 .264-.188.479-.452.479h-4.183c-.265 0-.453-.215-.453-.479V67.997c0-.263.188-.476.453-.476h4.183c.264 0 .452.213.452.476v33.668" fill="#FFFFFE"/>
- </g>
-</svg>
-
-  </div>
-</div>
-
-  <div class="mx-auto max-w-7xl px-6 lg:px-8">
-  <div class="mx-auto max-w-2xl sm:text-center">
-    <h2 class="text-base/7 font-semibold text-indigo-600">Testimonials</h2>
-    <p class="mt-2 text-4xl font-semibold tracking-tight text-pretty sm:text-5xl sm:text-balance">We have taught thousands of amazing people</p>
-  </div>
-  <div class="mx-auto mt-16 grid max-w-2xl grid-cols-1 grid-rows-1 gap-8 text-sm/6 sm:mt-20 sm:grid-cols-2 xl:mx-0 xl:max-w-none xl:grid-flow-col xl:grid-cols-4">
-    <figure class="col-span-2 hidden sm:block sm:rounded-2xl sm:bg-white sm:shadow-lg sm:ring-1 sm:ring-gray-900/5 xl:col-start-2 xl:row-end-1 sm:dark:bg-gray-900">
-      <blockquote class="p-12 text-xl/8 font-semibold tracking-tight">
-        <p>“One Month helped me launch an app that would have cost $20,000 using a Rails developer. I built it myself in a weekend.”</p>
-      </blockquote>
-      <figcaption class="flex items-center gap-x-4 border-t border-gray-900/10 px-6 py-4">
-        <img alt="" class="size-10 flex-none rounded-full bg-gray-50" src="one-month-assets/testimonials/alex-k-d4c45b06.jpg" />
-        <div class="flex-auto">
-          <div class="font-semibold">Alex K.</div>
+    <section class="catalog" id="courses" aria-labelledby="courses-heading">
+      <div class="shell">
+        <div class="section-title">
+          <p class="eyebrow"><span class="indicator"></span> COURSE TRACKS</p>
+          <h2 id="courses-heading">Choose your starting point.</h2>
+          <p>Each track has a 30-day roadmap, worked examples, and a lecture checklist.</p>
         </div>
-      </figcaption>
-    </figure>
-    <div class="space-y-8 xl:contents xl:space-y-0">
-      <div class="space-y-8 xl:row-span-2">
-        <figure class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-gray-900/5 dark:bg-gray-900">
-          <blockquote>
-            <p>“One Month has been such an awesome intro to programming, and I'm discovering that I love it!”</p>
-          </blockquote>
-          <figcaption class="mt-6 flex items-center gap-x-4">
-            <img alt="" class="size-10 rounded-full bg-gray-50" src="one-month-assets/testimonials/teena-b-f2e8bc5c.jpg" />
-            <div>
-              <div class="font-semibold">Teena B.</div>
+        <div class="track-scroll">
+          <div class="track-stage">
+            <div class="course-grid" id="course-cards" aria-label="Course tracks"></div>
+            <div class="track-controls" role="group" aria-label="Bring a course track forward" hidden>
+              <button type="button" data-track="0" aria-controls="course-cards" aria-pressed="true">Beginner</button>
+              <button type="button" data-track="1" aria-controls="course-cards" aria-pressed="false">Intermediate</button>
+              <button type="button" data-track="2" aria-controls="course-cards" aria-pressed="false">Advanced</button>
             </div>
-          </figcaption>
-        </figure>
-        <figure class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-gray-900/5 dark:bg-gray-900">
-          <blockquote>
-            <p>“One Month is the best place to learn programming. The teachers are phenomenal. People from all backgrounds can grasp the concepts.”</p>
-          </blockquote>
-          <figcaption class="mt-6 flex items-center gap-x-4">
-            <img alt="" class="size-10 rounded-full bg-gray-50" src="one-month-assets/testimonials/jordan-w-34717f06.jpg" />
-            <div>
-              <div class="font-semibold">Jordan W.</div>
-            </div>
-          </figcaption>
-        </figure>
+          </div>
+        </div>
       </div>
-      <div class="space-y-8 xl:row-start-1">
-        <figure class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-gray-900/5 dark:bg-gray-900">
-          <blockquote>
-            <p>“I changed my life with a new career in just 6 months.”</p>
-          </blockquote>
-          <figcaption class="mt-6 flex items-center gap-x-4">
-            <img alt="" class="size-10 rounded-full bg-gray-50" src="one-month-assets/testimonials/jovan-h-1dead440.jpg" />
-            <div>
-              <div class="font-semibold">Jovan H.</div>
-            </div>
-          </figcaption>
-        </figure>
+    </section>
+
+    <section class="how shell" id="how" aria-labelledby="how-title">
+      <div class="section-title">
+        <h2 id="how-title">How the month works</h2>
+        <p>Read four short lectures each day. Check your understanding as you go.</p>
       </div>
-    </div>
-    <div class="space-y-8 xl:contents xl:space-y-0">
-      <div class="space-y-8 xl:row-start-1">
-        <figure class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-gray-900/5 dark:bg-gray-900">
-          <blockquote>
-            <p>“I've traveled a steep learning curve thanks to Chris' friendly and lucid style of teaching!”</p>
-          </blockquote>
-          <figcaption class="mt-6 flex items-center gap-x-4">
-            <img alt="" class="size-10 rounded-full bg-gray-50" src="one-month-assets/testimonials/charles-b-bbc8b641.jpg" />
-            <div>
-              <div class="font-semibold">Charles B.</div>
-            </div>
-          </figcaption>
-        </figure>
+      <ol class="steps">
+        <li><span aria-hidden="true">01</span><h3>Learn the concept</h3><p>Read the lesson and follow a worked example.</p></li>
+        <li><span aria-hidden="true">02</span><h3>Try it yourself</h3><p>Work through a short practice problem and check your reasoning.</p></li>
+        <li><span aria-hidden="true">03</span><h3>Track your progress</h3><p>Mark each lecture complete and pick up where you left off.</p></li>
+      </ol>
+    </section>
+
+    <section class="resource-section" id="resources" aria-labelledby="resources-title">
+      <div class="shell">
+        <div class="section-title">
+          <h2 id="resources-title">Learning resources</h2>
+          <p>Go deeper with readings, videos, and simulations from the course team’s research.</p>
+        </div>
+        <div id="resource-filters" class="filters" role="group" aria-label="Filter resources by level">
+          <button type="button" data-filter="All" aria-pressed="true">All</button>
+          <button type="button" data-filter="Beginner" aria-pressed="false">Beginner</button>
+          <button type="button" data-filter="Intermediate" aria-pressed="false">Intermediate</button>
+          <button type="button" data-filter="Advanced" aria-pressed="false">Advanced</button>
+        </div>
+        <div id="resource-cards" class="resource-grid"></div>
+        <p class="library-link"><a class="btn btn-secondary" href="resources.html">Browse the full resource library <span aria-hidden="true">→</span></a></p>
       </div>
-      <div class="space-y-8 xl:row-span-2">
-        <figure class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-gray-900/5 dark:bg-gray-900">
-          <blockquote>
-            <p>“The best way to learn is to do, which is why One Month is so great. You watch, you do, you repeat. It's the best way to make things stick”</p>
-          </blockquote>
-          <figcaption class="mt-6 flex items-center gap-x-4">
-            <img alt="" class="size-10 rounded-full bg-gray-50" src="one-month-assets/testimonials/sarah-m-e6f21b01.jpg" />
-            <div>
-              <div class="font-semibold">Sarah M.</div>
-            </div>
-          </figcaption>
-        </figure>
+    </section>
 
-        <figure class="rounded-2xl bg-white p-6 shadow-lg ring-1 ring-gray-900/5 dark:bg-gray-900">
-          <blockquote>
-            <p>“So far you're the only one who has been able to teach me how to code. An INCREDIBLE thank you!”</p>
-          </blockquote>
-          <figcaption class="mt-6 flex items-center gap-x-4">
-            <img alt="" class="size-10 rounded-full bg-gray-50" src="one-month-assets/testimonials/darren-h-7d462aa0.jpg" />
-            <div>
-              <div class="font-semibold">Darren H.</div>
-            </div>
-          </figcaption>
-        </figure>
+    <section class="faq shell" aria-labelledby="faq-title">
+      <div class="section-title"><h2 id="faq-title">Before you start</h2></div>
+      <div>
+        <details><summary>Which level should I take?</summary><p>Start with Beginner if you’re new to quantum physics. Choose Intermediate if you know matrices and complex numbers, or Advanced if you’ve already studied operators, spin, and time evolution.</p></details>
+        <details><summary>Do I need an account?</summary><p>All lessons are open to guests. Create a local profile if you want separate progress for each learner using this browser.</p></details>
+        <details><summary>Can I study offline?</summary><p>The lessons, quizzes, checklists, and circuit lab run in this browser offline. External readings and simulations open their providers’ websites.</p></details>
       </div>
+    </section>
+  </main>
+
+  <main id="track-view" class="shell track-view" hidden></main>
+  <main id="lesson-view" class="shell lesson-view" hidden></main>
+  <main id="daily-view" class="shell lesson-view" hidden></main>
+  <main id="lab-view" class="shell" hidden>
+    <a class="back-link lab-back" href="#courses">← All courses</a>
+    <section id="lesson" class="lesson" aria-labelledby="lesson-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Practice lab</p><h2 id="lesson-title">Single-qubit circuit lab</h2></div>
+        <p>Start in |0⟩. An X gate flips |0⟩ and |1⟩. An H gate puts either basis state into a superposition with equal chances of measuring 0 or 1.</p>
+      </div>
+      <div class="lab">
+        <div class="lab-main">
+          <div class="lab-title"><h3>Circuit builder</h3><span class="sim-label"><span class="dot"></span> Local simulator</span></div>
+          <p class="lab-help">Add gates from left to right, then measure 100 fresh runs of the circuit.</p>
+          <div id="circuit" class="circuit" role="img" aria-label="Qubit starts in zero with no gates"></div>
+          <div class="gate-controls" aria-label="Circuit controls">
+            <button type="button" class="gate-button" id="add-x"><strong>X</strong> Flip</button>
+            <button type="button" class="gate-button" id="add-h"><strong>H</strong> Hadamard</button>
+            <button type="button" class="text-button" id="undo">Undo</button>
+            <button type="button" class="text-button" id="reset">Reset</button>
+          </div>
+          <button class="btn btn-primary run" type="button" id="run">Measure 100 times <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="lab-results" aria-live="polite" aria-atomic="true">
+          <h3>Measurement results</h3>
+          <p class="result-detail" id="result-detail">Run the circuit to sample its outcomes.</p>
+          <div class="result"><span>|0⟩</span><progress id="bar-zero" value="0" max="100" aria-label="Zero outcomes"></progress><strong id="count-zero">—</strong></div>
+          <div class="result"><span>|1⟩</span><progress id="bar-one" value="0" max="100" aria-label="One outcomes"></progress><strong id="count-one">—</strong></div>
+          <p id="expected" class="expected"></p>
+        </div>
+      </div>
+      <form id="challenge" class="challenge">
+        <fieldset>
+          <legend>Quick check</legend>
+          <p>What happens if you start in |0⟩ and apply two H gates in a row?</p>
+          <div class="answer-options">
+            <label><input type="radio" name="answer" value="zero" required> Always measure 0</label>
+            <label><input type="radio" name="answer" value="one"> Always measure 1</label>
+            <label><input type="radio" name="answer" value="split"> About half 0 and half 1</label>
+          </div>
+        </fieldset>
+        <button class="btn btn-primary" type="submit">Check answer</button>
+        <p id="feedback" class="feedback" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell">
+      <a class="wordmark" href="#home"><span class="brand-mark" aria-hidden="true">Q</span> Quantum in Four <span class="credit">by Team Elara</span></a>
+      <nav aria-label="Footer"><a href="#courses">Courses</a><a href="#resources">Resources</a><a href="#lesson">Circuit lab</a></nav>
     </div>
-  </div>
-</div>
+  </footer>
 
-</div>
-
-<div class="mx-auto max-w-4xl">
-  <div class="mx-auto max-w-7xl px-6 py-24 sm:py-32 lg:flex lg:items-center lg:justify-between lg:px-8">
-    <h2 class="max-w-2xl text-4xl font-semibold tracking-tight text-(--text) sm:text-5xl">
-      Ready to dive in?
-      <br>
-      Learn to code today.
-    </h2>
-    <div class="mt-10 flex items-center gap-x-6 lg:mt-0 lg:shrink-0">
-      <a class="btn btn-primary btn-xl" href="https://onemonth.com/signup">Get started</a>
-    </div>
-  </div>
-</div>
-
-    </main>
-
-    <footer class="w-full h-auto px-2 py-4 text-sm lg:px-6">
-  <div class="flex flex-col-reverse p-4 text-sm lg:flex-row lg:justify-between lg:p-0">
-    <div class="flex items-center justify-center">
-      <a class="hidden sm:inline-block" href="index.html">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 145 145" fill="currentColor" role="img" class="size-6 fill-current"><title>Mark</title>
-  <path fill-rule="evenodd" clip-rule="evenodd" d="M23.4023 35.617L98.075 -6.07711e-05L133.692 74.6726L46.7793 144.854L33.3226 81.973L49.5515 70.5974L51.4888 95.4288L105.722 53.5318L64.9876 63.2436L63.3583 42.3598L28.8017 60.8477L23.4023 35.617Z"/>
-</svg>
-
-</a>      <div class="ml-4">© 2026 GoRails, LLC</div>
-    </div>
-    <ul class="list-none flex flex-wrap items-center justify-center">
-      <li><a class="no-underline block px-4 py-3 lg:py-0" href="https://onemonth.com/blog">Blog</a></li>
-      <li><a class="no-underline block px-4 py-3 lg:py-0" href="https://onemonth.com/announcements">News</a></li>
-      <li><a class="no-underline block px-4 py-3 lg:py-0" href="https://onemonth.com/about">About</a></li>
-      <li><a class="no-underline block px-4 py-3 lg:py-0" href="https://onemonth.com/privacy">Privacy</a></li>
-      <li><a class="no-underline block px-4 py-3 lg:py-0" href="https://onemonth.com/terms">Terms</a></li>
-    </ul>
-  </div>
-</footer>
-
+  <dialog id="account" aria-labelledby="account-title">
+    <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+    <h2 id="account-title"></h2>
+    <p id="account-info"></p>
+    <form id="profile-form" method="dialog" autocomplete="off">
+      <label for="nickname">Username</label>
+      <input id="nickname" required maxlength="32" placeholder="Your local username" autocapitalize="none" spellcheck="false">
+      <label for="pin">Local PIN</label>
+      <input id="pin" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" required placeholder="4–8 digits" autocomplete="off">
+      <p role="alert" id="account-error"></p>
+      <button class="btn btn-primary" id="account-submit"></button>
+    </form>
+    <button type="button" id="switch-mode"></button>
+  </dialog>
 </body>
 </html>

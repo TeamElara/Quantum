@@ -27,13 +27,9 @@ function resourceCard(resource, compact = false) {
 
   const title = document.createElement('h3');
   link.textContent = resource.title;
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const arrow = document.createElementNS(svgNS, 'svg');
-  arrow.setAttribute('class', 'icon');
+  const arrow = document.createElement('span');
   arrow.setAttribute('aria-hidden', 'true');
-  const use = document.createElementNS(svgNS, 'use');
-  use.setAttribute('href', '#i-arrow');
-  arrow.append(use);
+  arrow.textContent = ' ↗';
   link.append(arrow);
   title.append(link);
 
@@ -107,8 +103,8 @@ function setUpLibrary() {
   render();
 }
 
-function setUpWeekLinks() {
-  for (const slot of document.querySelectorAll('[data-week-resources]')) {
+function setUpWeekLinks(root = document) {
+  for (const slot of root.querySelectorAll('[data-week-resources]')) {
     const week = Number(slot.dataset.weekResources);
     const picks = RESOURCES.filter((r) => r.week === week);
     if (!picks.length) continue;
@@ -121,15 +117,5 @@ function setUpWeekLinks() {
   }
 }
 
-function setUpCategoryCounts() {
-  for (const slot of document.querySelectorAll('[data-category-count]')) {
-    slot.textContent = RESOURCES.filter((r) => r.category === slot.dataset.categoryCount).length;
-  }
-  for (const slot of document.querySelectorAll('[data-resource-total]')) {
-    slot.textContent = RESOURCES.length;
-  }
-}
-
 setUpLibrary();
 setUpWeekLinks();
-setUpCategoryCounts();

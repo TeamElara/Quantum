@@ -51,8 +51,6 @@ function renderCircuit() {
   countZero.textContent = countOne.textContent = '—';
   barZero.value = barOne.value = 0;
   expected.textContent = '';
-  // The live Bloch sphere in the lab (sphere.js) follows the circuit.
-  document.dispatchEvent(new CustomEvent('circuit:change', { detail: { gates: [...gates] } }));
 }
 
 addX.addEventListener('click', () => { gates.push('X'); renderCircuit(); });
@@ -75,23 +73,385 @@ renderCircuit();
 
 const challenge = document.querySelector('#challenge');
 const feedback = document.querySelector('#feedback');
-const lessonStatus = document.querySelector('#lesson-status');
-const progressKey = 'quantum-in-four:first-qubit';
+const guestKey = 'quantum-in-four:first-qubit';
+let progressKey;
 
-try {
-  if (localStorage.getItem(progressKey) === 'complete') lessonStatus.textContent = 'Complete';
-} catch {
-  // The lesson still works in browsers that block local storage.
+function renderProgress(complete) {
+  document.querySelector('.sim-label').textContent = complete ? 'Quiz passed' : 'Local simulator';
 }
+
+function loadProgress() {
+  progressKey = activeName ? guestKey + ':' + activeName.toLowerCase() : guestKey;
+  try {
+    renderProgress(localStorage.getItem(progressKey) === 'complete');
+  } catch {
+    renderProgress(false);
+  }
+}
+
+loadProgress();
+window.addEventListener('profilechange', () => {
+  gates.length = 0;
+  renderCircuit();
+  challenge.reset();
+  feedback.textContent = '';
+  loadProgress();
+});
 
 challenge.addEventListener('change', () => { feedback.textContent = ''; });
 challenge.addEventListener('submit', (event) => {
   event.preventDefault();
   if (new FormData(challenge).get('answer') === 'zero') {
     feedback.textContent = 'Correct. Applying H twice returns the qubit to |0⟩. Try it in the circuit builder.';
-    lessonStatus.textContent = 'Complete';
+    renderProgress(true);
     try { localStorage.setItem(progressKey, 'complete'); } catch { /* Current page still shows completion. */ }
   } else {
     feedback.textContent = 'Try again. Add H twice and compare the result with a circuit that has only one H.';
   }
 });
+
+const views = {
+  home: document.querySelector('#home'),
+  track: document.querySelector('#track-view'),
+  lesson: document.querySelector('#lesson-view'),
+  daily: document.querySelector('#daily-view'),
+  lab: document.querySelector('#lab-view')
+};
+const courseCards = document.querySelector('#course-cards');
+const resourceCards = document.querySelector('#resource-cards');
+const pageName = 'Quantum in Four';
+const sessionProgress = new Map();
+
+function taskKey(course, week, task) {
+  const learner = activeName ? 'profile:' + activeName.toLowerCase() : 'guest';
+  return `quantum-in-four:mechanics:${learner}:${course}:${week}:${task}`;
+}
+
+function completed(course, week, task) {
+  const key = taskKey(course, week, task);
+  if (sessionProgress.has(key)) return sessionProgress.get(key);
+  try { return localStorage.getItem(key) === 'complete'; }
+  catch { return false; }
+}
+
+function storeTask(course, week, task, done) {
+  const key = taskKey(course, week, task);
+  try {
+    if (done) localStorage.setItem(key, 'complete');
+    else localStorage.removeItem(key);
+    sessionProgress.delete(key);
+  } catch {
+    sessionProgress.set(key, done);
+  }
+}
+
+function dailyRoute(course, day, lecture = 1) {
+  return `#${course.id}/day/${day}/${lecture}`;
+}
+
+function lectureDone(course, day, lecture) {
+  return completed(course.id, day, `lecture-${lecture}`);
+}
+
+function dayProgress(course, day) {
+  return dailyCourses[course.id][day - 1].lectures.filter((_, index) => lectureDone(course, day, index + 1)).length;
+}
+
+function courseProgress(course) {
+  return dailyCourses[course.id].reduce((total, _, index) => total + dayProgress(course, index + 1), 0);
+}
+
+function nextLecture(course) {
+  for (const [day, { lectures }] of dailyCourses[course.id].entries()) {
+    const index = lectures.findIndex((_, lecture) => !lectureDone(course, day + 1, lecture + 1));
+    if (index !== -1) return { day: day + 1, lecture: index + 1 };
+  }
+  return null;
+}
+
+function courseRoute(course, week) {
+  return '#' + course.id + (week ? '/' + week : '');
+}
+
+function buildCards() {
+  courseCards.innerHTML = courses.map(course => `
+    <a class="course-card ${course.id}" href="${courseRoute(course)}">
+      <div class="card-art"><canvas width="800" height="300" id="${course.id}-art" aria-hidden="true"></canvas></div>
+      <div class="course-card-body">
+        <p class="course-level">${course.level}</p>
+        <h3>${course.title}</h3>
+        <p>${course.pitch}</p>
+        <div class="course-card-foot">
+          <span data-card-progress="${course.id}">30 days · 120 lectures</span>
+          <span class="text-link">View course <span aria-hidden="true">→</span></span>
+        </div>
+      </div>
+    </a>`).join('');
+}
+
+function buildResources(filter) {
+  resourceCards.innerHTML = learningResources.filter(item => filter === 'All' || item.level === filter).map(item => `
+    <article class="resource-card">
+      <p class="eyebrow">${item.level} · ${item.provider}</p>
+      <h3>${item.title}</h3>
+      <p>${item.description}</p>
+      <a class="text-link" href="${item.url}" target="_blank" rel="noopener noreferrer">Open resource <span aria-hidden="true">↗</span></a>
+    </article>`).join('');
+}
+
+function taskList(course, week) {
+  return `<div class="task-list">
+    <label><input type="checkbox" data-course="${course.id}" data-week="${week}" data-task="read"> Read the lesson</label>
+    <label><input type="checkbox" data-course="${course.id}" data-week="${week}" data-task="practice"> Finish the practice</label>
+    <span class="quiz-status" data-quiz-course="${course.id}" data-quiz-week="${week}">Quiz pending</span>
+  </div>`;
+}
+
+function renderTrack(course) {
+  const days = dailyCourses[course.id];
+  const next = nextLecture(course);
+  views.track.innerHTML = `
+    <a class="back-link" href="#courses">← All courses</a>
+    <section class="track-overview ${course.id}" aria-labelledby="track-title">
+      <div>
+        <p class="course-level">${course.level} · 30 days · 120 lectures</p>
+        <h1 id="track-title" tabindex="-1">${course.title}</h1>
+        <p>${course.pitch}</p>
+        <a class="btn btn-primary" id="resume-course" href="${dailyRoute(course, 1)}">Start Day 1 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="course-info">
+        <dl><div><dt>Prerequisites</dt><dd>${course.prerequisites}</dd></div>
+        <div><dt>What you’ll learn</dt><dd>${course.outcome}</dd></div></dl>
+        <label for="track-progress" id="track-count">0 of 120 lectures complete</label>
+        <progress id="track-progress" max="120" value="0"></progress>
+      </div>
+    </section>
+    <section class="roadmap" aria-labelledby="roadmap-title">
+      <div class="section-title"><h2 id="roadmap-title">Your 30-day roadmap</h2><p>Each day has four written lectures. Open a day to read, practice, and mark your progress.</p></div>
+      <div class="month-roadmap">
+        ${[0, 7, 14, 21, 28].map((start, index) => {
+          const end = Math.min(start + 7, days.length);
+          const open = (next?.day ?? 1) > start && (next?.day ?? 1) <= end;
+          return `<details class="roadmap-block" ${open ? 'open' : ''}>
+            <summary><strong>${index === 4 ? 'Final review' : `Week ${index + 1}`}</strong><span>Days ${start + 1}–${end}</span></summary>
+            <ol start="${start + 1}">${days.slice(start, end).map((day, offset) => {
+              const number = start + offset + 1;
+              return `<li><a href="${dailyRoute(course, number)}"><span class="day-number">Day ${number}</span><strong>${day.title}</strong><span class="day-progress" data-day="${number}"></span><span aria-hidden="true">→</span></a></li>`;
+            }).join('')}</ol>
+          </details>`;
+        }).join('')}
+      </div>
+      <details class="roadmap-block weekly-review"><summary><strong>Weekly review quizzes</strong><span>4 optional reviews</span></summary><ol class="weeks">
+        ${course.lessons.map((lesson, index) => {
+          const week = index + 1;
+          return `<li class="week">
+            <div class="week-index" aria-hidden="true">0${week}</div>
+            <div class="week-body">
+              <p class="eyebrow">Week ${week}</p>
+              <h3>${lesson.title}</h3>
+              <p>${lesson.objective}</p>
+              ${taskList(course, week)}
+              <div class="week-resources" data-week-resources="${week}"></div>
+            </div>
+            <a class="btn btn-secondary" href="${courseRoute(course, week)}">Open lesson <span class="sr-only">for Week ${week}</span><span aria-hidden="true">→</span></a>
+          </li>`;
+        }).join('')}
+      </ol></details>
+    </section>`;
+  setUpWeekLinks(views.track);
+}
+
+function escaped(text) {
+  return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+}
+
+function renderDaily(course, dayNumber, lectureNumber) {
+  const days = dailyCourses[course.id];
+  const day = days[dayNumber - 1];
+  const lecture = day.lectures[lectureNumber - 1];
+  const guide = monthlyGuides[course.id][dayNumber - 1];
+  const key = `${course.id}/${dayNumber}/${lectureNumber}`;
+  const media = lectureMedia[key];
+  const previous = lectureNumber > 1 ? dailyRoute(course, dayNumber, lectureNumber - 1)
+    : dayNumber > 1 ? dailyRoute(course, dayNumber - 1, 4) : courseRoute(course);
+  const next = lectureNumber < 4 ? dailyRoute(course, dayNumber, lectureNumber + 1)
+    : dayNumber < days.length ? dailyRoute(course, dayNumber + 1) : courseRoute(course);
+  const nextLabel = lectureNumber < 4 ? 'Next lecture' : dayNumber < days.length ? 'Next day' : 'Review progress';
+  views.daily.innerHTML = `
+    <a class="back-link" href="${courseRoute(course)}">← Course roadmap</a>
+    <div class="lesson-layout">
+      <nav class="lesson-nav daily-nav" aria-label="Lectures for Day ${dayNumber}">
+        <h2>Day ${dayNumber} · ${escaped(day.title)}</h2>
+        ${day.lectures.map((item, index) => `<a href="${dailyRoute(course, dayNumber, index + 1)}"${index + 1 === lectureNumber ? ' aria-current="page"' : ''}><span>Lecture ${index + 1}<span class="lecture-state" data-lecture-course="${course.id}" data-lecture-day="${dayNumber}" data-lecture-index="${index + 1}"></span></span>${escaped(item.title)}</a>`).join('')}
+      </nav>
+      <article class="lesson-material ${course.id}">
+        <p class="course-level">${course.level} · Day ${dayNumber} of 30 · Lecture ${lectureNumber} of 4</p>
+        <h1 tabindex="-1">${escaped(lecture.title)}</h1>
+        <section class="lesson-reading" aria-labelledby="daily-reading"><h2 id="daily-reading">Read the lecture</h2><p>${escaped(lecture.reading)}</p></section>
+        <details class="lesson-example day-guide" ${lectureNumber === 1 ? 'open' : ''}>
+          <summary>Day ${dayNumber} guide and worked example</summary>
+          <p>${escaped(guide.goal)}</p><p>${escaped(guide.example)}</p>
+        </details>
+        <section class="lesson-practice" aria-labelledby="daily-practice">
+          <h2 id="daily-practice">Check your understanding</h2><p>${escaped(lecture.practice)}</p>
+          <details class="practice-solution"><summary>Show explanation</summary><p>${escaped(lecture.solution)}</p></details>
+        </section>
+        ${media?.video ? `<section class="lesson-media"><h2>Animated lecture</h2><video controls preload="metadata" src="${escaped(media.video)}"></video></section>` : ''}
+        ${media?.resources?.length ? `<section class="lesson-media"><h2>Resources</h2><ul>${media.resources.map(resource => `<li><a class="text-link" href="${escaped(resource.url)}">${escaped(resource.title)}</a></li>`).join('')}</ul></section>` : ''}
+        <div class="task-list lecture-checklist"><label><input type="checkbox" data-course="${course.id}" data-week="${dayNumber}" data-task="lecture-${lectureNumber}"> Mark lecture complete</label></div>
+        <nav class="lesson-actions" aria-label="Lecture navigation">
+          <a class="btn btn-secondary" href="${previous}">← ${dayNumber === 1 && lectureNumber === 1 ? 'Roadmap' : 'Previous lecture'}</a>
+          <a class="btn btn-primary" href="${next}">${nextLabel} →</a>
+        </nav>
+      </article>
+    </div>`;
+}
+
+function renderLesson(course, week) {
+  const lesson = course.lessons[week - 1];
+  views.lesson.innerHTML = `
+    <a class="back-link" href="${courseRoute(course)}">← Course roadmap</a>
+    <div class="lesson-layout">
+      <nav class="lesson-nav" aria-label="Course weeks"><h2>${course.level} roadmap</h2>
+        ${course.lessons.map((item, i) => `<a href="${courseRoute(course, i + 1)}"${i + 1 === week ? ' aria-current="page"' : ''}><span>Week ${i + 1}</span>${item.title}</a>`).join('')}
+      </nav>
+      <article class="lesson-material ${course.id}">
+        <p class="course-level">${course.level} · Week ${week} of 4</p>
+        <h1 id="lesson-heading" tabindex="-1">${lesson.title}</h1>
+        <p class="lesson-objective">${lesson.objective}</p>
+        <section class="lesson-reading" aria-labelledby="concept-title">
+          <h2 id="concept-title">The concept</h2>
+          ${lesson.reading.map(paragraph => `<p>${paragraph}</p>`).join('')}
+        </section>
+        <section class="lesson-example" aria-labelledby="example-title"><h2 id="example-title">Worked example</h2><p>${lesson.example}</p></section>
+        <section class="lesson-practice" aria-labelledby="practice-title">
+          <h2 id="practice-title">Try it yourself</h2><p>${lesson.practice}</p>
+          <details class="practice-solution"><summary>Show solution</summary><p>${lesson.solution}</p></details>
+        </section>
+        <form class="challenge lesson-quiz" data-course="${course.id}" data-week="${week}">
+          <fieldset><legend>Quick check</legend><p>${lesson.question}</p>
+            <div class="answer-options">${lesson.options.map((option, index) => `<label><input type="radio" name="prediction" value="${index}" required> ${option}</label>`).join('')}</div>
+          </fieldset>
+          <button type="submit" class="btn btn-primary">Check answer</button>
+          <p class="feedback" role="status"></p>
+        </form>
+        <section class="lesson-checklist" aria-labelledby="checklist-title"><h2 id="checklist-title">Week ${week} checklist</h2>${taskList(course, week)}</section>
+        <nav class="lesson-actions" aria-label="Lesson navigation">
+          <a class="btn btn-secondary" href="${week > 1 ? courseRoute(course, week - 1) : courseRoute(course)}">← ${week > 1 ? 'Previous week' : 'Roadmap'}</a>
+          <a class="btn btn-primary" href="${week < 4 ? courseRoute(course, week + 1) : courseRoute(course)}">${week < 4 ? 'Next week' : 'Review progress'} →</a>
+        </nav>
+      </article>
+    </div>`;
+}
+
+function refreshProgress() {
+  for (const card of courseCards.querySelectorAll('[data-card-progress]')) {
+    const course = courses.find(item => item.id === card.dataset.cardProgress);
+    const count = courseProgress(course);
+    card.textContent = count ? `${count} / 120 lectures complete` : '30 days · 120 lectures';
+  }
+  for (const input of document.querySelectorAll('[data-task]')) {
+    input.checked = completed(input.dataset.course, input.dataset.week, input.dataset.task);
+  }
+  for (const label of document.querySelectorAll('[data-quiz-course]')) {
+    const passed = completed(label.dataset.quizCourse, label.dataset.quizWeek, 'quiz');
+    label.textContent = passed ? 'Quiz passed' : 'Quiz pending';
+    label.classList.toggle('passed', passed);
+  }
+  if (!views.daily.hidden) {
+    for (const label of views.daily.querySelectorAll('[data-lecture-course]')) {
+      const done = completed(label.dataset.lectureCourse, label.dataset.lectureDay, `lecture-${label.dataset.lectureIndex}`);
+      label.textContent = done ? ' · Complete' : '';
+    }
+  }
+  const progress = document.querySelector('#track-progress');
+  if (!progress || views.track.hidden) return;
+  const course = courses.find(item => item.id === views.track.dataset.course);
+  const count = courseProgress(course);
+  const next = nextLecture(course);
+  for (const label of views.track.querySelectorAll('[data-day]')) {
+    const done = dayProgress(course, Number(label.dataset.day));
+    label.textContent = `${done} / 4 complete`;
+    label.classList.toggle('passed', done === 4);
+  }
+  progress.value = count;
+  document.querySelector('#track-count').textContent = `${count} of 120 lectures complete`;
+  const resume = document.querySelector('#resume-course');
+  resume.href = dailyRoute(course, next?.day ?? 1, next?.lecture ?? 1);
+  resume.textContent = next ? `${count ? 'Continue' : 'Start'} Day ${next.day} →` : 'Revisit Day 1 →';
+}
+
+function showPage(moveFocus = false) {
+  const hash = location.hash.slice(1);
+  const route = hash === 'foundations' || hash === 'roadmap' ? 'beginner' : hash;
+  const [id, rawWeek, rawDay, rawLecture] = route.split('/');
+  const course = courses.find(item => item.id === id);
+  const week = /^[1-4]$/.test(rawWeek) ? Number(rawWeek) : 0;
+  const day = rawWeek === 'day' && /^([1-9]|[12][0-9]|30)$/.test(rawDay) ? Number(rawDay) : 0;
+  const lecture = /^[1-4]$/.test(rawLecture) ? Number(rawLecture) : 1;
+  const view = course ? (day ? 'daily' : week ? 'lesson' : 'track') : hash === 'lesson' ? 'lab' : 'home';
+  for (const [name, element] of Object.entries(views)) element.hidden = view !== name;
+  setMenuOpen(false);
+  if (view === 'track') {
+    views.track.dataset.course = course.id;
+    renderTrack(course);
+  }
+  if (view === 'lesson') renderLesson(course, week);
+  if (view === 'daily') renderDaily(course, day, lecture);
+  const title = view === 'daily' ? dailyCourses[id][day - 1].lectures[lecture - 1].title
+    : view === 'lesson' ? course.lessons[week - 1].title : course?.title;
+  document.title = title ? `${title} · ${pageName}` : `${pageName} · Learn quantum mechanics`;
+  refreshProgress();
+  const target = view === 'home' && ['courses', 'how', 'resources'].includes(hash)
+    ? document.getElementById(hash) : null;
+  if (target) target.scrollIntoView();
+  else window.scrollTo(0, 0);
+  if (moveFocus && course) views[view].querySelector('h1').focus({ preventScroll: true });
+}
+
+document.addEventListener('change', event => {
+  const input = event.target.closest('[data-task]');
+  if (!input) return;
+  storeTask(input.dataset.course, input.dataset.week, input.dataset.task, input.checked);
+  refreshProgress();
+});
+
+views.lesson.addEventListener('submit', event => {
+  const form = event.target;
+  if (!form.matches('.lesson-quiz')) return;
+  event.preventDefault();
+  const { course: id, week } = form.dataset;
+  const course = courses.find(item => item.id === id);
+  const lesson = course.lessons[Number(week) - 1];
+  const choice = Number(new FormData(form).get('prediction'));
+  const correct = choice === lesson.answer;
+  const message = form.querySelector('.feedback');
+  message.textContent = correct ? `Correct. ${lesson.explanation}` : 'Try again. Review the worked example and make another choice.';
+  message.classList.toggle('correct', correct);
+  if (correct) {
+    storeTask(id, week, 'quiz', true);
+    refreshProgress();
+  }
+});
+
+document.querySelector('#resource-filters').addEventListener('click', event => {
+  const button = event.target.closest('[data-filter]');
+  if (!button) return;
+  for (const filter of event.currentTarget.querySelectorAll('button')) filter.setAttribute('aria-pressed', String(filter === button));
+  buildResources(button.dataset.filter);
+});
+
+window.addEventListener('profilechange', () => {
+  const lessonFeedback = views.lesson.querySelector('.feedback');
+  if (lessonFeedback) {
+    lessonFeedback.textContent = '';
+    views.lesson.querySelector('form').reset();
+  }
+  refreshProgress();
+});
+window.addEventListener('storage', refreshProgress);
+window.addEventListener('hashchange', () => showPage(true));
+
+buildCards();
+buildResources('All');
+showPage();
