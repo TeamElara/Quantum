@@ -21,17 +21,12 @@ function resourceCard(resource, compact = false) {
     return card;
   }
 
-  const meta = document.createElement('p');
+  const title = document.createElement('h3');
+  const meta = document.createElement('span');
+  link.textContent = resource.title;
   meta.className = 'card-meta';
   meta.textContent = resource.provider;
-
-  const title = document.createElement('h3');
-  link.textContent = resource.title;
-  const arrow = document.createElement('span');
-  arrow.setAttribute('aria-hidden', 'true');
-  arrow.textContent = ' ↗';
-  link.append(arrow);
-  title.append(link);
+  title.append(link, meta);
 
   const about = document.createElement('p');
   about.className = 'resource-about';
@@ -48,7 +43,8 @@ function resourceCard(resource, compact = false) {
     tags.append(tag);
   }
 
-  card.append(meta, title, about, tags);
+  card.append(title, about, tags);
+  card.insertAdjacentHTML('beforeend', '<svg class="plain-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 8h13M9 3l5 5-5 5"/></svg>');
   return card;
 }
 

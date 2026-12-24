@@ -9,23 +9,23 @@
   <link rel="stylesheet" href="styles.css">
   <script src="resources-data.js" defer></script>
   <script src="resources.js" defer></script>
+  <script src="motion.js" defer></script>
 </head>
-<body>
-  <header class="site-header" id="top">
-    <div class="shell library-nav">
-      <a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true">Q</span> Quantum in Four</a>
-      <nav aria-label="Main navigation">
-        <a href="index.html#courses">Courses</a>
-        <a href="resources.html" aria-current="page">Resources</a>
-        <a href="index.html#lesson">Qubit lab</a>
+<body id="top" class="library-page-body">
+  <header class="site-header">
+    <div class="shell top-nav">
+      <a class="wordmark" href="index.html">Quantum in Four</a>
+      <nav class="nav-static" aria-label="Main navigation">
+        <a class="underline" href="index.html#courses">Courses</a>
+        <a class="underline" href="resources.html" aria-current="page">Resources</a>
+        <a class="underline" href="index.html#lesson">Circuit lab</a>
       </nav>
     </div>
   </header>
-  <main class="shell">
-    <section class="library-hero" aria-labelledby="library-title">
-      <p class="eyebrow">Learning resources</p>
-      <h1 id="library-title">Go further with quantum</h1>
-      <p>Find courses, books, labs, hardware access, and teaching materials curated by Team Elara.</p>
+  <main class="shell library-page">
+    <section class="grid library-top" aria-labelledby="library-title">
+      <h1 id="library-title" class="display" data-lines>Go further <span class="serif">with quantum</span></h1>
+      <p data-rise>Find courses, books, labs, hardware access, and teaching materials curated by Team Elara.</p>
     </section>
 
     <section class="library" aria-label="Resource library">
@@ -47,7 +47,7 @@
           </div>
           <label class="check"><input type="checkbox" id="resource-free"> Free only</label>
         </div>
-        <div class="category-chips" id="category-chips" role="group" aria-label="Category"></div>
+        <div class="category-chips chips" id="category-chips" role="group" aria-label="Category"></div>
       </form>
       <p class="library-count" id="library-count" role="status"></p>
       <div class="resource-grid" id="resource-list"></div>
@@ -56,7 +56,11 @@
     </section>
   </main>
   <footer class="footer">
-    <div class="shell"><a class="wordmark" href="index.html"><span class="brand-mark" aria-hidden="true">Q</span> Quantum in Four <span class="credit">by Team Elara</span></a><a href="#top">Back to top ↑</a></div>
+    <div class="shell grid">
+      <a class="wordmark" href="index.html#home">Quantum in Four <span class="serif">by Team Elara</span></a>
+      <nav aria-label="Footer"><a href="index.html#courses">Courses</a><a href="index.html#resources">Resources</a><a href="resources.html">Full library</a><a href="index.html#lesson">Circuit lab</a></nav>
+      <a class="top-link" href="#top">Back to top</a>
+    </div>
   </footer>
 </body>
 </html>

@@ -8,6 +8,16 @@ The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. Appl
 
 The **Resources** section links to Team Elara’s full library in `resources.html`, with search and filters for level, topic, and cost. Weekly reviews include related recommendations from the library.
 
+## Design
+
+White page, plain Helvetica paired with Times, and one soft landing curve for all movement. `styles.css` holds the whole look. There are no libraries.
+
+- `field.js` calculates the interference pictures in WebGL. Add `<canvas data-field="slit">` (or `states`, `gates`, `pair`, `array`) anywhere to place one.
+- `motion.js` eases wheel scrolling and reveals text and pictures. Mark elements with `data-lines`, `data-rise`, or `data-media`.
+- `sphere.js` draws the lab's Bloch sphere, which follows the circuit. `measure.js` runs the qubit on the homepage.
+
+Visitors who prefer reduced motion get a still page.
+
 ## Add videos and resources later
 
 Written content is in `lectures-beginner.js`, `lectures-intermediate.js`, and `lectures-advanced.js`. In `curriculum.js`, add an entry to `lectureMedia` keyed by `level/day/lecture`, such as `beginner/1/1`. Use an optional `video` path and a `resources` array of `{ title, url }` entries. The lecture displays these sections once they have content.

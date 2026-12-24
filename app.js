@@ -51,6 +51,8 @@ function renderCircuit() {
   countZero.textContent = countOne.textContent = '—';
   barZero.value = barOne.value = 0;
   expected.textContent = '';
+  // The Bloch sphere in sphere.js follows the circuit.
+  document.dispatchEvent(new CustomEvent('circuit:change', { detail: { gates: [...gates] } }));
 }
 
 addX.addEventListener('click', () => { gates.push('X'); renderCircuit(); });
@@ -120,6 +122,11 @@ const views = {
 const courseCards = document.querySelector('#course-cards');
 const resourceCards = document.querySelector('#resource-cards');
 const pageName = 'Quantum in Four';
+const arrowShape = '<path d="M1 8h13M9 3l5 5-5 5"/>';
+const arrowIcon = `<svg class="plain-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">${arrowShape}</svg>`;
+const arrowPill = `<span class="arrow" aria-hidden="true">${`<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">${arrowShape}</svg>`.repeat(2)}</span>`;
+const plusIcon = '<span class="plus" aria-hidden="true"></span>';
+const courseFields = { beginner: 'states', intermediate: 'gates', advanced: 'pair' };
 const sessionProgress = new Map();
 
 function taskKey(course, week, task) {
@@ -174,28 +181,22 @@ function courseRoute(course, week) {
 }
 
 function buildCards() {
-  courseCards.innerHTML = courses.map(course => `
+  courseCards.innerHTML = courses.map((course, index) => `
     <a class="course-card ${course.id}" href="${courseRoute(course)}">
-      <div class="card-art"><canvas width="800" height="300" id="${course.id}-art" aria-hidden="true"></canvas></div>
-      <div class="course-card-body">
-        <p class="course-level">${course.level}</p>
-        <h3>${course.title}</h3>
-        <p>${course.pitch}</p>
-        <div class="course-card-foot">
-          <span data-card-progress="${course.id}">30 days · 120 lectures</span>
-          <span class="text-link">View course <span aria-hidden="true">→</span></span>
-        </div>
-      </div>
+      <h3>${course.title} <span class="serif">${course.level}</span></h3>
+      <div class="media" data-media style="--n: ${index}"><canvas data-field="${courseFields[course.id]}" aria-hidden="true"></canvas></div>
+      <p>${course.pitch}</p>
+      <p class="course-card-foot"><span data-card-progress="${course.id}">30 days · 120 lectures</span>${arrowIcon}</p>
     </a>`).join('');
 }
 
 function buildResources(filter) {
   resourceCards.innerHTML = learningResources.filter(item => filter === 'All' || item.level === filter).map(item => `
     <article class="resource-card">
-      <p class="eyebrow">${item.level} · ${item.provider}</p>
-      <h3>${item.title}</h3>
-      <p>${item.description}</p>
-      <a class="text-link" href="${item.url}" target="_blank" rel="noopener noreferrer">Open resource <span aria-hidden="true">↗</span></a>
+      <h3><a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.title}</a><span class="card-meta">${item.provider}</span></h3>
+      <p class="resource-about">${item.description}</p>
+      <p class="resource-tags">${item.level}</p>
+      ${arrowIcon}
     </article>`).join('');
 }
 
@@ -211,49 +212,46 @@ function renderTrack(course) {
   const days = dailyCourses[course.id];
   const next = nextLecture(course);
   views.track.innerHTML = `
-    <a class="back-link" href="#courses">← All courses</a>
-    <section class="track-overview ${course.id}" aria-labelledby="track-title">
-      <div>
-        <p class="course-level">${course.level} · 30 days · 120 lectures</p>
-        <h1 id="track-title" tabindex="-1">${course.title}</h1>
+    <a class="back-link" href="#courses">${arrowIcon} All courses</a>
+    <section class="grid track-overview" aria-labelledby="track-title">
+      <h1 id="track-title" class="display" tabindex="-1" data-lines>${course.title} <span class="serif">${course.level}</span></h1>
+      <div class="media ${course.id}" data-media><canvas data-field="${courseFields[course.id]}" aria-hidden="true"></canvas></div>
+      <div class="track-side">
         <p>${course.pitch}</p>
-        <a class="btn btn-primary" id="resume-course" href="${dailyRoute(course, 1)}">Start Day 1 <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="course-info">
+        <a class="go title" id="resume-course" href="${dailyRoute(course, 1)}"><span>Start Day 1</span> ${arrowPill}</a>
         <dl><div><dt>Prerequisites</dt><dd>${course.prerequisites}</dd></div>
         <div><dt>What you’ll learn</dt><dd>${course.outcome}</dd></div></dl>
-        <label for="track-progress" id="track-count">0 of 120 lectures complete</label>
-        <progress id="track-progress" max="120" value="0"></progress>
+        <div class="track-progress"><label for="track-progress" id="track-count">0 of 120 lectures complete</label>
+        <progress id="track-progress" max="120" value="0"></progress></div>
       </div>
     </section>
-    <section class="roadmap" aria-labelledby="roadmap-title">
-      <div class="section-title"><h2 id="roadmap-title">Your 30-day roadmap</h2><p>Each day has four written lectures. Open a day to read, practice, and mark your progress.</p></div>
+    <section class="section roadmap" aria-labelledby="roadmap-title">
+      <div class="head-row"><h2 id="roadmap-title" class="title" data-lines>Your <span class="serif">30-day roadmap</span></h2></div>
       <div class="month-roadmap">
         ${[0, 7, 14, 21, 28].map((start, index) => {
           const end = Math.min(start + 7, days.length);
           const open = (next?.day ?? 1) > start && (next?.day ?? 1) <= end;
           return `<details class="roadmap-block" ${open ? 'open' : ''}>
-            <summary><strong>${index === 4 ? 'Final review' : `Week ${index + 1}`}</strong><span>Days ${start + 1}–${end}</span></summary>
+            <summary><strong>${index === 4 ? 'Final review' : `Week ${index + 1}`}</strong><span>Days ${start + 1}–${end}</span>${plusIcon}</summary>
             <ol start="${start + 1}">${days.slice(start, end).map((day, offset) => {
               const number = start + offset + 1;
-              return `<li><a href="${dailyRoute(course, number)}"><span class="day-number">Day ${number}</span><strong>${day.title}</strong><span class="day-progress" data-day="${number}"></span><span aria-hidden="true">→</span></a></li>`;
+              return `<li><a href="${dailyRoute(course, number)}"><span class="day-number">Day ${number}</span><strong>${day.title}</strong><span class="day-progress" data-day="${number}"></span>${arrowIcon}</a></li>`;
             }).join('')}</ol>
           </details>`;
         }).join('')}
       </div>
-      <details class="roadmap-block weekly-review"><summary><strong>Weekly review quizzes</strong><span>4 optional reviews</span></summary><ol class="weeks">
+      <details class="roadmap-block weekly-review"><summary><strong>Weekly review quizzes</strong><span>4 optional reviews</span>${plusIcon}</summary><ol class="weeks">
         ${course.lessons.map((lesson, index) => {
           const week = index + 1;
           return `<li class="week">
-            <div class="week-index" aria-hidden="true">0${week}</div>
+            <p class="week-index">Week ${week}</p>
             <div class="week-body">
-              <p class="eyebrow">Week ${week}</p>
               <h3>${lesson.title}</h3>
               <p>${lesson.objective}</p>
               ${taskList(course, week)}
               <div class="week-resources" data-week-resources="${week}"></div>
             </div>
-            <a class="btn btn-secondary" href="${courseRoute(course, week)}">Open lesson <span class="sr-only">for Week ${week}</span><span aria-hidden="true">→</span></a>
+            <a class="btn btn-secondary" href="${courseRoute(course, week)}">Open lesson <span class="sr-only">for Week ${week}</span></a>
           </li>`;
         }).join('')}
       </ol></details>
@@ -278,30 +276,31 @@ function renderDaily(course, dayNumber, lectureNumber) {
     : dayNumber < days.length ? dailyRoute(course, dayNumber + 1) : courseRoute(course);
   const nextLabel = lectureNumber < 4 ? 'Next lecture' : dayNumber < days.length ? 'Next day' : 'Review progress';
   views.daily.innerHTML = `
-    <a class="back-link" href="${courseRoute(course)}">← Course roadmap</a>
-    <div class="lesson-layout">
+    <a class="back-link" href="${courseRoute(course)}">${arrowIcon} Course roadmap</a>
+    <div class="grid lesson-layout">
       <nav class="lesson-nav daily-nav" aria-label="Lectures for Day ${dayNumber}">
         <h2>Day ${dayNumber} · ${escaped(day.title)}</h2>
         ${day.lectures.map((item, index) => `<a href="${dailyRoute(course, dayNumber, index + 1)}"${index + 1 === lectureNumber ? ' aria-current="page"' : ''}><span>Lecture ${index + 1}<span class="lecture-state" data-lecture-course="${course.id}" data-lecture-day="${dayNumber}" data-lecture-index="${index + 1}"></span></span>${escaped(item.title)}</a>`).join('')}
       </nav>
       <article class="lesson-material ${course.id}">
         <p class="course-level">${course.level} · Day ${dayNumber} of 30 · Lecture ${lectureNumber} of 4</p>
-        <h1 tabindex="-1">${escaped(lecture.title)}</h1>
-        <section class="lesson-reading" aria-labelledby="daily-reading"><h2 id="daily-reading">Read the lecture</h2><p>${escaped(lecture.reading)}</p></section>
-        <details class="lesson-example day-guide" ${lectureNumber === 1 ? 'open' : ''}>
-          <summary>Day ${dayNumber} guide and worked example</summary>
-          <p>${escaped(guide.goal)}</p><p>${escaped(guide.example)}</p>
-        </details>
-        <section class="lesson-practice" aria-labelledby="daily-practice">
-          <h2 id="daily-practice">Check your understanding</h2><p>${escaped(lecture.practice)}</p>
-          <details class="practice-solution"><summary>Show explanation</summary><p>${escaped(lecture.solution)}</p></details>
+        <h1 class="display" tabindex="-1" data-lines>${escaped(lecture.title)}</h1>
+        <section class="part lesson-reading" aria-labelledby="daily-reading"><h2 id="daily-reading">Lecture</h2><div class="part-body"><p data-rise>${escaped(lecture.reading)}</p></div></section>
+        <section class="part lesson-practice" aria-labelledby="daily-practice">
+          <h2 id="daily-practice">Check your understanding</h2>
+          <div class="part-body"><p>${escaped(lecture.practice)}</p>
+          <details class="practice-solution"><summary>Show explanation ${plusIcon}</summary><p>${escaped(lecture.solution)}</p></details></div>
         </section>
-        ${media?.video ? `<section class="lesson-media"><h2>Animated lecture</h2><video controls preload="metadata" src="${escaped(media.video)}"></video></section>` : ''}
-        ${media?.resources?.length ? `<section class="lesson-media"><h2>Resources</h2><ul>${media.resources.map(resource => `<li><a class="text-link" href="${escaped(resource.url)}">${escaped(resource.title)}</a></li>`).join('')}</ul></section>` : ''}
-        <div class="task-list lecture-checklist"><label><input type="checkbox" data-course="${course.id}" data-week="${dayNumber}" data-task="lecture-${lectureNumber}"> Mark lecture complete</label></div>
+        <section class="part day-guide" aria-labelledby="daily-guide">
+          <h2 id="daily-guide">Day ${dayNumber} guide</h2>
+          <div class="part-body"><details ${lectureNumber === 1 ? 'open' : ''}><summary>Goal and worked example ${plusIcon}</summary><p>${escaped(guide.goal)}</p><p>${escaped(guide.example)}</p></details></div>
+        </section>
+        ${media?.video ? `<section class="part lesson-media"><h2>Animated lecture</h2><div class="part-body"><video controls preload="metadata" src="${escaped(media.video)}"></video></div></section>` : ''}
+        ${media?.resources?.length ? `<section class="part lesson-media"><h2>Resources</h2><ul class="part-body">${media.resources.map(resource => `<li><a href="${escaped(resource.url)}">${escaped(resource.title)}</a></li>`).join('')}</ul></section>` : ''}
+        <div class="part"><h2>Progress</h2><div class="part-body"><label class="check"><input type="checkbox" data-course="${course.id}" data-week="${dayNumber}" data-task="lecture-${lectureNumber}"> Mark lecture complete</label></div></div>
         <nav class="lesson-actions" aria-label="Lecture navigation">
-          <a class="btn btn-secondary" href="${previous}">← ${dayNumber === 1 && lectureNumber === 1 ? 'Roadmap' : 'Previous lecture'}</a>
-          <a class="btn btn-primary" href="${next}">${nextLabel} →</a>
+          <a class="go back" href="${previous}">${arrowPill} ${dayNumber === 1 && lectureNumber === 1 ? 'Roadmap' : 'Previous'}</a>
+          <a class="go" href="${next}">${nextLabel} ${arrowPill}</a>
         </nav>
       </article>
     </div>`;
@@ -310,35 +309,39 @@ function renderDaily(course, dayNumber, lectureNumber) {
 function renderLesson(course, week) {
   const lesson = course.lessons[week - 1];
   views.lesson.innerHTML = `
-    <a class="back-link" href="${courseRoute(course)}">← Course roadmap</a>
-    <div class="lesson-layout">
+    <a class="back-link" href="${courseRoute(course)}">${arrowIcon} Course roadmap</a>
+    <div class="grid lesson-layout">
       <nav class="lesson-nav" aria-label="Course weeks"><h2>${course.level} roadmap</h2>
         ${course.lessons.map((item, i) => `<a href="${courseRoute(course, i + 1)}"${i + 1 === week ? ' aria-current="page"' : ''}><span>Week ${i + 1}</span>${item.title}</a>`).join('')}
       </nav>
       <article class="lesson-material ${course.id}">
         <p class="course-level">${course.level} · Week ${week} of 4</p>
-        <h1 id="lesson-heading" tabindex="-1">${lesson.title}</h1>
+        <h1 id="lesson-heading" class="display" tabindex="-1" data-lines>${lesson.title}</h1>
         <p class="lesson-objective">${lesson.objective}</p>
-        <section class="lesson-reading" aria-labelledby="concept-title">
+        <section class="part lesson-reading" aria-labelledby="concept-title">
           <h2 id="concept-title">The concept</h2>
-          ${lesson.reading.map(paragraph => `<p>${paragraph}</p>`).join('')}
+          <div class="part-body">${lesson.reading.map(paragraph => `<p>${paragraph}</p>`).join('')}</div>
         </section>
-        <section class="lesson-example" aria-labelledby="example-title"><h2 id="example-title">Worked example</h2><p>${lesson.example}</p></section>
-        <section class="lesson-practice" aria-labelledby="practice-title">
-          <h2 id="practice-title">Try it yourself</h2><p>${lesson.practice}</p>
-          <details class="practice-solution"><summary>Show solution</summary><p>${lesson.solution}</p></details>
+        <section class="part" aria-labelledby="example-title"><h2 id="example-title">Worked example</h2><div class="part-body"><p>${lesson.example}</p></div></section>
+        <section class="part" aria-labelledby="practice-title">
+          <h2 id="practice-title">Try it yourself</h2>
+          <div class="part-body"><p>${lesson.practice}</p>
+          <details class="practice-solution"><summary>Show solution ${plusIcon}</summary><p>${lesson.solution}</p></details></div>
         </section>
-        <form class="challenge lesson-quiz" data-course="${course.id}" data-week="${week}">
-          <fieldset><legend>Quick check</legend><p>${lesson.question}</p>
-            <div class="answer-options">${lesson.options.map((option, index) => `<label><input type="radio" name="prediction" value="${index}" required> ${option}</label>`).join('')}</div>
-          </fieldset>
-          <button type="submit" class="btn btn-primary">Check answer</button>
-          <p class="feedback" role="status"></p>
-        </form>
-        <section class="lesson-checklist" aria-labelledby="checklist-title"><h2 id="checklist-title">Week ${week} checklist</h2>${taskList(course, week)}</section>
+        <section class="part" aria-labelledby="quiz-title">
+          <h2 id="quiz-title">Quick check</h2>
+          <form class="challenge lesson-quiz part-body" data-course="${course.id}" data-week="${week}">
+            <fieldset><legend>${lesson.question}</legend>
+              <div class="answer-options">${lesson.options.map((option, index) => `<label><input type="radio" name="prediction" value="${index}" required> ${option}</label>`).join('')}</div>
+              <button type="submit" class="btn btn-primary">Check answer</button>
+              <p class="feedback" role="status"></p>
+            </fieldset>
+          </form>
+        </section>
+        <section class="part" aria-labelledby="checklist-title"><h2 id="checklist-title">Week ${week} checklist</h2><div class="part-body">${taskList(course, week)}</div></section>
         <nav class="lesson-actions" aria-label="Lesson navigation">
-          <a class="btn btn-secondary" href="${week > 1 ? courseRoute(course, week - 1) : courseRoute(course)}">← ${week > 1 ? 'Previous week' : 'Roadmap'}</a>
-          <a class="btn btn-primary" href="${week < 4 ? courseRoute(course, week + 1) : courseRoute(course)}">${week < 4 ? 'Next week' : 'Review progress'} →</a>
+          <a class="go back" href="${week > 1 ? courseRoute(course, week - 1) : courseRoute(course)}">${arrowPill} ${week > 1 ? 'Previous week' : 'Roadmap'}</a>
+          <a class="go" href="${week < 4 ? courseRoute(course, week + 1) : courseRoute(course)}">${week < 4 ? 'Next week' : 'Review progress'} ${arrowPill}</a>
         </nav>
       </article>
     </div>`;
@@ -378,7 +381,7 @@ function refreshProgress() {
   document.querySelector('#track-count').textContent = `${count} of 120 lectures complete`;
   const resume = document.querySelector('#resume-course');
   resume.href = dailyRoute(course, next?.day ?? 1, next?.lecture ?? 1);
-  resume.textContent = next ? `${count ? 'Continue' : 'Start'} Day ${next.day} →` : 'Revisit Day 1 →';
+  resume.firstElementChild.textContent = next ? `${count ? 'Continue' : 'Start'} Day ${next.day}` : 'Revisit Day 1';
 }
 
 function showPage(moveFocus = false) {
@@ -407,6 +410,7 @@ function showPage(moveFocus = false) {
   if (target) target.scrollIntoView();
   else window.scrollTo(0, 0);
   if (moveFocus && course) views[view].querySelector('h1').focus({ preventScroll: true });
+  document.dispatchEvent(new Event('viewchange'));
 }
 
 document.addEventListener('change', event => {
@@ -450,7 +454,11 @@ window.addEventListener('profilechange', () => {
   refreshProgress();
 });
 window.addEventListener('storage', refreshProgress);
-window.addEventListener('hashchange', () => showPage(true));
+window.addEventListener('hashchange', () => {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.startViewTransition && !still) document.startViewTransition(() => showPage(true));
+  else showPage(true);
+});
 
 buildCards();
 buildResources('All');
