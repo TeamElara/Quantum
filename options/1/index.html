@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4b9c4">
+  <meta name="description" content="A free online course in quantum mechanics. Three levels, 30 days each, four short lectures a day. No sign-up needed.">
+  <title>Learn quantum mechanics in 30 days · Quantum in Four</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23b3142f'/%3E%3Cpath d='M3 4v8M8 4v8M13 4v8' stroke='%23ffb524' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]still/.test(location.search)) document.documentElement.classList.add('live');</script>
+  <script src="days.js" defer></script>
+  <script src="rug.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#courses">Skip to the courses</a>
+  <header class="head">
+    <a class="mark" href="#top">Quantum in Four</a>
+    <nav aria-label="Main">
+      <a href="#courses">Courses</a>
+      <a href="#lesson">Try a lesson</a>
+      <a href="../../resources.html">Library</a>
+      <a class="go" href="../../index.html#beginner/day/1/1">Start Day 1</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="film" aria-label="The course">
+      <div class="stage">
+        <canvas id="rug" aria-hidden="true"></canvas>
+
+        <div class="hero" data-hero>
+          <h1 class="woven">Learn quantum mechanics in 30 days.</h1>
+          <div class="patch patch-hero" data-pin="hero">
+            <p>A free online course for beginner, intermediate and advanced learners. Four short lectures a day, no sign-up.</p>
+            <div class="row">
+              <a class="btn" href="../../index.html#beginner/day/1/1">Start Day 1<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="btn btn-2" href="#courses">Choose your level</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="patch patch-note" data-pin="electron">
+          <h2>This carpet is one electron.</h2>
+          <p>Shut it between two walls. Across the carpet is where you might find it, down the carpet is time, and brighter wool means more likely.</p>
+          <label class="drag"><span>Move the electron and the carpet weaves itself again</span><input type="range" id="start" min="12" max="88" value="50" step="0.5"></label>
+          <a class="ref" href="../../index.html#beginner/day/13/1">Explained in Beginner, Day 13</a>
+        </div>
+
+        <div class="close" data-beat="lesson" id="lesson-card">
+          <div class="patch patch-lesson">
+            <h2>Each lecture is one small knot.</h2>
+            <p>One idea, one question, done. Here is a real one from Beginner, Day 3.</p>
+            <div class="quiz" data-quiz>
+              <svg class="waves" viewBox="0 0 320 96" role="img" aria-label="Two equal waves, one the mirror image of the other"><path class="w1"/><path class="w2"/><path class="w3"/></svg>
+              <p class="ask">Two equal waves meet, exactly out of step. What is left?</p>
+              <div class="row"><button type="button" class="btn btn-2" data-answer="no">Twice the wave</button><button type="button" class="btn btn-2" data-answer="yes">Nothing</button></div>
+              <p class="reply" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="days" data-pin="days">
+          <ol id="days"></ol>
+        </div>
+        <div class="patch patch-days" data-beat="days">
+          <h2>30 days, four lectures a day.</h2>
+          <p>Every level is the same length. Look through the days before you choose.</p>
+          <div class="tabs" role="group" aria-label="Show the days for">
+            <button type="button" data-level="beginner" aria-pressed="true">Beginner</button>
+            <button type="button" data-level="intermediate" aria-pressed="false">Intermediate</button>
+            <button type="button" data-level="advanced" aria-pressed="false">Advanced</button>
+          </div>
+        </div>
+
+        <div class="patch tag-note" data-pin="five">Partway through, it is in five places at once.</div>
+        <div class="patch tag-note" data-pin="four">A little later, four.</div>
+        <div class="patch patch-three" data-pin="three">
+          <h2>Then exactly three. Pick one.</h2>
+          <p>No sign-up. Your progress is saved in this browser.</p>
+        </div>
+
+        <div class="courses" id="course-list"></div>
+        <noscript><p class="patch">Choose a course: <a href="../../index.html#beginner">Beginner</a>, <a href="../../index.html#intermediate">Intermediate</a> or <a href="../../index.html#advanced">Advanced</a>.</p></noscript>
+      </div>
+      <span class="spot" id="courses"></span>
+      <span class="spot" id="lesson"></span>
+    </section>
+
+    <section class="floor">
+      <div class="faq">
+        <h2>Before you start</h2>
+        <div>
+          <details><summary>Which level should I take?</summary><p>Start with Beginner if you’re new to quantum physics. Choose Intermediate if you know matrices and complex numbers, or Advanced if you’ve already studied operators, spin and time evolution.</p></details>
+          <details><summary>Does it cost anything?</summary><p>No. Every lecture is free and open, and you don’t need an account.</p></details>
+          <details><summary>Is the pattern real?</summary><p>Yes. Your browser works out the chance of finding an electron at each point and moment, and picks a wool for each knot. Physicists call the result a quantum carpet. The clock stops for the last three stripes.</p></details>
+        </div>
+      </div>
+      <footer>
+        <span>Quantum in Four by Team Elara</span>
+        <nav aria-label="Footer"><a href="#courses">Courses</a><a href="../../resources.html">Library</a><a href="../../index.html#lesson">Circuit lab</a><a href="#top">Back to top</a></nav>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
