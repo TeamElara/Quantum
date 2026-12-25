@@ -24,7 +24,7 @@ The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. The 
 
 The homepage opens on one person in front of a galaxy written in 34 real equations of quantum mechanics, with a plain headline that says what the site teaches. A short scroll brings the camera closer, and three famous ideas go round the person like electrons round an atom. Each is drawn live: the tunnelling wave is a real solution of the one-dimensional Schrödinger equation, and the double-slit dots land by the odds the wave gives.
 
-When the person's hand opens, all three light up. The universe then goes nearly dark and a question box comes up on the right: people ask about a concept and get the lecture's own explanation, with a link to it on the roadmap. It is an overlay on the same screen, not a page. Scrolling on brings the three courses, today's four questions, a few resources and the common questions. The same galaxy stands beside every lecture, where the light spreads as the learner gets on.
+When the person's hand opens, all three light up. The universe then goes nearly dark and a question and one search bar appear on the right, straight on the scene: people ask about a concept and get the lecture's own explanation, with a link to it on the roadmap. It is an overlay on the same screen, not a page. Scrolling on brings the three courses, today's four questions, a few resources and the common questions. The same galaxy stands beside every lecture, where the light spreads as the learner gets on.
 
 The roadmap is a set of solid steps. On the homepage there are three, one per course, with the price written on each. On a course page there are five, one per part, and choosing a step shows its topics and its test. The person stands on the step the learner has reached.
 
@@ -34,7 +34,7 @@ The roadmap is a set of solid steps. On the homepage there are three, one per co
 - `steps.js` draws the steps, pins, flags and dotted path. `LOOKS` holds the colours of each course.
 - `roadmap.js` says where each step stands and lines the text up with it.
 - `app.js` runs the pages, enrolling and the lecture player. `profiles.js` holds accounts.
-- `mascot.js` draws Qubit and runs the chat.
+- `mascot.js` draws Qubit and runs the chat. Qubit steps out of sight while the search bar is up.
 - `motion.js` eases wheel scrolling and reveals elements marked `data-rise`. `sphere.js` draws the lab's Bloch sphere.
 - Copper, silver and gold always mean Beginner, Intermediate and Advanced. Change them in `styles.css` (text and buttons), `steps.js` (`LOOKS`) and `mascot.js` (Qubit's eyes).
 

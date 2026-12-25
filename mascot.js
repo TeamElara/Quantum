@@ -250,17 +250,14 @@
     whereV += ((open ? 1 : 0) - where) * 150 * dt - whereV * 19 * dt;
     where += whereV * dt;
     s.peek = clamp((where - 0.45) / 0.4);
-    const tuck = !open && window.innerWidth < 820 && document.body.dataset.view === 'home' && document.querySelector('#how').getBoundingClientRect().top > window.innerHeight * 0.7;
+    // and while the question box is up, so that there is one thing to look at
+    const tuck = !open && (root.classList.contains('asking') || window.innerWidth < 820 && document.body.dataset.view === 'home' && document.querySelector('#how').getBoundingClientRect().top > window.innerHeight * 0.7);
     away = near(away, tuck ? 1 : 0, 6, dt);
     perch = near(perch, ledge() ? 1 : 0, 7, dt);
     settle();
   }
 
   function ledge() {
-    if (window.innerWidth > 820 && root.classList.contains('asking')) {
-      const box = document.querySelector('#ask').getBoundingClientRect();
-      return box.bottom > window.innerHeight * 0.3 ? box : null;
-    }
     if (window.innerWidth <= 820 || document.body.dataset.view !== 'track' || root.classList.contains('no-steps')) return null;
     const box = document.querySelector('.map-panel')?.getBoundingClientRect();
     return box && box.bottom > window.innerHeight * 0.62 ? box : null;

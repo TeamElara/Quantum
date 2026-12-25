@@ -6,7 +6,6 @@
   const form = document.querySelector('#ask-form');
   const field = document.querySelector('#ask-text');
   const reply = document.querySelector('#ask-reply');
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-–—]/g, ' ').replace(/tunnelling/g, 'tunneling').replace(/quantised|quantisation/g, 'quantized').replace(/[^a-z0-9ψλ ]/g, '');
   // Words that carry no concept, so that whole questions work too
   const SKIP = new Set('the a an of in on at to for and or with by from what whats is are was how does do did why when where who which can could i im me my we you it its this that be about explain tell teach show learn know understand want wanna please mean means meaning work works working happen happens quantum mechanics physics concept topic idea theory basics effect principle paradox experiment have has had'.split(' '));
@@ -64,29 +63,24 @@
 
   const link = (topic) => `#${topic.course.id}/topic/${topic.number}`;
   function answer(text) {
-    const [best, ...more] = search(text);
-    if (!best) return '<div class="bubble from-cat"><p>I couldn’t find that in the lectures. Try one word, like “waves”, “spin” or “energy”.</p></div>';
+    const [best] = search(text);
+    if (!best) return '<p>That isn’t in the lectures yet. Try a single word, like “waves” or “energy”.</p>';
     const { topic, part } = best;
-    return `<div class="bubble from-cat ${topic.course.id}"><p><strong>${escaped(part.title)}.</strong> ${escaped(part.text)}</p><p class="ask-where"><b>${topic.course.level}</b>, ${topicName(topic.course.id, topic.number)}: ${escaped(topic.title)}</p><a class="btn btn-primary" href="${link(topic)}">See it on the roadmap</a></div>
-      ${more.length ? `<p class="ask-more">${more.map((hit) => `<a href="${link(hit.topic)}">${escaped(hit.topic.title)}</a>`).join('')}</p>` : ''}`;
+    return `<p>${escaped(part.text)}</p><a class="ref" href="${link(topic)}">${topic.course.level}, ${topicName(topic.course.id, topic.number)}: ${escaped(topic.title)}${arrowIcon}</a>`;
   }
 
-  let turn = 0;
   function ask(text) {
-    const mine = ++turn;
-    const said = `<div class="bubble from-me">${escaped(text)}</div>`;
-    reply.innerHTML = `${said}<div class="bubble from-cat typing"><i></i><i></i><i></i></div>`;
-    field.value = '';
-    setTimeout(() => { if (mine === turn) reply.innerHTML = said + answer(text); }, calm.matches ? 0 : 650);
+    field.value = text;
+    reply.innerHTML = answer(text);
   }
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const text = field.value.trim();
     if (text) ask(text); else field.focus();
   });
-  document.querySelector('.ask-chips').addEventListener('click', (event) => {
-    const chip = event.target.closest('button');
-    if (chip) ask(chip.textContent);
+  field.addEventListener('input', () => { if (!field.value) reply.innerHTML = ''; });
+  document.querySelector('.ask-try').addEventListener('click', (event) => {
+    if (event.target.matches('button')) ask(event.target.textContent);
   });
   // Pressing one of the three glowing ideas asks about it
   document.addEventListener('ask', (event) => ask(event.detail));

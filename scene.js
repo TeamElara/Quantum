@@ -57,7 +57,7 @@ const Scene = (() => {
       // the person steps aside for the question box
       ask: tall
         ? { eye: [0.2, 1.3, 9.6], look: [0, 1.12, 0], fov: 36, shift: [0, -0.3] }
-        : { eye: [0.25, 1.2, 7.4], look: [0, 1.05, 0], fov: 36, shift: [-0.36, 0.04] },
+        : { eye: [0.25, 1.2, 7.4 + 3.4 * clamp((1.6 - aspect) / 0.27)], look: [0, 1.05, 0], fov: 36, shift: [-0.36 - 0.14 * clamp((1.6 - aspect) / 0.27), 0.04] },
       beside: { eye: [0.3, 1.3, 9.2], look: [0.1, 1.6, 0], fov: 36, shift: [0, 0] },
     };
   }
@@ -117,7 +117,7 @@ const Scene = (() => {
     heat.forEach((v, i) => { heat[i] = near(v, hot === i ? 1 : 0, 6, dt); });
     s.glow = [...heat, here];
     // The galaxy steps back so the ideas can be seen, then goes nearly dark behind the question
-    s.dim = GALAXY * (1 - 0.5 * here) * (1 - 0.87 * ask);
+    s.dim = GALAXY * (1 - 0.5 * here) * (1 - (aspect < 0.9 ? 0.95 : 0.87) * ask);      // words lie over it on a phone
     s.expo = 1 - 0.42 * ask;
     s.spin = time * 0.055 + place * 0.8;
     s.mid = [0, 1.05, 0];
@@ -341,13 +341,13 @@ const Scene = (() => {
     hand[0] = event.clientX / window.innerWidth;
     hand[1] = event.clientY / window.innerHeight;
     hand[2] = 1;
-    if (view !== 'home' || !raf || event.target.closest?.('[data-idea], .ask, #mascot')) return;
+    if (view !== 'home' || !raf || event.target.closest?.('[data-idea], .ask-box, #mascot')) return;
     const at = orbAt(event);
     if (at !== hot) point(at);
     stage.style.cursor = at >= 0 ? 'pointer' : '';
   }, { passive: true });
   stage.addEventListener('click', (event) => {
-    if (event.target.closest('a, button, .ask')) return;
+    if (event.target.closest('a, button, .ask-box')) return;
     const at = orbAt(event);
     if (at < 0) return;
     if (root.classList.contains('asking')) document.dispatchEvent(new CustomEvent('ask', { detail: cards[at].querySelector('h3').textContent }));

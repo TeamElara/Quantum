@@ -97,14 +97,14 @@
         </div>
 
         <div class="beat ask-beat" data-from="1.56">
-          <section class="ask" id="ask" aria-labelledby="ask-title">
+          <section class="ask-box" id="ask" aria-labelledby="ask-title">
             <h2 id="ask-title">What do you want to learn?</h2>
-            <div class="ask-reply" id="ask-reply" role="status"></div>
             <form class="ask-form" id="ask-form">
-              <input id="ask-text" type="text" maxlength="120" placeholder="Ask about any concept" autocomplete="off" enterkeyhint="send" aria-labelledby="ask-title">
-              <button type="submit" aria-label="Ask"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.500 8 3l4.500 4.500"/></svg></button>
+              <input id="ask-text" type="text" maxlength="120" placeholder="Ask about any concept" autocomplete="off" enterkeyhint="search" aria-labelledby="ask-title">
+              <button type="submit" aria-label="Ask"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></button>
             </form>
-            <div class="ask-chips"><button type="button">Double slit</button><button type="button">Tunnelling</button><button type="button">Spin</button><button type="button">Entanglement</button><button type="button">Qubits</button></div>
+            <p class="ask-try">Try <button type="button">tunnelling</button>, <button type="button">spin</button> or <button type="button">entanglement</button></p>
+            <div class="ask-reply" id="ask-reply" role="status"></div>
           </section>
         </div>
       </div>
