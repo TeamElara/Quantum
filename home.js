@@ -42,7 +42,7 @@
   const starts = (text, word) => ` ${text}`.includes(` ${word}`);
   function search(text) {
     const words = plain(text).split(' ').filter((word) => word && !['the', 'a', 'of', 'in', 'and', 'what', 'is', 'how', 'does', 'quantum', 'mechanics'].includes(word)).map((word) => ALSO[word] || word);
-    if (!words.length) return plain(text).trim().length > 1 ? index.slice(0, 6).map((topic) => ({ topic })) : [];
+    if (!words.length) return plain(text).trim().length > 1 ? index.slice(0, 4).map((topic) => ({ topic })) : [];
     const found = [];
     for (const topic of index) {
       let score = 0;
@@ -58,7 +58,7 @@
       if (all) found.push({ topic, via, score });
     }
     // best match first, and the easier course first when two are equal
-    return found.sort((a, b) => b.score - a.score).slice(0, 6);
+    return found.sort((a, b) => b.score - a.score).slice(0, 4);
   }
   let at = -1;
   const rows = () => [...list.querySelectorAll('[role="option"]')];
