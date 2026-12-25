@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#ffffff">
-  <meta name="description" content="Learn quantum mechanics in 30 days. Choose a level, work through four written lectures a day, and track your progress.">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Learn quantum mechanics in 30 days, one clear idea at a time. Three levels, four short lectures a day, no sign-up needed.">
   <title>Quantum in Four · Learn quantum mechanics</title>
   <link rel="stylesheet" href="styles.css">
   <script src="one-month-menu.js" defer></script>
@@ -17,19 +17,20 @@
   <script src="resources-data.js" defer></script>
   <script src="resources.js" defer></script>
   <script src="sphere.js" defer></script>
+  <script src="wave.js" defer></script>
+  <script src="story.js" defer></script>
   <script src="app.js" defer></script>
-  <script src="measure.js" defer></script>
-  <script src="field.js" defer></script>
   <script src="motion.js" defer></script>
 </head>
 <body id="top">
+  <a class="skip" href="#courses">Skip to the courses</a>
   <header class="site-header">
     <div class="top-nav shell">
       <a class="wordmark" href="#home">Quantum in Four</a>
       <div id="account-nav" class="nav-container hidden" data-toggle-target="toggleable">
         <nav class="course-nav" aria-label="Course">
           <a href="#courses">Courses</a>
-          <a href="#how">How it works</a>
+          <a href="#how">Try a lecture</a>
           <a href="#resources">Resources</a>
           <a href="#lesson">Circuit lab</a>
         </nav>
@@ -49,87 +50,114 @@
   </header>
 
   <main id="home">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-media">
-        <canvas data-field="slit" aria-hidden="true"></canvas>
-        <p class="hero-note">Light through two slits, calculated live</p>
-      </div>
-      <div class="shell">
-        <h1 id="hero-title" class="statement display" data-lines>Quantum mechanics. <span class="serif">In one month.</span></h1>
-        <div class="grid hero-text">
-          <p data-rise>From the double-slit experiment to entangled particles. Choose your level and work through four short written lectures a day.</p>
-          <div class="hero-links title" data-rise style="--n: 1">
-            <a class="go" href="#courses">Explore courses <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 8h13M9 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span></a>
+    <section class="film" aria-label="What you will learn">
+      <div class="stage" data-stage>
+        <canvas id="wave" aria-hidden="true"></canvas>
+
+        <div class="beat hero shell on" data-from="0" data-to="0.5">
+          <h1><span class="liquid">Quantum</span> <span>mechanics, brought into focus.</span></h1>
+          <div class="beat-side">
+            <p>Learn it in 30 days, one clear idea at a time. No sign-up, nothing to install.</p>
+            <div class="actions">
+              <a class="btn btn-primary" id="hero-start" href="#beginner/day/1/1"><span>Start Day 1</span><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="btn btn-quiet" href="#courses">Choose a level</a>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="section shell" id="courses" aria-labelledby="courses-heading">
-      <div class="head-row"><h2 id="courses-heading" class="title" data-lines>Choose your <span class="serif">starting point</span></h2></div>
-      <div class="course-grid" id="course-cards"></div>
-    </section>
+        <div class="beat top shell moving-only" data-from="1.3" data-to="2.4">
+          <h2>This is not a video.</h2>
+          <div class="beat-side">
+            <p>Your device is solving Schrödinger’s equation right now, and your scroll is the clock. Go back up and the word puts itself together again.</p>
+            <a class="ref" href="#advanced/day/29/1">How it works: Advanced, Day 29<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+          </div>
+        </div>
 
-    <section class="section shell" aria-labelledby="measure-title">
-      <div class="grid">
-        <button type="button" class="measure" id="measure" aria-describedby="measure-status" data-media>
-          <span class="digit" aria-hidden="true"><span class="reel"><span>0</span></span></span>
-          <span class="measure-hint">Measure the qubit</span>
-        </button>
-        <div class="measure-text">
-          <h2 id="measure-title" class="title" data-lines>Zero, one, <span class="serif">or both?</span></h2>
-          <p data-rise>This qubit is in an equal superposition. Each press prepares it again and measures it, and nothing can tell you which answer comes next.</p>
-          <p class="quiet" id="measure-status" role="status">No measurements yet.</p>
-          <a class="go title" href="#lesson">Try the lab <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 8h13M9 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span></a>
+        <div class="beat top shell" data-from="2.62" data-to="3.55">
+          <h2>Look, and it picks one place.</h2>
+          <div class="beat-side">
+            <p>A particle spreads out like a wave until you measure it. Then you find it in a single spot, and chance decides which.</p>
+            <button type="button" class="btn btn-quiet" id="look">Look again</button>
+            <a class="ref" href="#beginner/day/10/1">Explained in Beginner, Day 10<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+          </div>
+        </div>
+
+        <div class="beat low shell" data-from="3.95" data-to="4.8">
+          <h2>One electron. Two gaps.</h2>
+          <div class="beat-side"><p>Which one does it go through?</p></div>
+        </div>
+
+        <div class="beat low shell moving-only" data-from="5.05" data-to="5.75">
+          <h2><span id="electrons" class="count">1</span> <span id="electrons-word">electron</span></h2>
+          <div class="beat-side"><p>Each one lands as a single dot. So far it looks random.</p></div>
+        </div>
+
+        <div class="beat low shell" data-from="5.85" data-to="6.55">
+          <h2>Then stripes appear.</h2>
+          <div class="beat-side">
+            <p>They crossed one at a time, and together they still drew a wave’s pattern. By Day 4 you can calculate it yourself.</p>
+            <a class="ref" href="#beginner/day/4/1">Explained in Beginner, Day 4<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+          </div>
+        </div>
+
+        <div class="beat doors-beat" data-from="6.95">
+          <div class="shell doors-head">
+            <h2 id="courses-heading">Three ways in.</h2>
+            <p>All of it is taught here, from the first wave to the full equation.</p>
+          </div>
+          <div class="doors" id="course-cards"></div>
         </div>
       </div>
+      <span class="marker" id="courses"></span>
     </section>
 
-    <section class="section shell" id="how" aria-labelledby="how-title">
-      <h2 id="how-title" class="sr-only">How the month works</h2>
-      <p class="sentence" data-rise><span class="serif">You’ll learn</span> <span class="word-chip">Waves</span> <span class="word-chip">Measurement</span> <span class="word-chip">Tunneling</span> <span class="word-chip">Spin</span> <span class="word-chip">Entanglement</span> <span class="serif">and more.</span></p>
-      <ol class="grid steps">
-        <li data-rise><h3>Learn the concept</h3><p>Read the lesson and follow a worked example.</p></li>
-        <li data-rise style="--n: 1"><h3>Try it yourself</h3><p>Work through a short practice problem and check your reasoning.</p></li>
-        <li data-rise style="--n: 2"><h3>Track your progress</h3><p>Mark each lecture complete and pick up where you left off.</p></li>
-      </ol>
+    <section class="section shell split" id="how" aria-labelledby="how-title">
+      <div class="split-head">
+        <h2 id="how-title" class="big" data-rise>This is a whole lecture.</h2>
+        <p data-rise style="--n: 1">One idea, one question, done. There are four a day. Try the first one here.</p>
+      </div>
+      <div class="sample" id="sample" data-rise style="--n: 1"></div>
     </section>
 
     <section class="section shell" id="resources" aria-labelledby="resources-title">
-      <div class="head-row"><h2 id="resources-title" class="title" data-lines>Learning <span class="serif">resources</span></h2></div>
-      <div id="resource-filters" class="filters chips" role="group" aria-label="Filter resources by level">
-        <button type="button" class="chip" data-filter="All" aria-pressed="true">All</button>
-        <button type="button" class="chip" data-filter="Beginner" aria-pressed="false">Beginner</button>
-        <button type="button" class="chip" data-filter="Intermediate" aria-pressed="false">Intermediate</button>
-        <button type="button" class="chip" data-filter="Advanced" aria-pressed="false">Advanced</button>
+      <div class="split">
+        <h2 id="resources-title" class="big" data-rise>Go deeper when you’re ready.</h2>
+        <div class="split-side" data-rise style="--n: 1">
+          <p>Open courses and simulations from universities and labs, matched to your level.</p>
+          <div id="resource-filters" class="chips" role="group" aria-label="Filter resources by level">
+            <button type="button" class="chip" data-filter="All" aria-pressed="true">All</button>
+            <button type="button" class="chip" data-filter="Beginner" aria-pressed="false">Beginner</button>
+            <button type="button" class="chip" data-filter="Intermediate" aria-pressed="false">Intermediate</button>
+            <button type="button" class="chip" data-filter="Advanced" aria-pressed="false">Advanced</button>
+          </div>
+        </div>
       </div>
-      <div id="resource-cards"></div>
-      <p class="library-link display serif" data-rise><a class="go" href="resources.html">See the full library <span class="arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 8h13M9 3l5 5-5 5"/></svg><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 8h13M9 3l5 5-5 5"/></svg></span></a></p>
+      <div id="resource-cards" class="rows"></div>
+      <a class="btn btn-quiet library-link" href="resources.html">See the full library<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
     </section>
 
-    <section class="section shell faq" aria-labelledby="faq-title">
-      <div class="grid">
-        <h2 id="faq-title" class="title" data-lines>Before <span class="serif">you start</span></h2>
-        <div class="faq-list">
+    <section class="section shell split faq" aria-labelledby="faq-title">
+      <h2 id="faq-title" class="big" data-rise>Before you start</h2>
+      <div class="split-side rows">
         <details><summary>Which level should I take?<span class="plus" aria-hidden="true"></span></summary><p>Start with Beginner if you’re new to quantum physics. Choose Intermediate if you know matrices and complex numbers, or Advanced if you’ve already studied operators, spin, and time evolution.</p></details>
         <details><summary>Do I need an account?<span class="plus" aria-hidden="true"></span></summary><p>All lessons are open to guests. Create a local profile if you want separate progress for each learner using this browser.</p></details>
         <details><summary>Can I study offline?<span class="plus" aria-hidden="true"></span></summary><p>The lessons, quizzes, checklists, and circuit lab run in this browser offline. External readings and simulations open their providers’ websites.</p></details>
-        </div>
       </div>
     </section>
   </main>
 
-  <main id="track-view" class="shell track-view" hidden></main>
+  <main id="track-view" class="track-view" hidden><div class="track-stage" data-stage></div><div class="shell" id="track-body"></div></main>
   <main id="lesson-view" class="shell lesson-view" hidden></main>
-  <main id="daily-view" class="shell lesson-view" hidden></main>
+  <main id="daily-view" class="player" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="player"></div></main>
+
   <main id="lab-view" class="shell" hidden>
-    <a class="back-link lab-back" href="#courses"><svg class="plain-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 8h13M9 3l5 5-5 5"/></svg> All courses</a>
+    <a class="back-link" href="#courses"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg>All courses</a>
     <section id="lesson" aria-labelledby="lesson-title">
-      <div class="grid lab-intro">
-        <h1 id="lesson-title" class="display" data-lines>Single-qubit <span class="serif">circuit lab</span></h1>
+      <div class="lab-intro">
+        <h1 id="lesson-title" class="big">Single-qubit circuit lab</h1>
         <p data-rise>Start in |0⟩. An X gate flips |0⟩ and |1⟩. An H gate puts either basis state into a superposition with equal chances of measuring 0 or 1.</p>
       </div>
-      <div class="grid lab">
+      <div class="lab">
         <div class="lab-main">
           <div class="lab-title"><h2>Circuit builder</h2><span class="sim-label">Local simulator</span></div>
           <p class="lab-help">Add gates from left to right, then measure 100 fresh runs of the circuit.</p>
@@ -140,7 +168,7 @@
             <button type="button" class="chip undo" id="undo">Undo</button>
             <button type="button" class="chip" id="reset">Reset</button>
           </div>
-          <button class="btn btn-primary run" type="button" id="run">Measure 100 times <svg class="plain-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 8h13M9 3l5 5-5 5"/></svg></button>
+          <button class="btn btn-primary run" type="button" id="run">Measure 100 times</button>
         </div>
         <div class="lab-results">
           <h2>Measurement results</h2>
@@ -155,7 +183,7 @@
       </div>
       <form id="challenge" class="challenge lab-quiz">
         <fieldset>
-          <legend class="title">Quick <span class="serif">check</span></legend>
+          <legend class="mid">Quick check</legend>
           <p>What happens if you start in |0⟩ and apply two H gates in a row?</p>
           <div class="answer-options">
             <label><input type="radio" name="answer" value="zero" required> Always measure 0</label>
@@ -170,8 +198,8 @@
   </main>
 
   <footer class="footer">
-    <div class="shell grid">
-      <a class="wordmark" href="#home">Quantum in Four <span class="serif">by Team Elara</span></a>
+    <div class="shell footer-row">
+      <a class="wordmark" href="#home">Quantum in Four by Team Elara</a>
       <nav aria-label="Footer"><a href="#courses">Courses</a><a href="#resources">Resources</a><a href="resources.html">Full library</a><a href="#lesson">Circuit lab</a></nav>
       <a class="top-link" href="#top">Back to top</a>
     </div>

@@ -189,7 +189,7 @@
       ctx.clearRect(0, 0, width, height);
       ctx.lineCap = 'round';
 
-      ctx.strokeStyle = '#000';
+      ctx.strokeStyle = '#f2f2f0';
       ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.arc(this.cx, this.cy, this.r, 0, Math.PI * 2);
@@ -200,7 +200,7 @@
         for (let i = 0; i < ring.length; i++) {
           const from = this.view(ring[i]);
           const to = this.view(ring[(i + 1) % ring.length]);
-          ctx.strokeStyle = from[2] + to[2] > 0 ? 'rgba(0, 0, 0, .5)' : 'rgba(0, 0, 0, .14)';
+          ctx.strokeStyle = from[2] + to[2] > 0 ? 'rgba(242, 242, 240, .5)' : 'rgba(242, 242, 240, .14)';
           ctx.lineWidth = 1;
           ctx.beginPath();
           ctx.moveTo(...this.project(from));
@@ -211,20 +211,20 @@
 
       const top = this.project(this.view([0, 1, 0]));
       const bottom = this.project(this.view([0, -1, 0]));
-      ctx.strokeStyle = 'rgba(0, 0, 0, .2)';
+      ctx.strokeStyle = 'rgba(242, 242, 240, .2)';
       ctx.beginPath();
       ctx.moveTo(...top);
       ctx.lineTo(...bottom);
       ctx.stroke();
-      ctx.font = '16px "Times New Roman", Times, serif';
+      ctx.font = '16px "Helvetica Neue", Helvetica, Arial, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#000';
+      ctx.fillStyle = '#f2f2f0';
       ctx.fillText('|0⟩', this.cx, this.cy - this.r - 16);
       ctx.fillText('|1⟩', this.cx, this.cy + this.r + 16);
 
       const tip = this.project(this.view(toWorld(this.vector)));
-      ctx.strokeStyle = ctx.fillStyle = '#e3170a';
+      ctx.strokeStyle = ctx.fillStyle = '#ff5a47';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(this.cx, this.cy);

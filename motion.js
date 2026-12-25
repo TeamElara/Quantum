@@ -1,13 +1,11 @@
 'use strict';
 
-// Eased wheel scrolling, text and media reveals, and the header. Nothing is
+// Eased wheel scrolling, text reveals, and the header. Nothing is
 // hidden unless this file runs, and reduced-motion visitors get a still page.
 (() => {
   const root = document.documentElement;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   const header = document.querySelector('.site-header');
-  const hero = document.querySelector('.hero-media');
-  const heroCanvas = hero && hero.querySelector('canvas');
 
   /* Smooth scrolling. Touch, keyboard and scrollbar stay native. */
   let target = window.scrollY;
@@ -31,6 +29,24 @@
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(glide); }
   }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
+  // Long jumps run at a steady pace, so the film plays in fast-forward
+  function travel(y) {
+    const from = window.scrollY;
+    const to = Math.max(0, Math.min(limit(), y));
+    const far = Math.abs(to - from) / window.innerHeight;
+    if (still.matches || far < 1.5) { glideTo(to); return; }
+    stop();
+    const begin = performance.now();
+    const time = Math.min(2600, 900 + far * 240);
+    const run = (now) => {
+      const t = Math.min(1, (now - begin) / time);
+      const e = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+      window.scrollTo(0, from + (to - from) * e);
+      target = current = window.scrollY;
+      raf = t < 1 ? requestAnimationFrame(run) : 0;
+    };
+    raf = requestAnimationFrame(run);
+  }
 
   window.addEventListener('wheel', (event) => {
     if (still.matches || event.ctrlKey || event.shiftKey || event.defaultPrevented) return;
@@ -50,7 +66,8 @@
     if (!spot || !spot.getClientRects().length) return;
     event.preventDefault();
     if (link.hash !== '#top') history.pushState(null, '', link.hash);
-    glideTo(link.hash === '#top' || link.hash === '#home' ? 0 : spot.getBoundingClientRect().top + window.scrollY - 64);
+    const offset = spot.classList.contains('marker') ? 0 : 64;
+    travel(link.hash === '#top' || link.hash === '#home' ? 0 : spot.getBoundingClientRect().top + window.scrollY - offset);
     spot.setAttribute('tabindex', '-1');
     spot.focus({ preventScroll: true });
   });
@@ -59,73 +76,28 @@
   let before = window.scrollY;
   function onScroll() {
     const y = window.scrollY;
-    const mediaEnd = hero ? hero.offsetHeight - 60 : 0;
-    header.classList.toggle('on-media', Boolean(hero) && y < mediaEnd);
     if (Math.abs(y - before) > 4) {
       header.classList.toggle('is-away', y > before && y > 120);
       before = y;
     }
-    if (heroCanvas && !still.matches && y < hero.offsetHeight) heroCanvas.style.transform = `translate3d(0, ${y * 0.22}px, 0)`;
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('viewchange', () => { stop(); before = window.scrollY; header.classList.remove('is-away'); onScroll(); });
   header.addEventListener('focusin', () => header.classList.remove('is-away'));
   onScroll();
 
-  /* Text rises out of its own line, one line after another. */
+  /* Text below the film rises into place once. */
   if (still.matches || !('IntersectionObserver' in window)) return;
-
-  function splitWords(element) {
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    const texts = [];
-    while (walker.nextNode()) texts.push(walker.currentNode);
-    for (const text of texts) {
-      if (!text.data.trim()) continue;
-      const pieces = text.data.split(/(\s+)/).filter(Boolean).map((piece) => {
-        if (!piece.trim()) return document.createTextNode(' ');
-        const word = document.createElement('span');
-        const inner = document.createElement('span');
-        word.className = 'word';
-        inner.textContent = piece;
-        word.append(inner);
-        return word;
-      });
-      text.replaceWith(...pieces);
-    }
-  }
-  function staggerLines(element) {
-    let line = -1;
-    let top = null;
-    for (const word of element.querySelectorAll('.word')) {
-      const y = word.getBoundingClientRect().top;
-      if (top === null || Math.abs(y - top) > 8) { line++; top = y; }
-      word.style.setProperty('--line', line);
-    }
-  }
-
   const reveal = new IntersectionObserver((entries) => {
     for (const { target: element, isIntersecting } of entries) {
       if (!isIntersecting) continue;
-      if (element.hasAttribute('data-lines')) staggerLines(element);
       element.classList.add('is-in');
-      for (const media of element.querySelectorAll(':scope > [data-media]')) media.classList.add('is-in');
       reveal.unobserve(element);
     }
-  }, { threshold: 0.12, rootMargin: '0px 0px -4% 0px' });
-
+  }, { threshold: 0.1, rootMargin: '0px 0px -6% 0px' });
   root.classList.add('has-motion');
   function scan() {
-    for (const element of document.querySelectorAll('[data-lines]:not([data-split])')) {
-      element.dataset.split = '';
-      splitWords(element);
-    }
-    requestAnimationFrame(() => {
-      for (const element of document.querySelectorAll('[data-lines], [data-rise]')) {
-        if (!element.classList.contains('is-in')) reveal.observe(element);
-      }
-      // A clipped picture never counts as visible, so its parent is watched instead.
-      for (const media of document.querySelectorAll('[data-media]:not(.is-in)')) reveal.observe(media.parentElement);
-    });
+    for (const element of document.querySelectorAll('[data-rise]:not(.is-in)')) reveal.observe(element);
   }
   scan();
   document.addEventListener('viewchange', scan);

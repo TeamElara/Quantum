@@ -10,13 +10,15 @@ The **Resources** section links to Team Elara’s full library in `resources.htm
 
 ## Design
 
-White page, plain Helvetica paired with Times, and one soft landing curve for all movement. `styles.css` holds the whole look. There are no libraries.
+The homepage is one continuous scene, and scrolling is its clock. The liquid is a live solution of the free Schrödinger equation: noise focuses into the word "Quantum", dissolves, collapses when measured, passes two slits, and builds stripes that become the three courses. Lectures use the same idea. A lecture's title starts blurred and sharpens as the learner works through it.
 
-- `field.js` calculates the interference pictures in WebGL. Add `<canvas data-field="slit">` (or `states`, `gates`, `pair`, `array`) anywhere to place one.
-- `motion.js` eases wheel scrolling and reveals text and pictures. Mark elements with `data-lines`, `data-rise`, or `data-media`.
-- `sphere.js` draws the lab's Bloch sphere, which follows the circuit. `measure.js` runs the qubit on the homepage.
+- `wave.js` is the WebGL 2 engine. It transforms a word once, multiplies each wave number by `exp(-ik²t/2)`, and transforms back every frame. It has no libraries and lowers its own resolution on slow machines.
+- `story.js` decides what the engine shows. `filmKeys` holds the camera and light for each scroll position, in screens. `.beat` elements in `index.html` set when each text appears with `data-from` and `data-to`.
+- `app.js` runs the pages and the lecture player. Space or the right arrow moves forward, the left arrow goes back, and Escape returns to the course.
+- `motion.js` eases wheel scrolling and reveals elements marked `data-rise`. `sphere.js` draws the lab's Bloch sphere.
+- `styles.css` holds the whole look. Red, blue, and violet always mean Beginner, Intermediate, and Advanced. They match hydrogen's three strongest visible lines.
 
-Visitors who prefer reduced motion get a still page.
+Visitors who prefer reduced motion get a still page, and browsers without WebGL 2 get the same content without the scene.
 
 ## Add videos and resources later
 

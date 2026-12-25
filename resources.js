@@ -44,7 +44,7 @@ function resourceCard(resource, compact = false) {
   }
 
   card.append(title, about, tags);
-  card.insertAdjacentHTML('beforeend', '<svg class="plain-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 8h13M9 3l5 5-5 5"/></svg>');
+  card.insertAdjacentHTML('beforeend', '<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg>');
   return card;
 }
 
