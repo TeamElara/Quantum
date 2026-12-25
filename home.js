@@ -1,96 +1,93 @@
 'use strict';
 
-// The practical part of the homepage: a search over every topic, and a question to try.
+// The question box on the homepage. People type a concept and get the lecture's own
+// explanation of it, with a way in. Nothing leaves the page and no answer is made up.
 (() => {
-  /* ---------- The first question of the first lecture ---------- */
-  const tryBox = document.querySelector('#try');
-  // One light wave. Red to blue is about 700 to 450 nanometres, and both move at the same speed.
-  // It is drawn a little longer than its window so that it can slide along by one wavelength.
-  function wave(length) {
-    let d = '';
-    for (let x = -length; x <= 260 + length; x += 2) d += `${d ? 'L' : 'M'}${x} ${(26 - 17 * Math.sin((x / length) * Math.PI * 2)).toFixed(1)}`;
-    return `<svg viewBox="0 0 260 52" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" style="--step: ${length}px; --time: ${(length / 26).toFixed(2)}s"/></svg>`;
-  }
-  for (const button of tryBox.querySelectorAll('[data-light]')) {
-    button.insertAdjacentHTML('afterbegin', wave(button.dataset.light === 'red' ? 81 : 52));
-    button.addEventListener('click', () => {
-      const right = button.dataset.light === 'blue';
-      for (const other of tryBox.querySelectorAll('[data-light]')) {
-        other.setAttribute('aria-pressed', String(other === button));
-        other.classList.toggle('right', other.dataset.light === 'blue');
-      }
-      tryBox.classList.add('done');
-      tryBox.querySelector('#try-reply').innerHTML = `<strong>${right ? 'Right.' : 'It’s blue.'}</strong> Blue light has the higher frequency f, and a photon’s energy is E = hf.`;
-    });
-  }
-
-  /* ---------- Topic search ---------- */
-  const field = document.querySelector('#topic-search');
-  const list = document.querySelector('#topic-results');
+  const form = document.querySelector('#ask-form');
+  const field = document.querySelector('#ask-text');
+  const reply = document.querySelector('#ask-reply');
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-–—]/g, ' ').replace(/tunnelling/g, 'tunneling').replace(/quantised|quantisation/g, 'quantized').replace(/[^a-z0-9ψλ ]/g, '');
+  // Words that carry no concept, so that whole questions work too
+  const SKIP = new Set('the a an of in on at to for and or with by from what whats is are was how does do did why when where who which can could i im me my we you it its this that be about explain tell teach show learn know understand want wanna please mean means meaning work works working happen happens quantum mechanics physics concept topic idea theory basics effect principle paradox experiment have has had'.split(' '));
   // Everyday words that the lectures call something else
-  const ALSO = { cat: 'superposition', schrodingers: 'schrodinger', electron: 'electron', laser: 'coherent light', atom: 'hydrogen', atoms: 'atomic', computer: 'qubits', computing: 'qubits', computers: 'qubits', qubit: 'qubits', led: 'light emitting', light: 'photon', heisenberg: 'uncertainty' };
+  const ALSO = { cat: 'superposition', schrodingers: 'schrodinger', laser: 'coherent light', atom: 'hydrogen', atoms: 'atomic', computer: 'qubits', computing: 'qubits', computers: 'qubits', qubit: 'qubits', led: 'light emitting', light: 'photon', tunnel: 'tunneling', entangled: 'entanglement', slits: 'slit', waves: 'wave', photons: 'photon' };
   const index = courses.flatMap((course) => dailyCourses[course.id].map((topic, i) => ({
     course, number: i + 1, title: topic.title.replace(/^Month-end/, 'Final'), name: plain(topic.title),
-    parts: topic.lectures.map((lecture) => ({ title: lecture.title, name: plain(lecture.title), body: plain(lecture.reading) })),
+    parts: topic.lectures.map((lecture) => ({ title: lecture.title, text: lecture.reading, name: plain(lecture.title), body: plain(lecture.reading) })),
   })));
+  // The questions people ask most, each sent to the lecture that answers it: course, topic, lecture
+  const KNOWN = [
+    [/\bcat\b|superposition/, 'beginner', 23, 3], [/double slit|two slit|youngs/, 'beginner', 4, 2], [/tunnel/, 'beginner', 18, 1],
+    [/stern|gerlach/, 'beginner', 22, 2], [/^spin$|electrons? spin/, 'beginner', 22, 1], [/entangle|spooky|\bepr\b|bell state/, 'beginner', 26, 1],
+    [/qubit|quantum comput/, 'beginner', 23, 1], [/uncertainty|heisenbergs?$/, 'beginner', 11, 3], [/photoelectric/, 'beginner', 1, 2],
+    [/duality|wave particle/, 'beginner', 1, 3], [/broglie|matter wave/, 'beginner', 1, 4], [/^photons?$|^light$/, 'beginner', 1, 1],
+    [/schrodingers? (wave )?equation|^schrodingers?$/, 'intermediate', 10, 1], [/wave ?function|^psi$|^ψ$/, 'beginner', 8, 2], [/born rule/, 'beginner', 6, 1],
+    [/hydrogen|^atoms?$|energy levels?/, 'beginner', 20, 3], [/orbital/, 'beginner', 21, 1], [/collapse|^measurements?$|observer/, 'beginner', 10, 2],
+    [/^perturbation/, 'advanced', 10, 1], [/exclusion/, 'advanced', 19, 3], [/decoherence/, 'advanced', 9, 1], [/laser/, 'beginner', 27, 4], [/\bleds?\b/, 'beginner', 27, 3],
+    [/zero point/, 'beginner', 19, 3], [/harmonic|oscillator/, 'beginner', 19, 2], [/in a box|square well|infinite well/, 'beginner', 13, 1], [/^interference$/, 'beginner', 3, 1],
+  ];
   const starts = (text, word) => ` ${text}`.includes(` ${word}`);
+
   function search(text) {
-    const words = plain(text).split(' ').filter((word) => word && !['the', 'a', 'of', 'in', 'and', 'what', 'is', 'how', 'does', 'quantum', 'mechanics'].includes(word)).map((word) => ALSO[word] || word);
-    if (!words.length) return plain(text).trim().length > 1 ? index.slice(0, 4).map((topic) => ({ topic })) : [];
+    // "Schrödinger's cat" is about superposition, not about the equation
+    const asked = plain(text).replace(/schrodingers? cat/g, 'cat');
+    const left = asked.split(' ').filter((word) => word && !SKIP.has(word));
+    const words = left.map((word) => ALSO[word] || word);
+    const pick = (id, number, lecture) => { const topic = index.find((item) => item.course.id === id && item.number === number); return { topic, part: topic.parts[lecture - 1] }; };
+    if (!words.length) return /quantum/.test(asked) ? [pick('beginner', 1, 1)] : [];
+    const known = KNOWN.find(([shape]) => shape.test(asked) || shape.test(left.join(' ')));
+    const first = known && pick(...known.slice(1));
     const found = [];
     for (const topic of index) {
       let score = 0;
-      let via = null;
-      const all = words.every((word) => {
-        if (starts(topic.name, word)) { score += 12; return true; }
-        const lecture = topic.parts.find((part) => starts(part.name, word));
-        if (lecture) { score += 7; via ||= lecture; return true; }
-        const inside = topic.parts.find((part) => starts(part.body, word));
-        if (inside) { score += 2; via ||= inside; return true; }
-        return false;
-      });
-      if (all) found.push({ topic, via, score });
+      let met = 0;
+      const worth = topic.parts.map(() => 0);        // which lecture of the topic says most about it
+      for (const word of words) {
+        let best = starts(topic.name, word) ? 12 : 0;
+        topic.parts.forEach((part, i) => {
+          const here = starts(part.name, word) ? 7 : starts(part.body, word) ? 2 : 0;
+          worth[i] += here;
+          best = Math.max(best, here);
+        });
+        if (best) met++;
+        score += best;
+      }
+      if (met) found.push({ topic, met, score, part: topic.parts[worth.indexOf(Math.max(...worth))] });
     }
-    // best match first, and the easier course first when two are equal
-    return found.sort((a, b) => b.score - a.score).slice(0, 4);
+    // the most words answered, then the best match, then the easier course
+    found.sort((a, b) => b.met - a.met || b.score - a.score);
+    // a match on only some of the words has to be a title, not a passing mention
+    const good = found.filter((hit) => hit.met === found[0].met && (hit.met === words.length || hit.score >= 7));
+    return (first ? [first, ...good.filter((hit) => hit.topic !== first.topic)] : good).slice(0, 3);
   }
-  let at = -1;
-  const rows = () => [...list.querySelectorAll('[role="option"]')];
-  function mark(i) {
-    at = i;
-    rows().forEach((row, k) => row.setAttribute('aria-selected', String(k === i)));
-    if (i >= 0) field.setAttribute('aria-activedescendant', `topic-hit-${i}`); else field.removeAttribute('aria-activedescendant');
+
+  const link = (topic) => `#${topic.course.id}/topic/${topic.number}`;
+  function answer(text) {
+    const [best, ...more] = search(text);
+    if (!best) return '<div class="bubble from-cat"><p>I couldn’t find that in the lectures. Try one word, like “waves”, “spin” or “energy”.</p></div>';
+    const { topic, part } = best;
+    return `<div class="bubble from-cat ${topic.course.id}"><p><strong>${escaped(part.title)}.</strong> ${escaped(part.text)}</p><p class="ask-where"><b>${topic.course.level}</b>, ${topicName(topic.course.id, topic.number)}: ${escaped(topic.title)}</p><a class="btn btn-primary" href="${link(topic)}">See it on the roadmap</a></div>
+      ${more.length ? `<p class="ask-more">${more.map((hit) => `<a href="${link(hit.topic)}">${escaped(hit.topic.title)}</a>`).join('')}</p>` : ''}`;
   }
-  function close() { list.hidden = true; field.setAttribute('aria-expanded', 'false'); mark(-1); }
-  function render() {
-    const text = field.value.trim();
-    if (!text) { close(); return; }
-    const hits = search(text);
-    list.innerHTML = hits.length
-      ? hits.map(({ topic, via }, i) => `<a role="option" id="topic-hit-${i}" aria-selected="false" tabindex="-1" class="${topic.course.id}" href="#${topic.course.id}/topic/${topic.number}"><strong>${escaped(topic.title)}</strong><span>${via ? `${escaped(via.title)} · ` : ''}<b>${topic.course.level}</b>, ${topicName(topic.course.id, topic.number)}</span></a>`).join('')
-      : '<p>Nothing by that name yet. Try “waves”, “spin” or “energy”.</p>';
-    list.hidden = false;
-    field.setAttribute('aria-expanded', 'true');
-    mark(-1);
+
+  let turn = 0;
+  function ask(text) {
+    const mine = ++turn;
+    const said = `<div class="bubble from-me">${escaped(text)}</div>`;
+    reply.innerHTML = `${said}<div class="bubble from-cat typing"><i></i><i></i><i></i></div>`;
+    field.value = '';
+    setTimeout(() => { if (mine === turn) reply.innerHTML = said + answer(text); }, calm.matches ? 0 : 650);
   }
-  field.addEventListener('input', render);
-  field.addEventListener('focus', render);
-  field.addEventListener('keydown', (event) => {
-    const all = rows();
-    if (event.key === 'Escape') { close(); return; }
-    if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && all.length) {
-      event.preventDefault();
-      mark((at + (event.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length);
-    }
-  });
-  field.form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (list.hidden) render();
-    const hit = rows()[Math.max(at, 0)];
-    if (hit) { close(); location.hash = hit.hash; }
+    const text = field.value.trim();
+    if (text) ask(text); else field.focus();
   });
-  document.addEventListener('pointerdown', (event) => { if (!event.target.closest('.find')) close(); });
-  field.form.addEventListener('focusout', (event) => { if (!field.form.contains(event.relatedTarget)) setTimeout(close, 120); });
-  document.addEventListener('viewchange', close);
+  document.querySelector('.ask-chips').addEventListener('click', (event) => {
+    const chip = event.target.closest('button');
+    if (chip) ask(chip.textContent);
+  });
+  // Pressing one of the three glowing ideas asks about it
+  document.addEventListener('ask', (event) => ask(event.detail));
 })();

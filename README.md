@@ -24,11 +24,11 @@ The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. The 
 
 The homepage opens on one person in front of a galaxy written in 34 real equations of quantum mechanics, with a plain headline that says what the site teaches. A short scroll brings the camera closer, and three famous ideas go round the person like electrons round an atom. Each is drawn live: the tunnelling wave is a real solution of the one-dimensional Schrödinger equation, and the double-slit dots land by the odds the wave gives.
 
-Straight after it comes the practical part: a search over all 90 topics, and the first question of the first lecture to answer on the spot. Then the three courses, today's four questions, a few resources and the common questions. The same galaxy stands beside every lecture, where the light spreads as the learner gets on.
+When the person's hand opens, all three light up. The universe then goes nearly dark and a question box comes up on the right: people ask about a concept and get the lecture's own explanation, with a link to it on the roadmap. It is an overlay on the same screen, not a page. Scrolling on brings the three courses, today's four questions, a few resources and the common questions. The same galaxy stands beside every lecture, where the light spreads as the learner gets on.
 
 The roadmap is a set of solid steps. On the homepage there are three, one per course, with the price written on each. On a course page there are five, one per part, and choosing a step shows its topics and its test. The person stands on the step the learner has reached.
 
-- `home.js` runs the topic search and the question to try. A search result opens the roadmap at that topic, such as `#beginner/topic/18`.
+- `home.js` runs the question box. Answers are the lecture texts already in the course files, found by keyword, not a live AI. `KNOWN` sends the most common questions to the right lecture. A link opens the roadmap at that topic, such as `#beginner/topic/18`.
 - `universe.js` draws the galaxy, the ground, the rings and the person. `writing.js` holds the handwriting as a picture. `person.js` is the figure, shared with the roadmap.
 - `scene.js` holds the camera, the opening, the scroll and the three ideas, and decides how far the galaxy has lit up beside a lecture. `.beat` elements in `index.html` set when each text appears, in screens of scroll.
 - `steps.js` draws the steps, pins, flags and dotted path. `LOOKS` holds the colours of each course.

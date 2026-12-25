@@ -75,54 +75,39 @@
           </div>
         </div>
 
-        <div class="beat ideas-beat shell" data-from="0.72">
+        <div class="beat ideas-beat shell" data-from="0.72" data-to="1.44">
           <h2>Three famous puzzles, and you in the middle.</h2>
           <div class="ideas">
             <article class="idea" data-idea="0">
               <h3>Schrödinger’s cat</h3>
               <p>Until you look, it is awake and asleep at once.</p>
-              <a class="ref" href="#beginner">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="ref" href="#beginner/topic/23">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
             </article>
             <article class="idea" data-idea="1">
               <h3>Quantum tunnelling</h3>
               <p>Throw a wave at a solid wall, and part of it turns up on the other side.</p>
-              <a class="ref" href="#intermediate">Explained in the Intermediate course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="ref" href="#beginner/topic/18">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
             </article>
             <article class="idea" data-idea="2">
               <h3>The double slit</h3>
               <p>Send electrons at two gaps, one at a time. Together they still draw a wave’s stripes.</p>
-              <a class="ref" href="#beginner">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="ref" href="#beginner/topic/4">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
             </article>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="section shell start" aria-labelledby="start-title">
-      <div class="start-words">
-        <h2 id="start-title" class="big">What do you want to learn?</h2>
-        <p>Find a topic and see where it sits on the roadmap. Or answer the first question of the first lecture.</p>
-        <form class="find" role="search">
-          <div class="find-field">
-            <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.5" cy="8.500" r="5.5"/><path d="m13 13 4.500 4.500"/></svg>
-            <input id="topic-search" type="text" placeholder="Search 90 topics" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-labelledby="start-title" aria-autocomplete="list" aria-expanded="false" aria-controls="topic-results">
-          </div>
-          <div class="find-results" id="topic-results" role="listbox" aria-label="Topics" hidden></div>
-          <p class="find-ideas"><a href="#beginner/topic/4">Double slit</a><a href="#beginner/topic/18">Tunnelling</a><a href="#beginner/topic/22">Spin</a><a href="#beginner/topic/26">Entanglement</a><a href="#beginner/topic/23">Qubits</a></p>
-        </form>
+        <div class="beat ask-beat" data-from="1.56">
+          <section class="ask" id="ask" aria-labelledby="ask-title">
+            <h2 id="ask-title">What do you want to learn?</h2>
+            <div class="ask-reply" id="ask-reply" role="status"></div>
+            <form class="ask-form" id="ask-form">
+              <input id="ask-text" type="text" maxlength="120" placeholder="Ask about any concept" autocomplete="off" enterkeyhint="send" aria-labelledby="ask-title">
+              <button type="submit" aria-label="Ask"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.500 8 3l4.500 4.500"/></svg></button>
+            </form>
+            <div class="ask-chips"><button type="button">Double slit</button><button type="button">Tunnelling</button><button type="button">Spin</button><button type="button">Entanglement</button><button type="button">Qubits</button></div>
+          </section>
+        </div>
       </div>
-      <section class="try" id="try" aria-labelledby="try-title">
-        <p class="try-top"><span>Beginner, Day 1</span><span>Try a question</span></p>
-        <h2 id="try-title">Which light has more energy per photon?</h2>
-        <div class="try-picks">
-          <button type="button" data-light="red" aria-pressed="false"><span>Red light</span></button>
-          <button type="button" data-light="blue" aria-pressed="false"><span>Blue light</span></button>
-        </div>
-        <div class="try-foot">
-          <p id="try-reply" role="status">Look at how often each wave comes past.</p>
-          <a class="ref" href="#beginner/day/1/1">Read this lecture, free<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
-        </div>
-      </section>
     </section>
 
     <section class="map home-map" id="courses" aria-labelledby="courses-heading">

@@ -24,6 +24,9 @@ const Scene = (() => {
   let hot = -1;              // the idea being pointed at
   let turn = 0;
   const heat = [0, 0, 0];
+  let blaze = 0;             // the three ideas, lit by the open hand
+  let flash = 0;
+  const GALAXY = 0.68;       // brightness of the galaxy everywhere
   const hand = [0.5, 0.5, 0];
   let sway = [0, 0];
   let shown = false;         // has the opening reached the headline yet
@@ -51,12 +54,16 @@ const Scene = (() => {
       close: tall
         ? { eye: [0.2, 1.3, 8.4], look: [0, 1.12, 0], fov: 36, shift: [0, 0.34] }
         : { eye: [0.25, 1.2, 6.9], look: [0, 1.05, 0], fov: 36, shift: [0, 0.13] },
+      // the person steps aside for the question box
+      ask: tall
+        ? { eye: [0.2, 1.3, 9.6], look: [0, 1.12, 0], fov: 36, shift: [0, -0.3] }
+        : { eye: [0.25, 1.2, 7.4], look: [0, 1.05, 0], fov: 36, shift: [-0.36, 0.04] },
       beside: { eye: [0.3, 1.3, 9.2], look: [0.1, 1.6, 0], fov: 36, shift: [0, 0] },
     };
   }
 
   function still(aspect) {
-    return { ...shots(aspect).wide, time: 3, core: [0, 13, -90], size: 92, world: 40, drift: [0, 0], lit: 3, hand: [0.5, 0.5, 0], calm: true, ...REST, mid: [0, 1.05, 0], spin: 0, glow: [0, 0, 0, 0], rings: ORBITS.map((o) => ({ ...o, R: 1.3 })), orbs: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], expo: 1, dim: 1 };
+    return { ...shots(aspect).wide, time: 3, core: [0, 13, -90], size: 92, world: 40, drift: [0, 0], lit: 3, hand: [0.5, 0.5, 0], calm: true, ...REST, mid: [0, 1.05, 0], spin: 0, glow: [0, 0, 0, 0], rings: ORBITS.map((o) => ({ ...o, R: 1.3 })), orbs: [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], expo: 1, dim: GALAXY, blaze: 0 };
   }
 
   function compose(dt) {
@@ -83,7 +90,8 @@ const Scene = (() => {
     const goal = scrolled();
     place = Math.abs(goal - place) > 2 ? goal : near(place, goal, 8, dt);
     const go = smooth(0.12, 1.0, place);
-    for (const key of ['eye', 'look', 'fov', 'shift']) s[key] = mix(shot.wide[key], shot.close[key], go);
+    const ask = smooth(1.4, 1.74, place);
+    for (const key of ['eye', 'look', 'fov', 'shift']) s[key] = mix(mix(shot.wide[key], shot.close[key], go), shot.ask[key], ask);
 
     // The opening: a spark, then the arms run outwards and the light reaches the ground
     const open = clamp((since - 0.25) / 5.4);
@@ -98,11 +106,19 @@ const Scene = (() => {
     const raise = smooth(0.45, 1.0, place);
     s.elbow = mix(REST.elbow, LIFT.elbow, raise);
     s.wrist = mix(REST.wrist, LIFT.wrist, raise).map((v, i) => v + raise * 0.012 * Math.sin(time * 1.1 + i));
+    // The hand opens, and all three light up together: a flash, then a steady glow
+    const lit = raise > 0.9;
+    if (lit && blaze < 0.05) flash = 1;
+    blaze = near(blaze, lit ? 1 : 0, lit ? 3.4 : 5, dt);
+    flash = near(flash, 0, 2.2, dt);
+    s.blaze = blaze * (0.88 + 0.12 * Math.sin(time * 1.7) + 0.8 * flash);
     const busy = Math.max(...heat);
     turn += dt * (0.21 - 0.15 * busy) + (1 - here) * 0.004;
     heat.forEach((v, i) => { heat[i] = near(v, hot === i ? 1 : 0, 6, dt); });
     s.glow = [...heat, here];
-    s.dim = 1 - 0.55 * here;       // the galaxy steps back so the ideas can be seen
+    // The galaxy steps back so the ideas can be seen, then goes nearly dark behind the question
+    s.dim = GALAXY * (1 - 0.5 * here) * (1 - 0.87 * ask);
+    s.expo = 1 - 0.42 * ask;
     s.spin = time * 0.055 + place * 0.8;
     s.mid = [0, 1.05, 0];
     s.rings = ORBITS.map((o) => ({ ...o, R: shot.reach * (0.55 + 0.45 * here) }));
@@ -294,6 +310,7 @@ const Scene = (() => {
       for (const beat of beats) beat.element.classList.toggle('on', !opening && p >= beat.from && p < beat.to);
       const box = film.getBoundingClientRect();
       root.classList.toggle('in-film', box.bottom > 60);
+      root.classList.toggle('asking', p >= 1.5 && box.bottom > 60 && !root.classList.contains('still'));
       if (works && !calm.matches) { if (box.bottom > 0) play(); else pause(); }
     }
   }
@@ -324,15 +341,17 @@ const Scene = (() => {
     hand[0] = event.clientX / window.innerWidth;
     hand[1] = event.clientY / window.innerHeight;
     hand[2] = 1;
-    if (view !== 'home' || !raf || event.target.closest?.('[data-idea], #mascot')) return;
+    if (view !== 'home' || !raf || event.target.closest?.('[data-idea], .ask, #mascot')) return;
     const at = orbAt(event);
     if (at !== hot) point(at);
     stage.style.cursor = at >= 0 ? 'pointer' : '';
   }, { passive: true });
   stage.addEventListener('click', (event) => {
-    if (event.target.closest('a, button')) return;
+    if (event.target.closest('a, button, .ask')) return;
     const at = orbAt(event);
-    if (at >= 0) point(at === hot && event.pointerType === 'touch' ? -1 : at);
+    if (at < 0) return;
+    if (root.classList.contains('asking')) document.dispatchEvent(new CustomEvent('ask', { detail: cards[at].querySelector('h3').textContent }));
+    else point(at === hot && event.pointerType === 'touch' ? -1 : at);
   });
   // Tabbing to something further down the film brings it on screen
   film.addEventListener('focusin', (event) => {
@@ -353,7 +372,7 @@ const Scene = (() => {
   function enter(name) {
     const changed = name !== view;
     view = name;
-    if (name !== 'home') root.classList.remove('in-film');
+    if (name !== 'home') root.classList.remove('in-film', 'asking');
     const spot = document.querySelector('main:not([hidden]) [data-stage]');
     if (!spot) { pause(); return; }
     if (Universe.canvas.parentElement !== spot) spot.prepend(Universe.canvas);

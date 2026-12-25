@@ -257,6 +257,10 @@
   }
 
   function ledge() {
+    if (window.innerWidth > 820 && root.classList.contains('asking')) {
+      const box = document.querySelector('#ask').getBoundingClientRect();
+      return box.bottom > window.innerHeight * 0.3 ? box : null;
+    }
     if (window.innerWidth <= 820 || document.body.dataset.view !== 'track' || root.classList.contains('no-steps')) return null;
     const box = document.querySelector('.map-panel')?.getBoundingClientRect();
     return box && box.bottom > window.innerHeight * 0.62 ? box : null;

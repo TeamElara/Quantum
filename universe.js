@@ -5,7 +5,7 @@
 // The galaxy is drawn in log-polar space, w = ln z. That map keeps angles, so the
 // handwriting wound along the arms never stretches, it only gets smaller towards the
 // middle. Sliding w makes the whole thing turn and fall inwards for ever without a seam.
-// Everything runs in WebGL 2 with no libraries. home.js says where the camera is.
+// Everything runs in WebGL 2 with no libraries. scene.js says where the camera is.
 const Universe = (() => {
   const canvas = document.querySelector('#universe');
   let gl = null;
@@ -206,6 +206,7 @@ const Universe = (() => {
   /* ---------- Loose stars in the disc, for depth ---------- */
   const DUST = `${HEAD}${COMMON}
   uniform float uPx;
+  uniform float uDim;
   out vec4 c;
   uint seed;
   float rnd(){ seed = seed * 747796405u + 2891336453u; uint w = ((seed >> ((seed >> 28) + 4u)) ^ seed) * 277803737u; return float((w >> 22) ^ w) / 4294967296.; }
@@ -224,7 +225,7 @@ const Universe = (() => {
     gl_Position = v.z > -.5 ? vec4(2., 2., 0., 1.) : vec4(v.xy / uLens / -v.z + uShift, 0., 1.);
     float size = uPx * (1.1 + 3.4 * lum);
     gl_PointSize = max(size, 1.);
-    c = vec4(mix(vec3(.55, .92, 1.), vec3(1., .74, .55), smoothstep(.25, .75, tint + .35 - r)) * (.10 + 2.6 * lum) * on, 1.);
+    c = vec4(mix(vec3(.55, .92, 1.), vec3(1., .74, .55), smoothstep(.25, .75, tint + .35 - r)) * (.10 + 2.6 * lum) * on * uDim, 1.);
   }`;
   const DUST_F = `${HEAD}
   in vec4 c; out vec4 o;
@@ -238,6 +239,7 @@ const Universe = (() => {
   uniform vec3 uRingX[3];
   uniform vec4 uOrb[3];           // where each idea is, and its size
   uniform vec4 uGlow;             // how bright each orbit is, and all of them
+  uniform float uBlaze;           // the ideas light up once the hand is open
   uniform float uSpin, uPixel;
   uniform vec3 uMid;
 
@@ -278,7 +280,7 @@ ${PERSON}
         c += mix(rim, vec3(1., .36, .20), wool) * edge * toward * 2.3 * smoothstep(.2, .9, uLit);
         c += vec3(1., .72, .5) * pow(edge, 3.) * 1.6 * smoothstep(.2, .9, uLit);
         // the ideas light the coat as they pass
-        for (int k = 0; k < 3; k++) { vec3 v = uOrb[k].xyz - p; float q = dot(v, v); c += vec3(.55, .85, .95) * uGlow.w * max(dot(n, v) / sqrt(q), 0.) * .02 / (q + .06); }
+        for (int k = 0; k < 3; k++) { vec3 v = uOrb[k].xyz - p; float q = dot(v, v); c += vec3(.55, .85, .95) * uGlow.w * (1. + 2.4 * uBlaze) * max(dot(n, v) / sqrt(q), 0.) * .02 / (q + .06); }
         col = vec4(c * cover, cover);
         if (cover > .5) solid = at;
       }
@@ -323,14 +325,14 @@ ${PERSON}
         float d2 = dot(c, c) - along * along;
         float d = sqrt(max(d2, 0.));
         float aa = px * along;
-        if (d < R * 2.2 && along > 0.) {
+        if (d < R * (2.2 + 3.4 * uBlaze) && along > 0.) {
           float hide = along > solid ? 0. : 1.;
           vec3 off = (rd * along - c) / R;
           vec2 s = vec2(dot(off, uView[0]), dot(off, uView[1]));
           float m = length(s);
           float in_ = smoothstep(R + aa, R - aa, d);
           float z = sqrt(max(1. - m*m, 0.));
-          vec3 n = uView * vec3(s, z);
+          vec3 n = uView * vec3(s / max(m, 1.), z);      // stays a unit vector outside the glass too
           float fres = pow(1. - z, 3.);
           vec2 bent = s * mix(.94, 1.04, m * m);
           vec3 pic = m < 1. ? textureLod(uIdeas, vec2((float(k) + .5 + bent.x * .5) / 3., .5 - bent.y * .5), 0.).rgb : vec3(0.);
@@ -338,12 +340,17 @@ ${PERSON}
           float g = uGlow[k];
           vec3 glass = mix(vec3(.10, .62, .70), vec3(1., .54, .36), smoothstep(-.6, .8, n.y)) * fres * 1.5;
           glass += vec3(1., .9, .8) * pow(max(dot(reflect(rd, n), normalize(vec3(-.35, .75, .55))), 0.), 70.) * 2.4;
-          vec3 inner = pic * pic * (1.5 + .9 * g) + vec3(.004, .018, .024) * (1. - m * .5);
+          vec3 inner = pic * pic * (1.5 + .9 * g + 1.5 * uBlaze) + vec3(.004, .018, .024) * (1. - m * .5);
+          inner += vec3(.10, .42, .50) * uBlaze * (.10 + .55 * m * m * m);
+          glass *= 1. + 1.3 * uBlaze;
           float a = in_ * hide * uGlow.w;
           col.rgb = mix(col.rgb, (inner + glass), a);
           light *= 1. - a * .92;
           col.a = mix(col.a, 1., a * .97);
           light += vec3(.22, .62, .72) * (.05 + .13 * g) * exp(-max(m - 1., 0.) * 5.) * (1. - in_) * hide * uGlow.w;
+          // lit: a bright edge, and a wide soft halo that dies away before the cut-off
+          float out_ = max(m - 1., 0.);
+          light += vec3(.34, .86, 1.) * uBlaze * (.85 * exp(-out_ * 9.) + .30 * exp(-out_ * 1.9)) * smoothstep(4.5, 2.6, out_) * (1. - in_) * hide * uGlow.w;
         }
       }
     }
@@ -570,6 +577,7 @@ ${PERSON}
     p = P.dust;
     common(p, s);
     gl.uniform1f(loc(p, 'uPx'), main.h / 900);
+    gl.uniform1f(loc(p, 'uDim'), s.dim);
     gl.drawArrays(gl.POINTS, 0, small ? 14000 : 30000);
 
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -583,6 +591,7 @@ ${PERSON}
     gl.uniform3fv(loc(p, 'uRingX'), s.rings.flatMap((r) => r.x));
     gl.uniform4fv(loc(p, 'uOrb'), s.orbs.flat());
     gl.uniform4fv(loc(p, 'uGlow'), s.glow);
+    gl.uniform1f(loc(p, 'uBlaze'), s.blaze);
     gl.uniform1f(loc(p, 'uSpin'), s.spin);
     gl.uniform1f(loc(p, 'uPixel'), pixels);
     gl.uniform3fv(loc(p, 'uMid'), s.mid);
