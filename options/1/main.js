@@ -226,6 +226,7 @@
     hand = at;
   }, { passive: true });
 
+  Rug.canvas.addEventListener('webglcontextlost', () => location.replace(`${location.pathname}?still`));
   function frame(now) {
     if (!live) return;
     requestAnimationFrame(frame);
@@ -243,8 +244,8 @@
 
     if (p > 2.4 && x0To !== 0.5) { x0To = 0.5; slider.value = 50; }
     if (Math.abs(x0To - x0) > 0.0004) { x0 = near(x0, x0To, 9, dt); if (Math.abs(x0To - x0) <= 0.0004) x0 = x0To; Rug.setStart(x0); }
-    const macro = smooth(0.5, 0.1, dist);
-    Rug.draw({ time: t, dt, roll, macro, brush: mix(0.42, 0.06, macro), wave: 0.05 * smooth(1, 0.2, Math.abs(goal - p)) , day: 2 + t * 0.03 });
+    const macro = smooth(0.5, 0.1, dist); Rug.close(macro > 0.5);
+    Rug.draw({ time: t, dt, roll, macro, brush: mix(0.42, 0.06, macro), wave: 0.05 * smooth(1, 0.2, Math.abs(goal - p)) , day: 2 + t * 0.03 }); root.classList.add('drawn');
 
     pin('hero'); pin('electron', { align: L.narrow ? 0.5 : 0 }); pin('five', { align: 0.5 }); pin('four', { align: 0.5 }); pin('three', { align: L.narrow ? 0.5 : 0 });
     for (let i = 0; i < 3; i++) pin(`course${i}`, { align: 0.5 });

@@ -122,6 +122,9 @@
       return m;
     });
 
+    // on arrival the words already sit on plain wall
+    if (!begin) for (let i = 0; i < g.n; i++) if (plates[0][i]) Wall.size[i] = 0;
+
     // the cat's box, in discs
     const size = Math.floor(M.narrow ? cols * 0.94 : Math.min(rows * 0.80, cols * 0.50));
     cats = [Pictures.cat(Pictures.awake, size), Pictures.cat(Pictures.asleep, size)];
@@ -224,6 +227,7 @@
     Wall.aim({ x: by.x * t, y: M.mid + (by.y - M.mid) * t, tall: tall * (1 + 0.05 * Math.pow(1 - clamp(time / 2.2), 3)), yaw: (ex * 0.045 * par) + k * sweep_ * (-0.42 + drift * 0.34 + ex * 0.05), pitch: ey * 0.035 * par + k * (0.16 + ey * 0.03), shift: M.narrow ? [0, 0.49 * k] : [0.44 * k, 0] });
   }
 
+  Wall.canvas.addEventListener('webglcontextlost', () => location.replace(`${location.pathname}?still`));
   function frame(now) {
     if (!live) return; requestAnimationFrame(frame);
     const ms = now - last; last = now; const dt = Math.min(ms / 1000, 0.05); if (!begin) begin = now; time = (now - begin) / 1000; if (time > 2) Wall.judge(ms);
@@ -243,7 +247,7 @@
     lit = clamp((p - 4.4) / 1.7) * 120; if (s === 3 && held < 0) { const d = clamp(Math.floor((lit - 0.5) / 4), 0, 29); if (d !== day) showDay(d); }
     if (M.narrow && p > END[3] - 0.3) showCourse(clamp(Math.floor((p - 6.4) / 0.7), 0, 2));
     for (let k = 0; k < 3; k++) focus[k] = near(focus[k], picked === k ? 1 : 0, 5, dt);
-    Wall.step(dt, time, want); shot(dt); Wall.draw(time);
+    Wall.step(dt, time, want); shot(dt); Wall.draw(time); root.classList.add('drawn');
   }
 
   // Phones show one level at a time, with all three names always in reach

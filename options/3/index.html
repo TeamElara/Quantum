@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e2f0f3">
+  <meta name="description" content="A free online course in quantum mechanics. Three levels, 30 days each, four short lectures a day. No sign-up needed.">
+  <title>Learn quantum mechanics in 30 days · Quantum in Four</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cellipse cx='8' cy='4.4' rx='4' ry='3.8' fill='%23f0560c'/%3E%3Cellipse cx='8' cy='11.6' rx='4' ry='3.8' fill='%233a1fd0'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]still/.test(location.search)) document.documentElement.classList.add('live');</script>
+  <script src="days.js" defer></script>
+  <script src="ink.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#courses">Skip to the courses</a>
+  <header class="head">
+    <a class="mark" href="#top">Quantum in Four</a>
+    <nav aria-label="Main">
+      <a href="#courses">Courses</a>
+      <a href="#lesson">Try a lesson</a>
+      <a href="../../resources.html">Library</a>
+      <a class="go" href="../../index.html#beginner/day/1/1">Start Day 1</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" data-group>
+      <div class="well" data-ink="3dz2" data-pitch="0.35"></div>
+      <h1>Learn quantum mechanics in 30 days</h1>
+      <div class="start">
+        <div class="offer">
+          <p>A free online course. Four short lectures a day, no sign-up.</p>
+          <a class="btn" href="../../index.html#beginner/day/1/1">Start Day 1<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+        </div>
+        <ul class="levels" id="levels">
+          <li><a href="../../index.html#beginner" data-shape="2p"><b>Beginner</b><span>Waves, measurement, energy levels</span></a></li>
+          <li><a href="../../index.html#intermediate" data-shape="3dz2"><b>Intermediate</b><span>States, operators, time evolution</span></a></li>
+          <li><a href="../../index.html#advanced" data-shape="4f"><b>Advanced</b><span>Entanglement, mixed states, scattering</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="idea right" data-group>
+      <div class="well" data-ink="4fz3" data-pitch="0.28"></div>
+      <div class="say">
+        <h2>This is one electron.</h2>
+        <p>Inside an atom it isn’t a dot on a track. It is a cloud of places it might be. Where the ink is thicker, you are more likely to find it.</p>
+        <a class="ref" href="../../index.html#beginner/day/21/1">Explained in Beginner, Day 21</a>
+      </div>
+    </section>
+
+    <section class="idea left" data-group>
+      <div class="well" data-ink="2p" data-pitch="0.02"></div>
+      <div class="say">
+        <h2>Two colours, one wave.</h2>
+        <p>Orange is where the wave is positive, violet where it is negative. Exactly between them is a gap where the electron is never found.</p>
+        <a class="ref" href="../../index.html#beginner/day/21/3">Explained in Beginner, Day 21</a>
+      </div>
+    </section>
+
+    <section class="lab" id="lesson" data-group>
+      <div class="ask-side">
+        <h2>Try your first lesson.</h2>
+        <p>Which light has more energy per photon? Shine each one at the atom and see how far it climbs.</p>
+        <div class="lights" role="group" aria-label="Choose a light">
+          <button type="button" data-light="red"><i></i>Red light</button>
+          <button type="button" data-light="blue"><i></i>Blue light</button>
+        </div>
+        <p class="reply" id="reply" role="status" aria-live="polite">The atom is waiting on level 2.</p>
+        <p class="small">This is Beginner, Day 1, lecture 1. One idea, one question, done. <a href="../../index.html#beginner/day/1/1">Open it</a></p>
+      </div>
+      <div class="ladder" id="ladder">
+        <div class="beam" id="beam"></div>
+        <ol>
+          <li data-n="free"><span>Free</span></li>
+          <li data-n="4"><span>Level 4</span></li>
+          <li data-n="3"><span>Level 3</span></li>
+          <li data-n="2"><span>Level 2</span></li>
+        </ol>
+        <div class="well" id="atom" data-ink="2p" data-pitch="0.3"></div>
+      </div>
+    </section>
+
+    <section class="plan" data-group>
+      <div class="plan-head">
+        <h2>Every day, laid out.</h2>
+        <p>Each level is 30 days with four lectures a day. That is 120 short lectures.</p>
+        <div class="tabs" role="group" aria-label="Show the days for">
+          <button type="button" data-level="beginner" aria-pressed="true">Beginner</button>
+          <button type="button" data-level="intermediate" aria-pressed="false">Intermediate</button>
+          <button type="button" data-level="advanced" aria-pressed="false">Advanced</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <div class="drop"><div class="well" data-ink="1s" data-pitch="0"></div></div>
+        <table id="plan" data-show="beginner">
+          <thead><tr><th scope="col">Day</th><th scope="col">Beginner</th><th scope="col">Intermediate</th><th scope="col">Advanced</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="courses" id="courses" data-group>
+      <h2>Pick a level.</h2>
+      <div class="three" id="course-list"></div>
+      <noscript><p>Choose a course: <a href="../../index.html#beginner">Beginner</a>, <a href="../../index.html#intermediate">Intermediate</a> or <a href="../../index.html#advanced">Advanced</a>.</p></noscript>
+    </section>
+
+    <section class="faq">
+      <h2>Before you start</h2>
+      <div>
+        <details><summary>Which level should I take?</summary><p>Start with Beginner if you’re new to quantum physics. Choose Intermediate if you know matrices and complex numbers, or Advanced if you’ve already studied operators, spin and time evolution.</p></details>
+        <details><summary>Does it cost anything?</summary><p>No. Every lecture is free and open, and you don’t need an account. Your progress is saved in this browser.</p></details>
+        <details><summary>Are these shapes real?</summary><p>Yes. They are exact solutions for the electron in a hydrogen atom, worked out in your browser. The swirl in the ink is only there to make it look like ink.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>Quantum in Four by Team Elara</span>
+    <nav aria-label="Footer"><a href="#courses">Courses</a><a href="../../resources.html">Library</a><a href="../../index.html#lesson">Circuit lab</a><a href="#top">Back to top</a></nav>
+  </footer>
+  <canvas id="ink" aria-hidden="true"></canvas>
+</body>
+</html>

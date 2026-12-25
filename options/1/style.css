@@ -160,3 +160,9 @@ html:not(.live) .courses { display: grid; grid-template-columns: repeat(3, 1fr);
   html:not(.live) .patch-hero { left: 24px; top: 46.5%; }
   html:not(.live) .courses { grid-template-columns: 1fr; padding-inline: 28px; }
 }
+html:not(.live) .courses .course { width: 100%; }
+html:not(.live) .patch-days { width: min(900px, 90vw) !important; }
+
+/* Nothing to show until the first frame is drawn */
+#rug { visibility: hidden; }
+.drawn #rug { visibility: visible; }

@@ -140,7 +140,7 @@ const Rug = (() => {
   vec3 ramp(float v){ v = clamp(v, 0., .9999) * 7.; int i = int(v); return mix(uYarn[i], uYarn[min(i+1, 7)], fract(v)); }
   vec2 centre(vec2 id){ return (vec2(id.x - .5 * mod(id.y, 2.), id.y) + .5) * uPitch; }
   // One loop of twisted yarn per knot. Loops lean into the row below, like a real pile.
-  float loop_(vec2 q, vec2 id, float fine){
+  float loop_(vec2 q, vec2 id, float fine, float hair){
     vec2 j = h22(id) - .5, c = centre(id);
     vec2 f = q - id - .5 - j * vec2(.16, .2);
     float slant = (h21(id + 7.) - .5) * .7; f = mat2(1., slant, -slant * .5, 1.) * f;
@@ -152,21 +152,20 @@ const Rug = (() => {
       float s = f.y * 1.35 + f.x * 2.4 + j.x, w = f.x * 1.5 - f.y * 2.;
       float ply = abs(sin(PI * s * 1.3));
       h -= fine * .17 * pow(1. - ply, 2.2);
-      h += fine * .1 * (noise(vec2(s * 22. + id.x * 9., w * 3.6 + id.y * 7.)) - .5);
-      h += fine * .05 * (noise(vec2(s * 60. - id.y * 5., w * 8.)) - .5);
+      if (hair > 0.) h += fine * (.1 * (noise(vec2(s * 22. + id.x * 9., w * 3.6 + id.y * 7.)) - .5) + .05 * (noise(vec2(s * 60. - id.y * 5., w * 8.)) - .5));
     }
     h *= .8 + .2 * h21(id * 1.7 + 3.);
     return h * mix(.72, 1., word(c));
   }
-  float pile(vec2 q, out vec2 id, float fine){
+  float pile(vec2 q, out vec2 id, float fine, float hair){
     float row = floor(q.y), o = .5 * mod(row, 2.);
     id = vec2(floor(q.x + o), row);
     vec2 p = vec2(q.x + o, q.y);
-    float h = loop_(p, id, fine);
+    float h = loop_(p, id, fine, hair);
     if (fine > 0.) {
       float r2 = row + (fract(q.y) > .5 ? 1. : -1.), o2 = .5 * mod(r2, 2.);
       vec2 id2 = vec2(floor(q.x + o2), r2);
-      float h2 = loop_(vec2(q.x + o2, q.y), id2, fine) * .97;
+      float h2 = loop_(vec2(q.x + o2, q.y), id2, fine, hair) * .97;
       if (h2 > h) { h = h2; id = id2; }
     }
     return max(h, .05);
@@ -199,23 +198,23 @@ const Rug = (() => {
         for (int i = 1; i <= k; i++) {
           hi = 1. - float(i) / float(k);
           pt = q - step_ * (1. - hi);
-          h = pile(pt, id, fine);
+          h = pile(pt, id, fine, 0.);
           if (h >= hi) break;
           lo = hi;
         }
         for (int i = 0; i < 4; i++) {
           float m = .5 * (lo + hi); pt = q - step_ * (1. - m);
-          h = pile(pt, id, fine); if (h >= m) hi = m; else lo = m;
+          h = pile(pt, id, fine, 0.); if (h >= m) hi = m; else lo = m;
         }
-        float e = mix(.11, .02, fine);
-        float hx = pile(pt + vec2(e, 0.), g, fine), hy = pile(pt + vec2(0., e), g, fine);
+        float e = mix(.11, .02, fine); if (fine > 0.) h = pile(pt, id, fine, 1.);
+        float hx = pile(pt + vec2(e, 0.), g, fine, 1.), hy = pile(pt + vec2(0., e), g, fine, 1.);
         vec2 gr = clamp(vec2(h - hx, h - hy) / e, -2.5, 2.5);
         n = normalize(vec3(gr.x, 1., gr.y) * vec3(near, 1., near) * vec3(.9, 1., .9));
         n = normalize(T * n.x + N * n.y + B * n.z);
         ao = mix(1., mix(mix(.5, .24, fine), 1.06, smoothstep(.05, .85, h)), near);
         if (fine > 0.) {
           vec3 lt = vec3(dot(L, T), dot(L, B), dot(L, N)); float s = 0.;
-          for (int i = 1; i <= 7; i++) { float r = float(i) * .085; float hh = pile(pt + lt.xy / lt.z * r * .8, g, 0.); s = max(s, (hh - h - r) * 5.); }
+          for (int i = 1; i <= 5; i++) { float r = float(i) * .115; float hh = pile(pt + lt.xy / lt.z * r * .8, g, 0., 0.); s = max(s, (hh - h - r) * 5.); }
           self = mix(1., 1. - .75 * clamp(s, 0., 1.), fine);
         }
       }
@@ -388,18 +387,22 @@ const Rug = (() => {
   }
 
   /* ---------- Frame ---------- */
-  let quality = 1, slow = 0, fast = 0;
+  let quality = 1, sharp = 1.75;
+  // Close up, each loop is large and costly, so fewer pixels do. The switch happens mid-zoom.
+  function close(on) { const want = on ? 1.25 : 1.75; if (want !== sharp) { sharp = want; resize(); } }
   function resize() {
     const box = canvas.getBoundingClientRect(); if (!box.width) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2) * quality;
+    const dpr = Math.min(window.devicePixelRatio || 1, sharp) * quality;
     const w = Math.round(box.width * dpr), h = Math.round(box.height * dpr);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     api.aspect = box.width / box.height; api.width = box.width; api.height = box.height;
   }
+  let sumMs = 0, countMs = 0;
+  // Half a second of frames decides, so one hitch never costs sharpness
   function judge(ms) {
-    if (ms > 40) return; // tab switches and scroll hitches say nothing about the GPU
-    if (ms > 20) { slow++; fast = 0; } else { fast++; slow = Math.max(0, slow - 0.25); }
-    if (slow > 24 && quality > 0.45) { quality *= 0.82; slow = 0; resize(); }
+    if (ms > 120) return; sumMs += ms; if (++countMs < 40) return;
+    const mean = sumMs / countMs; sumMs = countMs = 0;
+    if (mean > 21 && quality > 0.45) { quality *= 0.82; resize(); }
   }
 
   function view(at) {
@@ -435,7 +438,7 @@ const Rug = (() => {
     gl.uniform1i(at.uPat, 0); gl.uniform1i(at.uWord, 1); gl.uniform1i(at.uComb, 2); gl.uniform1i(at.uBlur, 3);
     gl.uniform1f(at.uFlat0, Math.max(0, s.from || 0)); gl.uniform1f(at.uWave, s.wave || 0);
     gl.uniform1f(at.uPitch, W / state.knots); gl.uniform1f(at.uTitle, title); gl.uniform1f(at.uMacro, s.macro || 0);
-    gl.uniform1f(at.uGain, s.gain || 1.35); gl.uniform1f(at.uCalm, 1); gl.uniform1i(at.uSteps, quality < 0.6 ? 6 : 10);
+    gl.uniform1f(at.uGain, s.gain || 1.35); gl.uniform1f(at.uCalm, 1); gl.uniform1i(at.uSteps, quality < 0.6 ? 6 : 9);
     gl.uniform3fv(at.uYarn, look.yarn.flatMap(lin)); gl.uniform3fv(at.uInk, lin(look.ink));
     gl.bindVertexArray(grid); gl.drawElements(gl.TRIANGLES, COLS * (FLAT + (rad > 0 ? COIL : 0)) * 6, gl.UNSIGNED_INT, 0);
 
@@ -447,7 +450,7 @@ const Rug = (() => {
     }
   }
 
-  const api = { W, canvas, gl, state, look, aspect: 1.6, width: 1440, height: 900, setTau, setStart, setWords, aim, screen, ground, resize, draw, judge, stroke, lift: LIFT, radius: (roll) => Math.sqrt(CORE * CORE + Math.max(0, state.len - roll) * TH / Math.PI), get quality() { return quality; } };
+  const api = { W, canvas, gl, state, look, aspect: 1.6, width: 1440, height: 900, setTau, setStart, setWords, aim, screen, ground, resize, draw, judge, stroke, close, lift: LIFT, radius: (roll) => Math.sqrt(CORE * CORE + Math.max(0, state.len - roll) * TH / Math.PI), get quality() { return quality; } };
   resize();
   return api;
   }

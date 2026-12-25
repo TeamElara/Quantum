@@ -134,7 +134,7 @@ const Wall = (() => {
     for (let i = 0; i < g.n; i++) { angle[i] = Math.PI * (2 + Math.random()); speed[i] = 9 + Math.random() * 10; r[i] = Math.random(); stiff[i] = 0.75 + Math.random() * 0.5; }
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, cols, rows, 0, gl.RGBA, gl.FLOAT, null);
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
-    api.r = r; api.lag = lag; api.angle = angle; api.speed = speed;
+    api.r = r; api.lag = lag; api.angle = angle; api.speed = speed; api.size = size;
   }
   // want(i, x, y, out) says how each disc should stand: out.f is the share of chalk
   // showing (1 = chalk, 0 = wall colour), out.s its size, out.c its paint.
@@ -175,13 +175,19 @@ const Wall = (() => {
     const d = cam.f.map((v, i) => v + cam.r[i] * nx * cam.tan[0] + cam.u[i] * ny * cam.tan[1]); const t = -cam.p[2] / d[2]; return [cam.p[0] + d[0] * t, cam.p[1] + d[1] * t];
   }
 
-  let quality = 1, slow = 0;
+  let quality = 1;
   function resize() {
     const b = canvas.getBoundingClientRect(); if (!b.width) return; const dpr = Math.min(window.devicePixelRatio || 1, 2) * quality;
     const w = Math.round(b.width * dpr), h = Math.round(b.height * dpr); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     api.aspect = b.width / b.height; api.width = b.width; api.height = b.height;
   }
-  function judge(ms) { if (ms > 40) return; slow = ms > 20 ? slow + 1 : Math.max(0, slow - 0.25); if (slow > 24 && quality > 0.5) { quality *= 0.82; slow = 0; resize(); } }
+  let sumMs = 0, countMs = 0;
+  // Half a second of frames decides, so one hitch never costs sharpness
+  function judge(ms) {
+    if (ms > 120) return; sumMs += ms; if (++countMs < 40) return;
+    const mean = sumMs / countMs; sumMs = countMs = 0;
+    if (mean > 21 && quality > 0.5) { quality *= 0.82; resize(); }
+  }
 
   function draw(time) {
     gl.viewport(0, 0, canvas.width, canvas.height); gl.enable(gl.DEPTH_TEST); gl.clearColor(0.04, 0.2, 0.14, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
