@@ -37,7 +37,7 @@
   precision highp float; in vec2 uv; out vec4 o;
   uniform float uTime, uLid, uHappy, uTail, uBreath, uSquash, uPeek, uWide, uMix, uPix;
   uniform vec2 uLook, uEar; uniform vec3 uHead, uIris;
-  const vec3 RED = vec3(1., .16, .08), BLUE = vec3(.05, .62, 1.), VIOLET = vec3(.42, .24, 1.);
+  const vec3 COPPER = vec3(1., .34, .16), SILVER = vec3(.58, .78, 1.), GOLD = vec3(1., .56, .09);
   float ell(vec3 p, vec3 r){ float k = length(p / r); return k * (k - 1.) / length(p / (r * r)); }
   float cap(vec3 p, vec3 a, vec3 b, float r){ vec3 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / dot(d, d), 0., 1.)) - r; }
   float cone(vec3 p, float a, float b, float h){ vec2 q = vec2(length(p.xz), p.y); float s = (a - b) / h, c = sqrt(1. - s * s), k = dot(q, vec2(-s, c)); if (k < 0.) return length(q) - a; if (k > c * h) return length(q - vec2(0., h)) - b; return dot(q, vec2(c, s)) - a; }
@@ -89,9 +89,9 @@
     c += vec3(.34, .35, .38) * smoothstep(-.22, -.62, d.y);
     vec3 tint = mix(vec3(0.), uIris, uMix);
     float s = .9 + .1 * sin(uTime);
-    c += mix(RED, tint, uMix) * .75 * exp(-pow((az + 1.95) / .16, 2.)) * smoothstep(-.7, -.2, d.y) * smoothstep(.75, .3, d.y) * s;
-    c += mix(BLUE, tint, uMix) * .75 * exp(-pow((abs(az) - 3.0) / .20, 2.)) * smoothstep(-.8, -.2, d.y) * smoothstep(.75, .3, d.y) * s;
-    c += mix(VIOLET, tint, uMix) * .95 * exp(-pow((az - 1.95) / .16, 2.)) * smoothstep(-.7, -.2, d.y) * smoothstep(.75, .3, d.y) * s;
+    c += mix(COPPER, tint, uMix) * .75 * exp(-pow((az + 1.95) / .16, 2.)) * smoothstep(-.7, -.2, d.y) * smoothstep(.75, .3, d.y) * s;
+    c += mix(SILVER, tint, uMix) * .75 * exp(-pow((abs(az) - 3.0) / .20, 2.)) * smoothstep(-.8, -.2, d.y) * smoothstep(.75, .3, d.y) * s;
+    c += mix(GOLD, tint, uMix) * .95 * exp(-pow((az - 1.95) / .16, 2.)) * smoothstep(-.7, -.2, d.y) * smoothstep(.75, .3, d.y) * s;
     return c;
   }
   vec3 chrome(vec3 n, vec3 v, float ao){
@@ -106,7 +106,7 @@
     vec3 g = normalize(vec3(uLook.x * s * .55, uLook.y * .5, 1.)); float c = dot(n, g);
     vec2 u = (n - g * c).xy; u.x *= s; float r = length(u);
     float a = atan(u.y, u.x);
-    vec3 swirl = RED * pow(.5 + .5 * cos(a - uTime * .9), 2.) + BLUE * pow(.5 + .5 * cos(a - uTime * .9 - 2.094), 2.) + VIOLET * pow(.5 + .5 * cos(a - uTime * .9 + 2.094), 2.);
+    vec3 swirl = COPPER * pow(.5 + .5 * cos(a - uTime * .9), 2.) + SILVER * pow(.5 + .5 * cos(a - uTime * .9 - 2.094), 2.) + GOLD * pow(.5 + .5 * cos(a - uTime * .9 + 2.094), 2.);
     vec3 iris = mix(swirl * 1.15, uIris * 1.15, uMix);
     float ray = .72 + .28 * sin(a * 23. + sin(a * 7.) * 2.);
     vec3 col = vec3(.012, .012, .016);
@@ -192,8 +192,8 @@
   if (!paint) host.classList.add('flat');
 
   /* ---------- Mood and movement ---------- */
-  const COLOURS = { beginner: [1, 0.16, 0.08], intermediate: [0.05, 0.62, 1], advanced: [0.42, 0.24, 1] };
-  const s = { time: 0, lid: 1, happy: 0, tail: 0, breath: 0, squash: 1, peek: 0, wide: 0.5, mix: 0, look: [0, 0], ear: [0, 0], head: [0, 0, 0], iris: [1, 0.16, 0.08] };
+  const COLOURS = { beginner: [1, 0.34, 0.16], intermediate: [0.58, 0.78, 1], advanced: [1, 0.56, 0.09] };
+  const s = { time: 0, lid: 1, happy: 0, tail: 0, breath: 0, squash: 1, peek: 0, wide: 0.5, mix: 0, look: [0, 0], ear: [0, 0], head: [0, 0, 0], iris: [1, 0.34, 0.16] };
   let open = false;
   let mood = 'idle';            // idle, think, happy, sleep
   let moodUntil = 0;
@@ -429,6 +429,21 @@
   place();
   let shown = false;
   try { shown = sessionStorage.getItem('quantum-in-four:hint') === 'seen'; } catch { /* Show it. */ }
-  if (!shown) setTimeout(() => { if (!open && !host.hidden && away < 0.5) { hint.hidden = false; jump(0.8); setTimeout(() => { hint.hidden = true; }, 9000); } }, 7000);
+  // The hint waits for a spot where it covers nothing: the first screen, or below the film
+  const clear = () => !root.classList.contains('in-film') || (window.innerWidth >= 820 && window.scrollY < window.innerHeight * 0.4 && document.body.dataset.view === 'home');
+  if (!shown) {
+    const watch = setInterval(() => {
+      if (s.time < 6 && !calm.matches) return;
+      if (open) { clearInterval(watch); return; }
+      if (host.hidden || away > 0.5 || !clear()) return;
+      clearInterval(watch);
+      hint.hidden = false;
+      jump(0.8);
+      const leave = () => { hint.hidden = true; window.removeEventListener('scroll', check); };
+      const check = () => { if (!clear()) leave(); };
+      window.addEventListener('scroll', check, { passive: true });
+      setTimeout(leave, 9000);
+    }, 800);
+  }
   root.classList.add('has-cat');
 })();

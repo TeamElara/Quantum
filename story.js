@@ -10,7 +10,7 @@ const Story = (() => {
   const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
   const mix = (a, b, t) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], t)) : a + (b - a) * t);
   const near = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
-  const FILL = { beginner: [1, 0.16, 0.07], intermediate: [0.05, 0.62, 1], advanced: [0.34, 0.2, 1] };
+  const FILL = { beginner: [1, 0.34, 0.16], intermediate: [0.5, 0.68, 0.9], advanced: [1, 0.6, 0.12] };
   let view = '';
   let repaint = null;      // redraws the single frame shown when motion is reduced
   let restart = 0;
@@ -26,12 +26,14 @@ const Story = (() => {
   }
 
   /* ---------- Homepage film ----------
-     Five famous ideas, one after another. Positions are in screens of scroll:
-     the equation, the cat, two linked arrows, a wall, two gaps, then the courses. */
+     Famous ideas, one after another: the equation, the cat, a wall, two gaps, then the
+     courses. Places are counted in screens up to START. After that each screen of scroll
+     covers PACE places, so the film stays short. */
+  const START = 2.3;
+  const PACE = 1.3;
   const CAT = [2.75, 3.98];
-  const PAIR = [4.28, 5.3];
-  const WALL = 5.35;
-  const SLITS = 2.5;       // the double slit was timed from 3.45, this moves it back
+  const WALL = 4.12;
+  const SLITS = 1.27;      // the double slit was timed from 3.45, this moves it back
   const DOORS = 7.1 + SLITS;
   const DOTS = 12000;
   let place = 0;           // eased scroll position, in screens
@@ -46,7 +48,11 @@ const Story = (() => {
   const counter = document.querySelector('#electrons');
   const counterWord = document.querySelector('#electrons-word');
 
-  function scrolled() { return film ? clamp(-film.getBoundingClientRect().top / window.innerHeight, 0, 20) : 0; }
+  function scrolled() {
+    const screens = film ? clamp(-film.getBoundingClientRect().top / window.innerHeight, 0, 20) : 0;
+    return screens <= START ? screens : START + (screens - START) * PACE;
+  }
+  const screensTo = (p) => (p <= START ? p : START + (p - START) / PACE);
 
   /* Drawings. The pen works in scene units, white is where the wave starts. */
   const grey = (v) => `rgb(${v},${v},${v})`;
@@ -76,21 +82,10 @@ const Story = (() => {
     }
     pen.restore();
   }
-  // Two arrows that always disagree: (↑↓ and ↓↑), the shared state of an entangled pair
-  function drawPair(pen, first) {
-    for (const [x, up] of [[-3.5, first], [3.5, !first]]) {
-      pen.save(); pen.translate(x, 0); if (!up) pen.scale(1, -1);
-      pen.beginPath(); pen.arc(0, 0, 2.55, 0, 7); pen.lineWidth = 0.34; pen.strokeStyle = grey(150); pen.stroke();
-      pen.beginPath(); pen.moveTo(0, 1.35); pen.lineTo(0, -1.3); pen.moveTo(-0.98, -0.42); pen.lineTo(0, -1.42); pen.lineTo(0.98, -0.42);
-      pen.lineWidth = 0.62; pen.strokeStyle = '#fff'; pen.stroke(); pen.restore();
-    }
-  }
   const PICTURES = {
     quantum: (slot) => Wave.word(slot, 'Quantum'),
     awake: (slot) => Wave.picture(slot, 'awake', (pen) => drawCat(pen, 'awake')),
     asleep: (slot) => Wave.picture(slot, 'asleep', (pen) => drawCat(pen, 'asleep')),
-    updown: (slot) => Wave.picture(slot, 'updown', (pen) => drawPair(pen, true)),
-    downup: (slot) => Wave.picture(slot, 'downup', (pen) => drawPair(pen, false)),
   };
   const held = ['', ''];
   function hold(slot, name) { if (held[slot] !== name) { held[slot] = name; PICTURES[name](slot); } }
@@ -110,7 +105,6 @@ const Story = (() => {
     const margin = clamp(width * 0.028, 20, 44);
     const hero = frameWord([13.6, 3.4], aspect, { fill: (1 - (2 * margin) / width) * 1.026, pitch: tall ? 70 : 56, shift: [0, tall ? 0.16 : 0.13] });
     const cat = frameWord([9.6, 10.4], aspect, { fov: 32, pitch: 66, fill: tall ? 0.84 : 0.72, shift: [tall ? 0 : 0.42, tall ? -0.36 : -0.04] });
-    const pair = frameWord([13, 5.6], aspect, { fov: 32, pitch: 58, fill: tall ? 0.92 : 0.74, shift: [0, tall ? -0.16 : -0.2] });
     const tanD = Math.tan((44 * Math.PI) / 360);
     // Fringes are λL/d apart. The slits are placed so the bright ones land in thirds of the screen.
     const D = (2 / 3) * 17 * tanD * aspect;
@@ -130,14 +124,10 @@ const Story = (() => {
       [2.72, { t: [0.3, 0.1], cam: mix([0.2, 2.2, 6.8], cat.cam, 0.6), look: [0, 0, -1.5], fov: 38, shift: mix([0, -0.12], cat.shift, 0.6), sky: 1.0, soft: 0.08, ...pool }],
       [CAT[0] + 0.32, { ...cat, t: [0, 0], spread: [0, 0], soft: 0.062, height: 0.5, sky: 2.0, f0: 0.5 }],
       [CAT[1] - 0.2, {}],
-      // and lets go again, into two arrows
-      [4.12, { t: [0.13, 0.13], spread: [0.5, 0.5], cam: mix(cat.cam, pair.cam, 0.5), shift: mix(cat.shift, pair.shift, 0.5), sky: 1.5 }],
-      [PAIR[0] + 0.24, { ...pair, t: [0, 0], spread: [0, 0], soft: 0.06, sky: 2.0 }],
-      [PAIR[1] - 0.12, {}],
       // a wall comes up out of the water
       [WALL + 0.12, { t: [0.09, 0.09], spread: [0.3, 0.3], cam: [tall ? 1.6 : 2.0, tall ? 21 : 14.6, tall ? 9 : 7.4], look: [0, 0, 1.4], fov: 36, shift: [tall ? 0 : 0.3, tall ? -0.4 : -0.04], sky: 1.7, gapW: 0, wallH: 0, height: 0.6, centre: [0, 0], span: [30, 30] }],
       [WALL + 0.5, { cam: [tall ? 1.6 : 2.6, tall ? 20 : 13.8, tall ? 9.4 : 7.8], shift: [tall ? 0 : 0.42, tall ? -0.4 : -0.04], wallH: 0.8, sky: 1.9 }],
-      [6.3, { cam: [tall ? 1.2 : 1.8, tall ? 19 : 13.0, tall ? 9.8 : 8.2], wallH: 0.8, gapW: 0, tank: 0, pattern: 0 }],
+      [WALL + 0.95, { cam: [tall ? 1.2 : 1.8, tall ? 19 : 13.0, tall ? 9.8 : 8.2], wallH: 0.8, gapW: 0, tank: 0, pattern: 0 }],
       [4.05 + S + 0.2, { cam: [tall ? 0.5 : 2.3, 1.9, tall ? 17 : 10.5], look: [tall ? 0 : 0.6, 1.9, -16], fov: 44, shift: [0, -0.16], ...sea, gapW: slit.gapW, wallH: 24, tank: tall ? 0.15 : 0.3, height: 0.5, sky: 0.36, f0: 0.5, pattern: 0.2, fringe: 0 }],
       [4.75 + S, { cam: [gap, 1.35, 2.6], look: [gap * 0.5, 1.6, -16], shift: [0, -0.05], pattern: 0.12 }],
       [5.3 + S, { cam: [0, 3.2, 1], look: [0, 3.2, -16], shift: [0, 0.12], pattern: 0.05, fringe: 0.25, sky: 0.26 }],
@@ -175,21 +165,17 @@ const Story = (() => {
     const p = place;
     if (p < 2.32) { hold(0, 'quantum'); if (p > 1.2) hold(1, 'awake'); return [1, 0]; }
     if (p < 2.6) { hold(0, 'quantum'); hold(1, 'awake'); const c = smooth(2.32, 2.58, p); return [Math.sqrt(1 - c), Math.sqrt(c)]; }
-    const inCat = p < 4.0;
     // two drawings at once: how far it leans towards the second one swings back and forth
-    const free = inCat ? smooth(CAT[0] + 0.22, CAT[0] + 0.42, p) * smooth(CAT[1], CAT[1] - 0.14, p) : smooth(PAIR[0] + 0.14, PAIR[0] + 0.34, p) * smooth(PAIR[1], PAIR[1] - 0.14, p);
+    const free = smooth(CAT[0] + 0.22, CAT[0] + 0.42, p) * smooth(CAT[1], CAT[1] - 0.14, p);
     const decided = opened && time - opened < 5.5;
     settle = near(settle, decided ? 1 : 0, decided ? 9 : 2.2, dt);
     const swing = 0.5 - 0.5 * Math.cos(time * 1.05);
     const lean = free * mix(smooth(0.28, 0.72, swing), found, settle) * (Math.PI / 2);
     const blur = free * (1 - settle) * Math.sin(2 * lean) * 0.012;
-    if (inCat) { hold(1, 'awake'); if (free > 0 || p < 3.7) hold(0, 'asleep'); return [Math.sin(lean), Math.cos(lean), blur]; }
-    // hand over from the cat to the arrows while both are only ripples
-    const c = smooth(4.02, 4.2, p);
-    if (c < 1) { hold(0, 'updown'); hold(1, 'awake'); return [Math.sqrt(c), Math.sqrt(1 - c)]; }
-    hold(0, 'updown'); hold(1, 'downup');
-    const gone = 1 - smooth(PAIR[1] - 0.02, WALL + 0.14, p);
-    return [Math.cos(lean) * gone, Math.sin(lean) * gone, blur];
+    hold(1, 'awake');
+    if (free > 0 || p < 3.7) hold(0, 'asleep');
+    const gone = 1 - smooth(CAT[1] - 0.02, WALL + 0.16, p);
+    return [Math.sin(lean) * gone, Math.cos(lean) * gone, blur];
   }
 
   function filmScene(time, dt) {
@@ -214,9 +200,9 @@ const Story = (() => {
     s.packet = place < 2.6 ? 1 : 0;
 
     // A packet runs at the wall every few seconds. Some of it is always found behind.
-    if (place > WALL && place < 6.75) {
+    if (place > WALL && place < WALL + 1.4) {
       const T = (time % 5.2) / 5.2;
-      s.tun = [2.1 * smooth(WALL + 0.25, WALL + 0.55, place) * smooth(6.72, 6.45, place) * smooth(0, 0.1, T) * smooth(1, 0.86, T), 7.6 - 15.4 * T, 1.15, 1.7];
+      s.tun = [2.1 * smooth(WALL + 0.25, WALL + 0.55, place) * smooth(WALL + 1.37, WALL + 1.1, place) * smooth(0, 0.1, T) * smooth(1, 0.86, T), 7.6 - 15.4 * T, 1.15, 1.7];
       s.k = 5.4;
     }
 
@@ -275,7 +261,7 @@ const Story = (() => {
     film.addEventListener('focusin', (event) => {
       const beat = beats.find((item) => item.element.contains(event.target));
       const p = scrolled();
-      if (beat && (p < beat.from || p >= beat.to) && !root.classList.contains('still')) window.scrollTo(0, (beat.from + 0.1) * window.innerHeight);
+      if (beat && (p < beat.from || p >= beat.to) && !root.classList.contains('still')) window.scrollTo(0, screensTo(beat.from + 0.1) * window.innerHeight);
     });
     document.querySelector('#look')?.addEventListener('click', look);
     window.addEventListener('pointermove', (event) => {
@@ -290,7 +276,7 @@ const Story = (() => {
       if (!Wave || !running || event.target.closest('a, button')) return;
       const at = Wave.touch(event.clientX, event.clientY);
       if (!at) return;
-      if (place > CAT[0] && place < PAIR[1]) look();
+      if (place > CAT[0] && place < CAT[1]) look();
       else if (place < 2.4) Wave.particle(at[0], at[1], { amp: 1.6, rate: 0.15, life: 1.4 });
     });
   }

@@ -135,7 +135,7 @@ const Carpet = (() => {
   const WOOL = `${HEAD} ${SUN}
   in vec2 rug; in vec3 pos, nor, tan_; in float coil; out vec4 o;
   uniform vec3 uCam; uniform sampler2D uPat, uWord, uComb, uBlur;
-  uniform float uPitch, uMacro, uGain, uCalm, uDone; uniform vec3 uYarn[8]; uniform vec3 uInk, uInkDark; uniform vec2 uWordBox; uniform int uSteps;
+  uniform float uPitch, uMacro, uGain, uCalm, uDone; uniform vec3 uYarn[8]; uniform vec3 uInk, uPath; uniform vec2 uWordBox; uniform int uSteps;
   float value(vec2 r){
     float d = texture(uPat, vec2(r.x / ${W}., r.y / uLen)).r;
     return min(1., pow(d, .42) * uGain);
@@ -235,7 +235,7 @@ const Carpet = (() => {
       col = mix(col, uInk, on);
       // the path: bright as far as the learner has come, quiet after that
       float way = path(c); way = mix(way, step(.5, way), near);
-      col = mix(col, mix(vec3(.34), mix(uInk, uTint * 1.4, .55), smoothstep(uDone + .05, uDone - .05, c.y)), way);
+      col = mix(col, mix(uPath, mix(uInk, uTint * 1.4, .55), smoothstep(uDone + .05, uDone - .05, c.y)), way);
       // hand-dyed wool never matches from batch to batch
       col *= .95 + .1 * noise(vec2(c.x * .15, c.y * 2.6)) ;
       col *= 1. + (h21(id + 40.) - .5) * .2 * near;
@@ -351,12 +351,12 @@ const Carpet = (() => {
   const empty = gl.createVertexArray();
 
   const lin = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
-  // Eight wools per course, from nowhere to almost certain. Red, blue and violet mean
-  // Beginner, Intermediate and Advanced here as they do on the rest of the site.
+  // Eight wools per course, from nowhere to almost certain: copper, silver and gold, as on
+  // the rest of the site. `path` is the quieter wool of the path and the formulas.
   const LOOKS = {
-    beginner: { yarn: ['#101012', '#24191b', '#4a1216', '#8f1a1b', '#e2362a', '#ff7a63', '#ffc3b2', '#fff6f1'], tint: '#ff3a24' },
-    intermediate: { yarn: ['#0f1013', '#131c26', '#0f3049', '#0d5686', '#1296d8', '#62cbff', '#bfeaff', '#f3fbff'], tint: '#17a9ff' },
-    advanced: { yarn: ['#100f14', '#1c1930', '#2d2165', '#4c35b4', '#7d61ff', '#a996ff', '#d8ceff', '#f8f6ff'], tint: '#6a45ff' },
+    beginner: { yarn: ['#101011', '#21181a', '#44241b', '#803d25', '#cf6b41', '#f59c74', '#ffd0b5', '#fff6f0'], tint: '#ff8148', path: '#a5a19e' },
+    intermediate: { yarn: ['#0f1012', '#17191d', '#272b31', '#434a54', '#73808f', '#a9b7c6', '#dbe4ed', '#ffffff'], tint: '#9fbcd8', path: '#c3ccd6' },
+    advanced: { yarn: ['#111010', '#211a12', '#442d10', '#865012', '#d98c1c', '#fdbe48', '#ffe2a0', '#fff9ec'], tint: '#ffac2a', path: '#a9a59b' },
   };
   const look = { ...LOOKS.beginner, ink: '#f4f4f1', floor: '#18181a', thread: '#d9d6d0' };
   const state = { len: 40, knots: 300, x0: 0.5, sigma: 0.03, box: [1, 1], done: 0 };
@@ -457,7 +457,7 @@ const Carpet = (() => {
     gl.uniform1f(at.uFlat0, Math.max(0, s.from || 0)); gl.uniform1f(at.uWave, s.wave || 0);
     gl.uniform1f(at.uPitch, W / state.knots); gl.uniform1f(at.uDone, state.done); gl.uniform1f(at.uMacro, s.macro || 0);
     gl.uniform1f(at.uGain, s.gain || 1.35); gl.uniform1f(at.uCalm, 1); gl.uniform1i(at.uSteps, quality < 0.6 ? 6 : 9);
-    gl.uniform3fv(at.uYarn, look.yarn.flatMap(lin)); gl.uniform3fv(at.uInk, lin(look.ink));
+    gl.uniform3fv(at.uYarn, look.yarn.flatMap(lin)); gl.uniform3fv(at.uInk, lin(look.ink)); gl.uniform3fv(at.uPath, lin(look.path));
     gl.bindVertexArray(grid); gl.drawElements(gl.TRIANGLES, COLS * (FLAT + (rad > 0 ? COIL : 0)) * 6, gl.UNSIGNED_INT, 0);
 
     gl.useProgram(tassel.p); view(tassel.at); sun(tassel.at); gl.uniform3fv(tassel.at.uThread, lin(look.thread)); gl.bindVertexArray(strands);

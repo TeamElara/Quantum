@@ -240,6 +240,7 @@ function renderTrack(course) {
       <p class="woven offer">${plan.length}, ${priceOf(id)}</p>
       <p class="lead">${course.pitch}</p>
       <div class="actions">${enrolButton}${trial}</div>
+      <p class="fine">The pattern is a real electron’s wave.</p>
     </div>
     <dl class="pin facts" data-pin="facts">
       <div><dt>Length</dt><dd>${plan.days} days, four short lectures a day</dd></div>

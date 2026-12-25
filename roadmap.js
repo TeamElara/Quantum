@@ -21,6 +21,13 @@ const Roadmap = (() => {
   // Every carpet ends at the moment the wave is back in one place.
   const WAVES = { beginner: { x0: 0.5, span: 0.93 }, intermediate: { x0: 1 / 3, span: 0.62 }, advanced: { x0: 0.24, span: 0.42 } };
 
+  // One formula from each part of a course, woven beside it
+  const FORMULAS = {
+    beginner: ['λ = h/p', 'P = |ψ|²', 'E = n²E₁', 'E < V', 'ΔxΔp ≥ ħ/2'],
+    intermediate: ['a|0⟩ + b|1⟩', 'Aψ = aψ', 'Hψ = Eψ', 'XY ≠ YX', 'S = ħ/2'],
+    advanced: ['|00⟩ + |11⟩', 'Tr ρ = 1', 'H = H₀ + λV', 'ψ₁₂ = −ψ₂₁', 'S = −Tr ρ ln ρ'],
+  };
+
   let rug = null;
   let course = null;
   let pins = [];
@@ -55,6 +62,7 @@ const Roadmap = (() => {
     L.start = -rug.ground(0.5, (narrow ? 96 : 118) / height)[1];
 
     const words = [];
+    const formulas = [];
     const path = [];
     pins = [];
     const put = (name, x, y, w) => {
@@ -105,7 +113,12 @@ const Roadmap = (() => {
       const testY = narrow ? rowY + 0.12 : headY + headH + 0.3;
       const testH = put(`test-${index}`, narrow ? listX : side, testY, narrow ? listW : 3.75);
       if (narrow) path.push([trackX, testY + testH / 2, 'test']); else path.push([trackX, rowY + 0.1, 'test']);
-      y = Math.max(rowY, testY + testH) + (narrow ? 1.1 : 1.15);
+      const formula = FORMULAS[id][index];
+      const formulaW = narrow ? listW * 0.8 : 3.6;
+      const formulaSize = Math.min(formulaW / widthOf(formula), narrow ? 0.95 : 0.74);
+      const formulaY = testY + testH + (narrow ? 0.45 : 0.42);
+      formulas.push({ text: formula, x: narrow ? listX : side + 0.06, y: formulaY, size: formulaSize });
+      y = Math.max(rowY, formulaY + formulaSize) + (narrow ? 1.0 : 1.15);
     });
     const endW = narrow ? room : 5.6;
     path.push([trackX, y + 0.1]);
@@ -124,7 +137,7 @@ const Roadmap = (() => {
     Object.assign(rug.look, rug.LOOKS[id]);
     rug.setTau((v) => -wave.span * (1 - clamp(v / (len - 4.4))));
     rug.setStart(wave.x0);
-    stitch(words, path, len);
+    stitch(words, formulas, path, len);
 
     L.len = len;
     L.finish = len + 0.75 - (bottom - (bottom - top) * (narrow ? 0.03 : 0.04));
@@ -133,7 +146,7 @@ const Roadmap = (() => {
   }
 
   // Letters and the path are drawn small and flat, then woven knot by knot
-  function stitch(words, path, len) {
+  function stitch(words, formulas, path, len) {
     const paint = (scale, soft) => {
       const c = document.createElement('canvas');
       c.width = Math.round(rug.W * scale);
@@ -149,6 +162,15 @@ const Roadmap = (() => {
         g.font = `700 ${size}px ${TYPE}`;
         if ('letterSpacing' in g) g.letterSpacing = `${-0.035 * size}px`;
         if (soft) { g.lineWidth = 0.7; g.strokeText(text, x, y + size * 0.76); }
+        g.fillText(text, x, y + size * 0.76);
+      }
+      // Formulas share the quieter wool of the path, and light up with it
+      g.fillStyle = g.strokeStyle = soft ? '#f00' : '#0f0';
+      for (const { text, x, y, size } of formulas) {
+        g.font = `700 ${size}px ${TYPE}`;
+        if ('letterSpacing' in g) g.letterSpacing = '0px';
+        g.lineWidth = soft ? 0.6 : 0.035;    // thin symbols need at least two knots to read
+        g.strokeText(text, x, y + size * 0.76);
         g.fillText(text, x, y + size * 0.76);
       }
       if (!soft && path.length) {
@@ -192,7 +214,7 @@ const Roadmap = (() => {
 
     const z = L.start + place * L.screen;
     const open = 1 - (1 - clamp((t - 0.1) / 2.7)) ** 3;
-    const lead = z + (0.37 + 1.0 * smooth(L.travel - 0.75, L.travel - 0.05, place)) * L.screen;
+    const lead = z + (0.4 + 1.0 * smooth(L.travel - 0.75, L.travel - 0.05, place)) * L.screen;
     roll = Math.max(mix(0.35, lead, open), place > 0.02 ? lead * open : 0);
     rug.aim({ z, dist: L.dist, pitch: PITCH, fov: FOV });
     rug.draw({ time: t, dt, roll, macro: 0, wave: 0.04, day: z - L.screen * 0.02, reach: Math.max(5.4, L.screen * 0.62) });

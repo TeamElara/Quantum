@@ -564,8 +564,8 @@ const Wave = (() => {
     pattern: 0, patternD: 6, fringe: 1, count: 0, dotFade: 0,
     sky: 1, haze: 0, key: -1.0, fill: [1, 0.2, 0.1], f0: 0.3, film: 0.5, ink: 1, glow: 0, glowC: [1, 1, 1], expo: 1, flash: 0, bloom: 0.5,
   };
-  // The three visible lines hydrogen shows most strongly: 656, 486 and 434 nm
-  const COLOURS = [[1, 0.055, 0.02], [0.02, 0.62, 0.95], [0.16, 0.07, 1]];
+  // The three lamps: copper, silver and gold
+  const COLOURS = [[1, 0.21, 0.08], [0.42, 0.60, 0.80], [1, 0.43, 0.035]];
 
   const packets = [];
   let sceneFn = null;

@@ -22,9 +22,9 @@ The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. The 
 
 ## Design
 
-The homepage is one continuous scene, and scrolling is its clock. The liquid is a live solution of the free Schrödinger equation. The word "Quantum" dissolves into a sea, gathers again as Schrödinger’s cat, then as two entangled arrows, meets a wall it partly passes through, crosses two gaps, and builds the stripes that become the three courses. Each stop names one famous idea, explains it in a line, and says which course covers it.
+The homepage is one continuous scene, and scrolling is its clock. The liquid is a live solution of the free Schrödinger equation. The word "Quantum" dissolves into a sea, gathers again as Schrödinger’s cat, meets a wall it partly passes through, crosses two gaps, and builds the stripes that become the three courses. Each stop names one famous idea, explains it in a line, and says which course covers it.
 
-A course page is a carpet that unrolls as you scroll. Its pattern is |ψ|² for an electron in a box, position across and time down, with a different starting place for each course. The course name, price, weeks and the path between topics are woven into it.
+A course page is a carpet that unrolls as you scroll. Its pattern is |ψ|² for an electron in a box, position across and time down, with a different starting place for each course. The course name, price, weeks, one formula per part and the path between topics are woven into it.
 
 - `wave.js` is the liquid. It transforms a word or drawing once, multiplies each wave number by `exp(-ik²t/2)`, and transforms back every frame.
 - `story.js` decides what the liquid shows. `filmKeys` holds the camera for each scroll position, in screens. `cast` decides which drawing is in the water. `.beat` elements in `index.html` set when each text appears.
@@ -32,7 +32,7 @@ A course page is a carpet that unrolls as you scroll. Its pattern is |ψ|² for 
 - `app.js` runs the pages, enrolling and the lecture player. `profiles.js` holds accounts.
 - `mascot.js` draws Qubit and runs the chat.
 - `motion.js` eases wheel scrolling and reveals elements marked `data-rise`. `sphere.js` draws the lab's Bloch sphere.
-- Red, blue and violet always mean Beginner, Intermediate and Advanced. They match hydrogen's three strongest visible lines.
+- Copper, silver and gold always mean Beginner, Intermediate and Advanced. Change them in `styles.css` (text and buttons), `wave.js` (lamps), `carpet.js` (wool) and `mascot.js` (Qubit's eyes).
 
 Visitors who prefer reduced motion get still pages, and browsers without WebGL 2 get the same content without the scenes. Three earlier homepage ideas are kept in `options/`.
 

@@ -1,7 +1,7 @@
 /* Quantum in Four
    Black room, plain Helvetica, one column line shared by everything.
-   Colour only ever means a level: red, blue and violet are hydrogen's three
-   strongest visible lines, and the lamps in wave.js use the same ones. */
+   Colour only ever means a level: copper, silver and gold, for Beginner,
+   Intermediate and Advanced. The lamps in wave.js and the wool in carpet.js match. */
 :root {
   color-scheme: dark;
   --bg: #000;
@@ -9,9 +9,10 @@
   --quiet: #a0a09c;
   --line: #2a2a29;
   --raise: #161616;
-  --red: #ff6350;
-  --blue: #45c8ff;
-  --violet: #9c8bff;
+  --copper: #f2926b;
+  --silver: #c6d3e0;
+  --gold: #ffc457;
+  --warn: #ff8f7a;
   --level: var(--ink);
   --edge: clamp(20px, 2.8vw, 44px);
   --gap: clamp(20px, 2.8vw, 44px);
@@ -24,9 +25,9 @@
   interpolate-size: allow-keywords;
   scrollbar-color: #3a3a39 #000;
 }
-.beginner { --level: var(--red); }
-.intermediate { --level: var(--blue); }
-.advanced { --level: var(--violet); }
+.beginner { --level: var(--copper); }
+.intermediate { --level: var(--silver); }
+.advanced { --level: var(--gold); }
 
 *, *::before, *::after { box-sizing: border-box; }
 body, h1, h2, h3, p, dl, dd, ul, ol, fieldset { margin: 0; padding: 0; border: 0; }
@@ -97,15 +98,15 @@ body[data-view='daily'] .site-header, body[data-view='daily'] .footer, body[data
 .nav-static [aria-current] { text-decoration: underline; text-underline-offset: 6px; }
 .menu-toggle { display: none; }
 .streak-chip { display: inline-flex; align-items: center; gap: 7px; font-variant-numeric: tabular-nums; }
-.flame { width: 13px; height: 16px; fill: var(--red); }
+.flame { width: 13px; height: 16px; fill: var(--gold); }
 
 /* The film: one pinned screen, scrolled through time */
-.film { position: relative; height: 1160vh; }
+.film { position: relative; height: 870vh; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 #wave { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
 .wave-on #wave { opacity: 1; }
 .no-wave #wave { display: none; }
-.marker { position: absolute; top: 985vh; }
+.marker { position: absolute; top: 718vh; }
 .beat { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); pointer-events: none; }
 .beat a, .beat button { pointer-events: none; }
 .beat.on a, .beat.on button { pointer-events: auto; }
@@ -179,7 +180,7 @@ body[data-view='daily'] .site-header, body[data-view='daily'] .footer, body[data
 .streak ol { display: flex; gap: 10px; margin-block: 14px 20px; }
 .streak li { display: grid; justify-items: center; gap: 8px; color: var(--quiet); font-size: 14px; }
 .streak li i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #1d1d1c; }
-.streak .hit i { background: #33120d; }
+.streak .hit i { background: #33280d; }
 .streak .hit .flame { width: 17px; height: 20px; }
 .streak .today i { box-shadow: inset 0 0 0 1.5px #6f6f6c; }
 .streak .today { color: var(--ink); }
@@ -226,6 +227,8 @@ details[open]::details-content { height: auto; }
 .intro { padding: 26px 28px 28px; }
 .lead { font-size: 21px; line-height: 1.4; }
 .intro .actions, .finish .actions { margin-top: 22px; }
+.fine { margin-top: 18px; color: var(--quiet); font-size: 16px; line-height: 1.4; }
+html:not(.carpet-on) .fine { display: none; }
 .facts { display: grid; gap: 0; padding: 12px 26px; font-size: 17px; line-height: 1.35; }
 .facts > div { display: grid; grid-template-columns: 8.4em 1fr; gap: 14px; padding-block: 10px; }
 .facts > div + div { border-top: 1px solid var(--line); }
@@ -417,7 +420,7 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
 #profile-form { display: grid; gap: 8px; }
 #profile-form input { height: 52px; margin-bottom: 8px; padding: 0 16px; border: 1.5px solid #555; border-radius: 10px; background: transparent; }
 #profile-form input::placeholder { color: #8b8b87; opacity: 1; }
-#account-error { min-height: 1.5em; color: var(--red); font-size: 16px; }
+#account-error { min-height: 1.5em; color: var(--warn); font-size: 16px; }
 .close { position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; text-align: center; font-size: 26px; line-height: 1; }
 #switch-mode { margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; }
 
