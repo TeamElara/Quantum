@@ -19,9 +19,11 @@
   <script src="resources-data.js" defer></script>
   <script src="resources.js" defer></script>
   <script src="sphere.js" defer></script>
-  <script src="wave.js" defer></script>
-  <script src="story.js" defer></script>
-  <script src="carpet.js" defer></script>
+  <script src="writing.js" defer></script>
+  <script src="person.js" defer></script>
+  <script src="universe.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="steps.js" defer></script>
   <script src="roadmap.js" defer></script>
   <script src="app.js" defer></script>
   <script src="daily.js" defer></script>
@@ -57,12 +59,12 @@
   </header>
 
   <main id="home">
-    <section class="film" aria-label="What you will learn">
+    <section class="film" aria-label="Welcome">
       <div class="stage" data-stage>
-        <canvas id="wave" aria-hidden="true"></canvas>
+        <canvas id="universe" aria-hidden="true"></canvas>
 
-        <div class="beat hero shell on" data-from="0" data-to="0.5">
-          <h1><span class="liquid">Quantum</span> <span>mechanics, brought into focus.</span></h1>
+        <div class="beat hero shell" data-from="0" data-to="0.4">
+          <h1>Quantum mechanics, brought into focus.</h1>
           <div class="beat-side">
             <p>Online courses for every level, four short lectures a day. The Beginner course is completely free.</p>
             <div class="actions">
@@ -72,58 +74,36 @@
           </div>
         </div>
 
-        <div class="beat top shell moving-only" data-from="1.3" data-to="2.3">
-          <h2>This is not a video.</h2>
-          <div class="beat-side">
-            <p>It is Schrödinger’s equation, the rule every atom follows, solved live on your device. Your scroll is the clock.</p>
-            <a class="ref" href="#intermediate">Explained in detail in the Intermediate course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+        <div class="beat ideas-beat shell" data-from="0.72">
+          <h2>Three famous puzzles, and you in the middle.</h2>
+          <div class="ideas">
+            <article class="idea" data-idea="0">
+              <h3>Schrödinger’s cat</h3>
+              <p>Until you look, it is awake and asleep at once.</p>
+              <a class="ref" href="#beginner">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+            </article>
+            <article class="idea" data-idea="1">
+              <h3>Quantum tunnelling</h3>
+              <p>Throw a wave at a solid wall, and part of it turns up on the other side.</p>
+              <a class="ref" href="#intermediate">Explained in the Intermediate course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+            </article>
+            <article class="idea" data-idea="2">
+              <h3>The double slit</h3>
+              <p>Send electrons at two gaps, one at a time. Together they still draw a wave’s stripes.</p>
+              <a class="ref" href="#beginner">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+            </article>
           </div>
-        </div>
-
-        <div class="beat side shell" data-from="2.85" data-to="3.9">
-          <div class="beat-side">
-            <h2>Schrödinger’s cat</h2>
-            <p id="cat-says" aria-live="polite">Until you look, it is awake and asleep at once.</p>
-            <button type="button" class="btn btn-quiet" id="look">Open the box</button>
-            <a class="ref" href="#beginner">Explained in detail in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
-          </div>
-        </div>
-
-        <div class="beat side shell" data-from="4.39" data-to="5.19">
-          <div class="beat-side">
-            <h2>Quantum tunnelling</h2>
-            <p>Throw a wave at a solid wall, and part of it turns up on the other side.</p>
-            <a class="ref" href="#intermediate">Explained in detail in the Intermediate course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
-          </div>
-        </div>
-
-        <div class="beat low shell" data-from="5.49" data-to="6.17">
-          <h2>The double slit</h2>
-          <div class="beat-side"><p>Send one electron at two gaps. Which one does it go through?</p></div>
-        </div>
-
-        <div class="beat low shell moving-only" data-from="6.37" data-to="7.05">
-          <h2><span id="electrons" class="count">1</span> <span id="electrons-word">electron</span></h2>
-          <div class="beat-side"><p>Each one lands as a single dot. So far it looks random.</p></div>
-        </div>
-
-        <div class="beat low shell" data-from="7.15" data-to="7.85">
-          <h2>It went through both.</h2>
-          <div class="beat-side">
-            <p>One at a time, they still draw a wave’s stripes.</p>
-            <a class="ref" href="#beginner">Explained in detail in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
-          </div>
-        </div>
-
-        <div class="beat doors-beat" data-from="8.22">
-          <div class="shell doors-head">
-            <h2 id="courses-heading">Three ways in.</h2>
-            <p>Start free. Go on when you’re ready.</p>
-          </div>
-          <div class="doors" id="course-cards"></div>
         </div>
       </div>
-      <span class="marker" id="courses"></span>
+    </section>
+
+    <section class="map home-map" id="courses" aria-labelledby="courses-heading">
+      <div class="map-scene" data-steps><canvas id="steps" aria-hidden="true"></canvas></div>
+      <div class="map-head">
+        <h2 id="courses-heading" class="big">Pick your step.</h2>
+        <p>Start free. Go on when you’re ready.</p>
+      </div>
+      <div class="doors" id="course-cards"></div>
     </section>
 
     <section class="section shell split" id="how" aria-labelledby="how-title">
@@ -162,12 +142,7 @@
     </section>
   </main>
 
-  <main id="track-view" class="track-view" hidden>
-    <div class="course-film"><div class="course-stage">
-      <canvas id="carpet" aria-hidden="true"></canvas>
-      <div id="track-body"></div>
-    </div></div>
-  </main>
+  <main id="track-view" class="track-view" hidden></main>
   <main id="enrol-view" class="player enrol-view" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="enrol"></div></main>
   <main id="lesson-view" class="shell lesson-view" hidden></main>
   <main id="daily-view" class="player" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="player"></div></main>

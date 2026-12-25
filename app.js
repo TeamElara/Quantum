@@ -125,7 +125,6 @@ const resourceCards = document.querySelector('#resource-cards');
 const pageName = 'Quantum in Four';
 const arrowIcon = '<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg>';
 const plusIcon = '<span class="plus" aria-hidden="true"></span>';
-const trackBody = document.querySelector('#track-body');
 const player = document.querySelector('#player');
 const sessionProgress = new Map();
 
@@ -184,7 +183,7 @@ function courseRoute(course, week) {
   return '#' + course.id + (week ? '/' + week : '');
 }
 
-// The three courses stand beside the three lamps at the end of the film.
+// The three courses, one under each step. The price is written on the step itself.
 function buildCards() {
   courseCards.innerHTML = courses.map((course) => `
     <article class="door ${course.id}">
@@ -193,7 +192,8 @@ function buildCards() {
       <p class="door-price"><strong>${priceOf(course.id)}</strong> <span>${plans[course.id].length}, four lectures a day</span></p>
       <div class="door-foot"><span class="btn btn-primary" aria-hidden="true"><span data-door="${course.id}">See the course</span>${arrowIcon}</span></div>
     </article>`).join('');
-  Story.bindDoors(courseCards.querySelectorAll('.door'));
+  document.querySelector('.home-map .map-scene').insertAdjacentHTML('beforeend', courses.map((course) => `<span class="on-step" aria-hidden="true">${priceOf(course.id)}</span>`).join(''));
+  Roadmap.bindDoors(courseCards.querySelectorAll('.door'));
 }
 
 function buildResources(filter) {
@@ -214,8 +214,7 @@ function taskList(course, week) {
   </div>`;
 }
 
-/* The course page. Each block is pinned to the carpet by roadmap.js, and is an
-   ordinary list of blocks when the carpet cannot run. */
+/* The course page: the steps, with one part open at a time. roadmap.js places the steps. */
 function renderTrack(course) {
   const { id } = course;
   const plan = plans[id];
@@ -230,40 +229,52 @@ function renderTrack(course) {
   const topicRow = (topic, index) => {
     const number = index + 1;
     const done = here && dayProgress(course, number) === 4;
-    const open = mayOpen(id, number, 1);
     const inner = `<b>${daysOf(id, number)}</b><span>${escaped(topic.title.replace(/^Month-end/, 'Final'))}</span>${done ? tickIcon : here ? '' : number === 1 ? '<i>Try it</i>' : lockIcon}`;
-    return `<li class="topic pin${done ? ' is-done' : ''}" data-pin="topic-${number}">${open ? `<a href="${dailyRoute(course, number)}">${inner}</a>` : `<span class="shut">${inner}<span class="sr-only">, opens when you enroll</span></span>`}</li>`;
+    return `<li class="topic${done ? ' is-done' : ''}">${mayOpen(id, number, 1) ? `<a href="${dailyRoute(course, number)}">${inner}</a>` : `<span class="shut">${inner}<span class="sr-only">, opens when you enroll</span></span>`}</li>`;
   };
-  trackBody.innerHTML = `
-    <div class="pin intro" data-pin="intro">
-      <h1 class="woven" id="track-title" tabindex="-1">${course.level}: ${course.title}</h1>
-      <p class="woven offer">${plan.length}, ${priceOf(id)}</p>
-      <p class="lead">${course.pitch}</p>
-      <div class="actions">${enrolButton}${trial}</div>
-      <p class="fine">The pattern is a real electron’s wave.</p>
-    </div>
-    <dl class="pin facts" data-pin="facts">
-      <div><dt>Length</dt><dd>${plan.days} days, four short lectures a day</dd></div>
-      <div><dt>Tests</dt><dd>4 along the way, 1 at the end</dd></div>
-      <div><dt>You need</dt><dd>${course.prerequisites}</dd></div>
-      <div><dt>You’ll be able to</dt><dd>${course.outcome}</dd></div>
-    </dl>
-    ${PARTS.map(([from, to], index) => {
-      const lesson = course.lessons[index];
-      const route = courseRoute(course, index + 1);
-      return `<section class="part-block" aria-labelledby="part-${index}">
-        <h2 class="woven" id="part-${index}">${partName(id, index)}</h2>
-        <ol start="${from}">${topics.slice(from - 1, to).map((topic, offset) => topicRow(topic, from - 1 + offset)).join('')}</ol>
-        ${lesson
-          ? `<div class="pin test" data-pin="test-${index}"><p>Test ${index + 1}</p><h3>${lesson.title}</h3>${here ? `<a class="ref" href="${route}">Open the test${arrowIcon}</a>` : `<span class="note">${lockIcon}Opens when you enroll</span>`}</div>`
-          : `<div class="pin test" data-pin="test-${index}"><p>Final test</p><h3>Everything, once</h3><span class="note">${here ? 'Being prepared' : `${lockIcon}Opens when you enroll`}</span></div>`}
-      </section>`;
-    }).join('')}
-    <div class="pin finish" data-pin="finish">
-      <h2>${here ? 'You’re enrolled.' : freeCourse(id) ? 'Start today. It’s free.' : 'That’s the whole road.'}</h2>
-      <p>${here ? 'Your place is saved. Pick up where you stopped.' : freeCourse(id) ? 'All 30 days, every test, no card needed. You only need an account, so your streak has somewhere to live.' : `${plan.length} of lectures, five tests and your daily streak, for ${priceOf(id)}.`}</p>
-      <div class="actions">${enrolButton}${trial}</div>
-    </div>`;
+  const testRow = (index) => {
+    const lesson = course.lessons[index];
+    const name = lesson ? `Test ${index + 1}` : 'Final test';
+    const about = lesson ? lesson.title : 'Everything, once';
+    const inner = `<b>${name}</b><span>${about}</span>`;
+    if (!here) return `<p class="test"><span class="shut">${inner}${lockIcon}<span class="sr-only">, opens when you enroll</span></span></p>`;
+    return lesson ? `<p class="test"><a href="${courseRoute(course, index + 1)}">${inner}${arrowIcon}</a></p>` : `<p class="test"><span class="shut">${inner}<em>Being prepared</em></span></p>`;
+  };
+  const span = (from, to) => `Days ${daysOf(id, from).split('–')[0]} to ${daysOf(id, to).split('–').pop()}`;
+  views.track.innerHTML = `
+    <section class="map track-map" aria-labelledby="track-title">
+      <div class="map-intro">
+        <h1 id="track-title" tabindex="-1">${course.level}</h1>
+        <p class="offer">${plan.length}, ${freeCourse(id) ? 'free' : priceOf(id)}</p>
+        <p class="lead">${course.pitch}</p>
+        <div class="actions">${enrolButton}${trial}</div>
+      </div>
+      <div class="map-scene" data-steps>
+        <div class="map-tabs" role="tablist" aria-label="Roadmap">
+          ${PARTS.map((_, index) => `<button type="button" role="tab" id="step-${index}" aria-controls="part-${index}"><span class="on-step">${partName(id, index)}</span></button>`).join('')}
+        </div>
+      </div>
+      <div class="map-panel">
+        ${PARTS.map(([from, to], index) => `<section class="map-part" role="tabpanel" id="part-${index}" aria-labelledby="step-${index}">
+          <h2>${partName(id, index)}<span>${span(from, to)}</span></h2>
+          <ol start="${from}">${topics.slice(from - 1, to).map((topic, offset) => topicRow(topic, from - 1 + offset)).join('')}</ol>
+          ${testRow(index)}
+        </section>`).join('')}
+      </div>
+    </section>
+    <section class="section shell split track-more">
+      <div class="finish" data-rise>
+        <h2 class="big">${here ? 'You’re enrolled.' : freeCourse(id) ? 'Start today. It’s free.' : 'That’s the whole road.'}</h2>
+        <p>${here ? 'Your place is saved. Pick up where you stopped.' : freeCourse(id) ? 'All 30 days, every test, no card needed. You only need an account, so your streak has somewhere to live.' : `${plan.length} of lectures, five tests and your daily streak, for ${priceOf(id)}.`}</p>
+        <div class="actions">${enrolButton}${trial}</div>
+      </div>
+      <dl class="facts" data-rise style="--n: 1">
+        <div><dt>Length</dt><dd>${plan.days} days, four short lectures a day</dd></div>
+        <div><dt>Tests</dt><dd>4 along the way, 1 at the end</dd></div>
+        <div><dt>You need</dt><dd>${course.prerequisites}</dd></div>
+        <div><dt>You’ll be able to</dt><dd>${course.outcome}</dd></div>
+      </dl>
+    </section>`;
   Roadmap.enter(course);
 }
 
@@ -299,8 +310,8 @@ function renderEnrol(course) {
     event.currentTarget.textContent = paid ? 'Checking…' : 'Opening…';
     setTimeout(() => { if (enrol(id)) { renderEnrol(course); views.enrol.querySelector('h1').focus({ preventScroll: true }); } }, paid ? 900 : 350);
   });
-  // The course name on the water comes into focus as the steps are done
-  Story.show(course.level, done ? 1 : activeName ? 0.62 : 0.3, id, 0.1);
+  // The galaxy opens a little more with every step
+  Scene.shine(done ? 1 : activeName ? 0.6 : 0.25);
 }
 
 function escaped(text) {
@@ -388,9 +399,9 @@ function renderStep() {
   card.dataset.kind = kind;
   document.querySelector('#player-next').textContent = label;
   document.querySelector('#player-back').hidden = step === 0 && lecture === 1 && day === 1;
-  // The word on the water sharpens as the lecture goes on
-  const focus = { goal: 0.2, idea: 0.35, question: answered ? 1 : 0.62, example: 1, finish: 1 }[kind];
-  Story.show(kind === 'goal' ? today.title : kind === 'finish' ? `Day ${day}` : current.title, kind === 'goal' ? 0.9 : focus, course.id);
+  // The galaxy lights up as the day goes on, and is whole when all four lectures are done
+  const part = { goal: 0, idea: 0.2, question: answered ? 1 : 0.55, example: 1, finish: 1 }[kind];
+  Scene.shine((lecture - 1 + part) / 4);
 }
 
 function playNext() {
@@ -402,7 +413,7 @@ function playNext() {
       const reply = player.querySelector('.reply');
       reply.hidden = false;
       document.querySelector('#player-next').textContent = trialOver() ? 'Enroll to keep going' : lecture < 4 ? 'Next lecture' : 'Continue';
-      Story.show(dailyCourses[course.id][day - 1].lectures[lecture - 1].title, 1, course.id);
+      Scene.shine(lecture / 4);
       refreshProgress();
       return;
     }
@@ -527,8 +538,8 @@ function showPage(moveFocus = false) {
   const view = course ? (rawWeek === 'enroll' ? 'enrol' : day ? 'daily' : week ? 'lesson' : 'track') : hash === 'lesson' ? 'lab' : 'home';
   for (const [name, element] of Object.entries(views)) element.hidden = view !== name;
   document.body.dataset.view = view;
-  Story.enter(view);
-  if (view !== 'track') Roadmap.leave();
+  Scene.enter(view);
+  Roadmap.page(view);
   setMenuOpen(false);
   if (view === 'track') {
     views.track.dataset.course = course.id;

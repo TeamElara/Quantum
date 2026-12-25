@@ -1,284 +1,183 @@
 'use strict';
 
-// The course page. Scrolling unrolls the carpet, and every block of the page is pinned
-// to a place on it: the name and price, the topics part by part, the tests, and the way in.
-// Lengths on the carpet are in units, and the carpet is always 10 units wide.
+// Lays the steps out: the three courses on the homepage, and the parts of one course on its
+// page. The text is ordinary HTML. This file only says where each step stands, so that the
+// words line up with it, and which step is lit.
 const Roadmap = (() => {
   const root = document.documentElement;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const view = document.querySelector('#track-view');
-  const film = view.querySelector('.course-film');
-  const body = document.querySelector('#track-body');
-  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-  const mix = (a, b, t) => a + (b - a) * t;
+  const home = document.querySelector('.home-map');
+  const track = document.querySelector('#track-view');
   const near = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
-  const FOV = 20;
-  const PITCH = 64;
-  const TYPE = '"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif';
-
-  // Where each course's electron starts, and how much of its history the carpet shows.
-  // Every carpet ends at the moment the wave is back in one place.
-  const WAVES = { beginner: { x0: 0.5, span: 0.93 }, intermediate: { x0: 1 / 3, span: 0.62 }, advanced: { x0: 0.24, span: 0.42 } };
-
-  // One formula from each part of a course, woven beside it
-  const FORMULAS = {
-    beginner: ['λ = h/p', 'P = |ψ|²', 'E = n²E₁', 'E < V', 'ΔxΔp ≥ ħ/2'],
-    intermediate: ['a|0⟩ + b|1⟩', 'Aψ = aψ', 'Hψ = Eψ', 'XY ≠ YX', 'S = ħ/2'],
-    advanced: ['|00⟩ + |11⟩', 'Tr ρ = 1', 'H = H₀ + λV', 'ψ₁₂ = −ψ₂₁', 'S = −Tr ρ ln ρ'],
-  };
-
-  let rug = null;
+  let mode = '';
   let course = null;
-  let pins = [];
+  let picked = 0;
+  let over = -1;
   let raf = 0;
   let last = 0;
-  let began = 0;
-  let place = 0;
-  let roll = 0;
-  let hand = null;
-  const L = {};
+  let time = 0;
+  let seen = false;
+  const heat = [0, 0, 0, 0, 0];
 
-  const probe = document.createElement('canvas').getContext('2d');
-  function widthOf(text) {
-    probe.font = `700 100px ${TYPE}`;
-    return probe.measureText(text).width / 100 - text.length * 0.035;
-  }
+  const section = () => (mode === 'home' ? home : track.querySelector('.map'));
+  const px = (v) => `${Math.round(v)}px`;
 
-  /* ---------- Laying the page out on the carpet ---------- */
-  function layout() {
-    if (!rug || !course) return;
-    rug.resize();
-    const { W, aspect, width, height } = rug;
-    const narrow = width < 820;
-    const margin = narrow ? 0.02 : 0.075;
-    L.dist = W / (1 - 2 * margin) / (2 * Math.tan((FOV * Math.PI) / 360) * aspect);
-    rug.aim({ z: 0, dist: L.dist, pitch: PITCH, fov: FOV });
-    const top = rug.ground(0.5, 0)[1];
-    const bottom = rug.ground(0.5, 1)[1];
-    L.screen = bottom - top;
-    const across = W / (width * (1 - 2 * margin));                         // units per CSS pixel
-    const along = (across / Math.sin((PITCH * Math.PI) / 180)) * 1.04;     // the same, down the carpet
-    L.start = -rug.ground(0.5, (narrow ? 96 : 118) / height)[1];
-
-    const words = [];
-    const formulas = [];
-    const path = [];
-    pins = [];
-    const put = (name, x, y, w) => {
-      const el = body.querySelector(`[data-pin="${name}"]`);
-      el.style.width = `${Math.round(w / across)}px`;
-      const h = el.offsetHeight * along;
-      pins.push({ el, x, y, h, on: false });
-      el.classList.remove('on');
-      return h;
-    };
-    const weave = (text, x, y, size) => { words.push({ text, x, y, size }); return size * 0.95; };
-
-    const { id } = course;
-    const side = narrow ? 0.6 : 0.55;
-    const room = W - 2 * side;
-    let y = narrow ? 0.62 : 0.5;
-    const name = Math.min(room / widthOf(course.level), narrow ? 1.9 : 1.85);
-    y += weave(course.level, side, y, name);
-    const offer = `${plans[id].length}, ${freeCourse(id) ? 'free' : priceOf(id)}`;
-    y += weave(offer, side, y, Math.min(room / widthOf(offer), name * (narrow ? 0.66 : 0.5))) + (narrow ? 0.5 : 0.36);
-
-    if (narrow) {
-      y += put('intro', side, y, room) + 0.45;
-      y += put('facts', side, y, room) + 0.9;
-    } else {
-      const a = put('intro', side, y, 4.25);
-      const b = put('facts', side + 4.55, y, room - 4.55);
-      y += Math.max(a, b) + 1.15;
-    }
-
-    const trackX = narrow ? 0.5 : 4.72;
-    const listX = narrow ? 0.95 : 5.1;
-    const listW = narrow ? W - listX - 0.5 : W - listX - side;
-    const topics = [];
-    path.push([trackX, y - 0.55]);
-    PARTS.forEach(([from, to], index) => {
-      const label = partName(id, index);
-      const size = Math.min((narrow ? listW : 3.85) / widthOf(label), narrow ? 1.35 : 1.02);
-      const headY = y;
-      const headH = weave(label, narrow ? listX : side, y, size);
-      let rowY = narrow ? y + headH + 0.35 : y + 0.06;
-      for (let n = from; n <= to; n++) {
-        const h = put(`topic-${n}`, listX, rowY, listW);
-        topics[n] = rowY + h / 2;
-        path.push([trackX, rowY + h / 2, 'knot']);
-        rowY += h + (narrow ? 0.14 : 0.09);
-      }
-      const testY = narrow ? rowY + 0.12 : headY + headH + 0.3;
-      const testH = put(`test-${index}`, narrow ? listX : side, testY, narrow ? listW : 3.75);
-      if (narrow) path.push([trackX, testY + testH / 2, 'test']); else path.push([trackX, rowY + 0.1, 'test']);
-      const formula = FORMULAS[id][index];
-      const formulaW = narrow ? listW * 0.8 : 3.6;
-      const formulaSize = Math.min(formulaW / widthOf(formula), narrow ? 0.95 : 0.74);
-      const formulaY = testY + testH + (narrow ? 0.45 : 0.42);
-      formulas.push({ text: formula, x: narrow ? listX : side + 0.06, y: formulaY, size: formulaSize });
-      y = Math.max(rowY, formulaY + formulaSize) + (narrow ? 1.0 : 1.15);
+  /* ---------- Where the steps stand ---------- */
+  function homeScene(w, h) {
+    const narrow = window.innerWidth <= 820;
+    const doors = [...home.querySelectorAll('.door')];
+    const box = home.getBoundingClientRect();
+    const unit = narrow ? w * 0.235 : Math.min(h * 0.2, w * 0.128);
+    const tall = [0.5, 0.75, 1.0];
+    const steps = courses.map(({ id }, i) => {
+      const x = narrow ? w * [0.185, 0.5, 0.815][i] : doors[i].getBoundingClientRect().left - box.left + parseFloat(getComputedStyle(doors[i]).paddingLeft) + unit * 0.7;
+      const y = narrow ? h * [0.60, 0.485, 0.36][i] : h * [0.475, 0.345, 0.215][i];
+      const foot = y + unit * (0.5 * 2 * Steps.corner + tall[i] * Steps.FACE[3]);
+      if (!narrow) doors[i].style.paddingTop = px(foot + 26);
+      return { x, y, tall: tall[i], tint: Steps.LOOKS[id].tint };
     });
-    const endW = narrow ? room : 5.6;
-    path.push([trackX, y + 0.1]);
-    if (!narrow) path.push([trackX, y + 0.75]);
-    y += narrow ? 0.3 : 0.8;
-    const endH = put('finish', (W - endW) / 2, y, endW);
-    const len = y + endH + (narrow ? 1.6 : 1.9);
-
-    // How far this learner has come, for the lit part of the path
-    let done = -1;
-    if (isEnrolled(id)) for (let n = 1; n <= 30; n++) if (dayProgress(course, n) === 4) done = topics[n] + 0.05;
-
-    const wave = WAVES[id];
-    const knots = Math.round(clamp(width / (narrow ? 2.9 : 4.6), 104, 330));
-    Object.assign(rug.state, { len, done, knots, sigma: narrow ? 0.022 : 0.0165 });
-    Object.assign(rug.look, rug.LOOKS[id]);
-    rug.setTau((v) => -wave.span * (1 - clamp(v / (len - 4.4))));
-    rug.setStart(wave.x0);
-    stitch(words, formulas, path, len);
-
-    L.len = len;
-    L.finish = len + 0.75 - (bottom - (bottom - top) * (narrow ? 0.03 : 0.04));
-    L.travel = (L.finish - L.start) / L.screen;       // in screens of scroll
-    film.style.height = `${(L.travel + 1) * 100}vh`;
+    if (narrow) for (const door of doors) door.style.paddingTop = '';
+    write([...home.querySelectorAll('.on-step')], steps, unit);
+    const mine = courses.map((item) => isEnrolled(item.id)).lastIndexOf(true);
+    const here = Math.max(0, mine);
+    return { unit, steps, ribbon: true, look: Steps.LOOKS.space.look, things: [...[0, 1].filter((i) => i !== here).map((on) => ({ on, kind: 'pin' })), { on: 2, kind: 'flag', shift: here === 2 ? [0.2, 0.2] : [0, 0] }, { on: here, kind: 'person', shift: here === 2 ? [-0.2, -0.1] : [0, 0] }] };
   }
 
-  // Letters and the path are drawn small and flat, then woven knot by knot
-  function stitch(words, formulas, path, len) {
-    const paint = (scale, soft) => {
-      const c = document.createElement('canvas');
-      c.width = Math.round(rug.W * scale);
-      c.height = Math.round(len * scale);
-      const g = c.getContext('2d', { willReadFrequently: true });
-      g.fillStyle = '#000';
-      g.fillRect(0, 0, c.width, c.height);
-      g.scale(scale, scale);
-      g.fillStyle = g.strokeStyle = '#f00';
-      g.textBaseline = 'alphabetic';
-      g.lineJoin = 'round';
-      for (const { text, x, y, size } of words) {
-        g.font = `700 ${size}px ${TYPE}`;
-        if ('letterSpacing' in g) g.letterSpacing = `${-0.035 * size}px`;
-        if (soft) { g.lineWidth = 0.7; g.strokeText(text, x, y + size * 0.76); }
-        g.fillText(text, x, y + size * 0.76);
-      }
-      // Formulas share the quieter wool of the path, and light up with it
-      g.fillStyle = g.strokeStyle = soft ? '#f00' : '#0f0';
-      for (const { text, x, y, size } of formulas) {
-        g.font = `700 ${size}px ${TYPE}`;
-        if ('letterSpacing' in g) g.letterSpacing = '0px';
-        g.lineWidth = soft ? 0.6 : 0.035;    // thin symbols need at least two knots to read
-        g.strokeText(text, x, y + size * 0.76);
-        g.fillText(text, x, y + size * 0.76);
-      }
-      if (!soft && path.length) {
-        g.globalCompositeOperation = 'lighter';
-        g.fillStyle = g.strokeStyle = '#0f0';
-        g.lineWidth = 0.075;
-        g.setLineDash([0.17, 0.13]);
-        g.beginPath();
-        path.forEach(([x, y], i) => { if (i) g.lineTo(x, y); else g.moveTo(x, y); });
-        g.stroke();
-        g.setLineDash([]);
-        for (const [x, y, kind] of path) {
-          if (!kind) continue;
-          g.beginPath();
-          if (kind === 'test') { g.moveTo(x, y - 0.22); g.lineTo(x + 0.22, y); g.lineTo(x, y + 0.22); g.lineTo(x - 0.22, y); } else g.arc(x, y, 0.115, 0, 7);
-          g.fill();
-        }
-      }
-      return c;
-    };
-    const limit = Math.min(rug.maxTexture, 8192);
-    rug.setWords(paint(Math.min(96, limit / len), false), paint(5, true));
+  function trackScene(w, h) {
+    const { id } = course;
+    const narrow = window.innerWidth <= 820;
+    const unit = narrow ? Math.min(w * 0.215, 100) : Math.min(h * 0.172, w * 0.108);
+    const spots = narrow
+      ? [[0.27, 0.80], [0.69, 0.655], [0.31, 0.51], [0.71, 0.365], [0.40, 0.215]]
+      : w < 1200 ? [[0.115, 0.75], [0.28, 0.62], [0.45, 0.47], [0.625, 0.325], [0.81, 0.2]]
+        : [[0.125, 0.735], [0.295, 0.635], [0.465, 0.53], [0.635, 0.41], [0.815, 0.275]];
+    const steps = spots.map(([x, y], i) => ({ x: x * w, y: y * h, tall: narrow ? 0.42 : 0.44 + 0.07 * i, tint: Steps.LOOKS[id].tint }));
+    const buttons = [...track.querySelectorAll('.map-tabs button')];
+    buttons.forEach((button, i) => {
+      const s = steps[i];
+      const height = unit * (2 * Steps.corner + s.tall * Steps.FACE[3]);
+      Object.assign(button.style, { left: px(s.x - unit * 0.72), top: px(s.y - unit * Steps.corner), width: px(unit * 1.44), height: px(height) });
+    });
+    write([...track.querySelectorAll('.on-step')], steps, unit, true);
+    const next = isEnrolled(id) ? nextLecture(course) : { day: 1 };
+    const here = next ? PARTS.findIndex(([from, to]) => next.day >= from && next.day <= to) : 4;
+    const [from, to] = PARTS[here];
+    const done = isEnrolled(id) ? (next ? here + (next.day - from) / (to - from + 1) : 4) : 0;
+    const things = PARTS.map((_, on) => ({ on, kind: on === 4 ? 'flag' : 'pin', shift: on === here ? [0.17, 0.16] : [0, 0] }));
+    things.push({ on: here, kind: 'person', shift: [-0.19, -0.13] });
+    return { unit, steps, done, dots: narrow ? 8 : 10, look: Steps.LOOKS[id].look, things };
   }
 
-  /* ---------- Every frame ---------- */
-  function scrolled() { return clamp(-film.getBoundingClientRect().top / window.innerHeight, 0, L.travel + 1); }
+  // Words on the bright side of each step
+  function write(labels, steps, unit, inside = false) {
+    labels.forEach((label, i) => {
+      const s = steps[i];
+      const [a, b, c, d] = Steps.FACE;
+      const at = inside ? [unit * 0.72, unit * Steps.corner * 2] : [s.x, s.y + unit * Steps.corner];
+      Object.assign(label.style, { left: px(at[0]), top: px(at[1]), width: px(unit), height: px(unit * s.tall), fontSize: px(unit * (label.textContent.length > 8 ? 0.165 : 0.2)), transform: `matrix(${a.toFixed(4)}, ${b.toFixed(4)}, ${c}, ${d.toFixed(4)}, 0, 0)` });
+    });
+  }
 
+  function layout(rise) {
+    const spot = section()?.querySelector('[data-steps]');
+    if (!spot) return;
+    if (Steps.canvas.parentElement !== spot) spot.prepend(Steps.canvas);
+    Steps.set(mode === 'home' ? homeScene(spot.clientWidth, spot.clientHeight) : trackScene(spot.clientWidth, spot.clientHeight), { rise });
+    if (calm.matches) hold();
+  }
+  const warmth = () => heat.map((_, i) => (i === over ? 1 : mode === 'track' && i === picked ? 0.75 : 0));
+  function hold() { Steps.draw(1, warmth(), true); }
+
+  /* ---------- Every frame, while the steps are on screen ---------- */
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const ms = now - last;
     last = now;
     const dt = Math.min(ms / 1000, 0.05);
-    if (!began) began = now;
-    const t = (now - began) / 1000;
-    if (t > 2) rug.judge(ms);
-    const goal = Math.min(scrolled(), L.travel);
-    place = Math.abs(goal - place) > 2.5 ? goal : near(place, goal, 11, dt);
-    const box = film.getBoundingClientRect();
-    root.classList.toggle('in-film', box.bottom > window.innerHeight * 0.4);
-    if (box.bottom < 0) return;
-
-    const z = L.start + place * L.screen;
-    const open = 1 - (1 - clamp((t - 0.1) / 2.7)) ** 3;
-    const lead = z + (0.4 + 1.0 * smooth(L.travel - 0.75, L.travel - 0.05, place)) * L.screen;
-    roll = Math.max(mix(0.35, lead, open), place > 0.02 ? lead * open : 0);
-    rug.aim({ z, dist: L.dist, pitch: PITCH, fov: FOV });
-    rug.draw({ time: t, dt, roll, macro: 0, wave: 0.04, day: z - L.screen * 0.02, reach: Math.max(5.4, L.screen * 0.62) });
-    root.classList.add('carpet-drawn');
-
-    const { width, height, W } = rug;
-    for (const pin of pins) {
-      const far = pin.y > z + L.screen || pin.y + pin.h < z - L.screen;
-      const on = !far && roll > pin.y + pin.h * 0.9 + 0.2;
-      if (on !== pin.on) { pin.on = on; pin.el.classList.toggle('on', on); }
-      if (!on) continue;
-      const [sx, sy, depth] = rug.screen(pin.x - W / 2, pin.y);
-      const scale = L.dist / depth;   // blocks shrink with distance, like the wool under them
-      pin.el.style.transform = `translate(${(sx * width).toFixed(2)}px, ${(sy * height).toFixed(2)}px) scale(${scale.toFixed(4)})`;
-    }
+    time += dt;
+    warmth().forEach((v, i) => { heat[i] = near(heat[i], v, 9, dt); });
+    Steps.judge(ms);
+    Steps.draw(time, heat);
   }
-
-  window.addEventListener('pointermove', (event) => {
-    if (!raf || (event.pointerType === 'touch' && !event.isPrimary)) return;
-    const g = rug.ground(event.clientX / rug.width, event.clientY / rug.height);
-    if (!g) { hand = null; return; }
-    const at = [g[0] + rug.W / 2, g[1]];
-    if (hand) {
-      const d = [at[0] - hand[0], at[1] - hand[1]];
-      const l = Math.hypot(...d);
-      if (l > 0.01 && l < 4) rug.stroke(hand, at, d.map((v) => (v / l) * Math.min(1, l * 3 + 0.35)));
-    }
-    hand = at;
-  }, { passive: true });
+  function play() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function pause() { cancelAnimationFrame(raf); raf = 0; }
+  const watch = 'IntersectionObserver' in window ? new IntersectionObserver(([entry]) => {
+    if (!mode || calm.matches || root.classList.contains('no-steps')) return;
+    if (!entry.isIntersecting) { pause(); return; }
+    // the steps rise the first time they are properly in view
+    if (!seen) { seen = true; layout(true); }
+    play();
+  }, { threshold: 0.18 }) : null;
 
   let wait = 0;
-  window.addEventListener('resize', () => { if (!raf) return; clearTimeout(wait); wait = setTimeout(layout, 140); rug.resize(); });
+  window.addEventListener('resize', () => { if (mode && !root.classList.contains('no-steps')) { clearTimeout(wait); wait = setTimeout(() => layout(false), 90); } });
 
-  function plain() {
-    root.classList.remove('carpet-on');
-    root.classList.remove('in-film');
-    film.style.height = '';
-    for (const el of body.querySelectorAll('.pin')) { el.style.width = ''; el.style.transform = ''; el.classList.add('on'); }
+  function flat() { root.classList.add('no-steps'); pause(); for (const door of home.querySelectorAll('.door')) door.style.paddingTop = ''; }
+
+  function show(next) {
+    mode = next;
+    pause();
+    watch?.disconnect();
+    over = -1;
+    seen = false;
+    if (!Steps.open()) { flat(); return; }
+    Steps.onlost = flat;
+    layout(true);
+    if (!calm.matches) { if (watch) watch.observe(section().querySelector('[data-steps]')); else play(); }
   }
+
+  /* ---------- The homepage ---------- */
+  function bindDoors(list) {
+    for (const [i, door] of [...list].entries()) {
+      for (const type of ['pointerenter', 'focusin']) door.addEventListener(type, () => { over = i; if (calm.matches) hold(); });
+      for (const type of ['pointerleave', 'focusout']) door.addEventListener(type, () => { over = -1; if (calm.matches) hold(); });
+    }
+  }
+
+  /* ---------- One course ---------- */
+  function pick(i, focus = false) {
+    picked = i;
+    track.querySelectorAll('.map-tabs button').forEach((button, k) => {
+      button.setAttribute('aria-selected', String(k === i));
+      button.tabIndex = k === i ? 0 : -1;
+      if (k === i && focus) button.focus({ preventScroll: true });
+    });
+    track.querySelectorAll('.map-part').forEach((part, k) => { part.hidden = k !== i; });
+    if (calm.matches && !root.classList.contains('no-steps')) hold();
+  }
+
+  // The header is clear over the top of the picture
+  function top() { if (mode === 'track') root.classList.toggle('in-film', window.scrollY < 60 && !root.classList.contains('no-steps')); }
+  window.addEventListener('scroll', top, { passive: true });
 
   function enter(next) {
-    const same = raf && course === next;
     course = next;
-    if (!calm.matches && rug === null) {
-      rug = Carpet.open();
-      rug?.canvas.addEventListener('webglcontextlost', () => { leave(); rug = undefined; plain(); });
-    }
-    if (calm.matches || !rug) { plain(); return; }
-    root.classList.add('carpet-on');
-    layout();
-    document.fonts?.ready.then(() => { if (course === next && raf) layout(); });
-    if (same) return;
-    place = 0;
-    began = 0;
-    hand = null;
-    last = performance.now();
-    if (!raf) raf = requestAnimationFrame(frame);
+    const spot = isEnrolled(course.id) ? nextLecture(course) : { day: 1 };
+    picked = spot ? PARTS.findIndex(([from, to]) => spot.day >= from && spot.day <= to) : 4;
+    const tabs = [...track.querySelectorAll('.map-tabs button')];
+    tabs.forEach((button, i) => {
+      button.addEventListener('click', () => pick(i));
+      button.addEventListener('pointerenter', () => { over = i; });
+      button.addEventListener('pointerleave', () => { over = -1; });
+      button.addEventListener('keydown', (event) => {
+        const move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+        if (!move) return;
+        event.preventDefault();
+        pick((i + move + tabs.length) % tabs.length, true);
+      });
+    });
+    pick(picked);
+    show('track');
+    top();
   }
 
-  function leave() {
-    cancelAnimationFrame(raf);
-    raf = 0;
-    root.classList.remove('carpet-drawn');
+  // Called whenever the page changes
+  function page(view) {
+    if (view === 'home') show('home');
+    else if (view !== 'track') { mode = ''; pause(); watch?.disconnect(); }
   }
+  // Someone enrolled or signed in: the person may have moved
+  window.addEventListener('enrolchange', () => { if (mode && !root.classList.contains('no-steps')) layout(false); });
 
-  return { enter, leave };
+  return { enter, page, bindDoors };
 })();

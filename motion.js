@@ -66,7 +66,7 @@
     if (!spot || !spot.getClientRects().length) return;
     event.preventDefault();
     if (link.hash !== '#top') history.pushState(null, '', link.hash);
-    const offset = spot.classList.contains('marker') ? 0 : 64;
+    const offset = spot.classList.contains('map') ? 0 : 64;
     travel(link.hash === '#top' || link.hash === '#home' ? 0 : spot.getBoundingClientRect().top + window.scrollY - offset);
     spot.setAttribute('tabindex', '-1');
     spot.focus({ preventScroll: true });

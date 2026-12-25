@@ -80,7 +80,7 @@
     return r;
   }
   vec3 normal(vec3 p){ vec2 e = vec2(1., -1.) * .0012; return normalize(e.xyy * scene(p + e.xyy).x + e.yyx * scene(p + e.yyx).x + e.yxy * scene(p + e.yxy).x + e.xxx * scene(p + e.xxx).x); }
-  // The same dark studio the wave on the homepage reflects, with the three lamps in it
+  // A dark studio with three lamps in it, for the chrome to reflect
   vec3 room(vec3 d){
     float az = atan(d.x, d.z);
     vec3 c = mix(vec3(.02, .021, .024), vec3(.20, .21, .23), smoothstep(-.35, .75, d.y));
@@ -207,6 +207,7 @@
   let where = 0;                // 0 in the corner, 1 on top of the chat
   let whereV = 0;
   let away = 0;                 // tucked below the edge while it would cover the first buttons on a phone
+  let perch = 0;                // on a course page Qubit sits on the edge of the open part, not over it
   let last = 0;
   let raf = 0;
   const CAT = 200;              // CSS size when sitting on the chat
@@ -249,9 +250,16 @@
     whereV += ((open ? 1 : 0) - where) * 150 * dt - whereV * 19 * dt;
     where += whereV * dt;
     s.peek = clamp((where - 0.45) / 0.4);
-    const tuck = !open && window.innerWidth < 820 && window.scrollY < window.innerHeight * 0.55 && document.body.dataset.view === 'home';
+    const tuck = !open && window.innerWidth < 820 && document.body.dataset.view === 'home' && document.querySelector('#how').getBoundingClientRect().top > window.innerHeight * 0.7;
     away = near(away, tuck ? 1 : 0, 6, dt);
+    perch = near(perch, ledge() ? 1 : 0, 7, dt);
     settle();
+  }
+
+  function ledge() {
+    if (window.innerWidth <= 820 || document.body.dataset.view !== 'track' || root.classList.contains('no-steps')) return null;
+    const box = document.querySelector('.map-panel')?.getBoundingClientRect();
+    return box && box.bottom > window.innerHeight * 0.62 ? box : null;
   }
 
   function settle() {
@@ -259,6 +267,8 @@
     const size = CAT * (corner + (1 - corner) * where);
     let x = window.innerWidth - size - 10;
     let y = window.innerHeight - size * 0.965 - 6;
+    const seat = perch > 0.01 && ledge();
+    if (seat) { x += (seat.right - size * 0.98 - x) * perch; y += (seat.top - size * 0.905 - y) * perch; }
     if (!chat.hidden) {
       const box = chat.getBoundingClientRect();
       const tx = box.left + 4;
@@ -282,7 +292,7 @@
   }
   function run() { if (!raf && !calm.matches) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   // Without motion the cat holds one pose and simply changes places
-  function pose() { if (!calm.matches) return; s.lid = 0; where = open ? 1 : 0; s.peek = where; s.happy = mood === 'happy' ? 1 : 0; s.mix = pick ? 1 : 0; if (pick) s.iris = [...COLOURS[pick]]; settle(); paint?.(s, 400); }
+  function pose() { if (!calm.matches) return; s.lid = 0; where = open ? 1 : 0; perch = ledge() ? 1 : 0; s.peek = where; s.happy = mood === 'happy' ? 1 : 0; s.mix = pick ? 1 : 0; if (pick) s.iris = [...COLOURS[pick]]; settle(); paint?.(s, 400); }
 
   window.addEventListener('pointermove', (event) => { pointer = [event.clientX, event.clientY]; stirred = s.time; if (mood === 'sleep') { feel('idle'); jump(0.4); } }, { passive: true });
   window.addEventListener('resize', () => { settle(); pose(); });
@@ -430,7 +440,12 @@
   let shown = false;
   try { shown = sessionStorage.getItem('quantum-in-four:hint') === 'seen'; } catch { /* Show it. */ }
   // The hint waits for a spot where it covers nothing: the first screen, or below the film
-  const clear = () => !root.classList.contains('in-film') || (window.innerWidth >= 820 && window.scrollY < window.innerHeight * 0.4 && document.body.dataset.view === 'home');
+  const clear = () => {
+    if (document.body.dataset.view === 'track' && ledge()) return false;
+    if (root.classList.contains('in-film') && !(window.innerWidth >= 820 && window.scrollY < window.innerHeight * 0.4 && document.body.dataset.view === 'home')) return false;
+    // nothing to read or press may be underneath
+    return [330, 240, 150, 60].every((right) => [118, 92, 60].every((bottom) => !document.elementsFromPoint(window.innerWidth - right, window.innerHeight - bottom).some((el) => el.matches('a, button, h1, h2, h3, p, input, dd, summary') && !host.contains(el))));
+  };
   if (!shown) {
     const watch = setInterval(() => {
       if (s.time < 6 && !calm.matches) return;

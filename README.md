@@ -22,19 +22,20 @@ The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. The 
 
 ## Design
 
-The homepage is one continuous scene, and scrolling is its clock. The liquid is a live solution of the free Schrödinger equation. The word "Quantum" dissolves into a sea, gathers again as Schrödinger’s cat, meets a wall it partly passes through, crosses two gaps, and builds the stripes that become the three courses. Each stop names one famous idea, explains it in a line, and says which course covers it.
+The homepage opens on one person, standing on a small dark world in front of a galaxy. The galaxy, the ground and the rings are written in 34 real equations of quantum mechanics. A short scroll brings the camera closer, and three famous ideas go round the person like electrons round an atom: Schrödinger's cat, quantum tunnelling and the double slit. Each is drawn live. The tunnelling wave is a real solution of the one-dimensional Schrödinger equation, and the double-slit dots land by the odds the wave gives.
 
-A course page is a carpet that unrolls as you scroll. Its pattern is |ψ|² for an electron in a box, position across and time down, with a different starting place for each course. The course name, price, weeks, one formula per part and the path between topics are woven into it.
+The roadmap is a set of solid steps. On the homepage there are three, one per course, with the price written on each. On a course page there are five, one per part, and choosing a step shows its topics and its test. The person stands on the step the learner has reached.
 
-- `wave.js` is the liquid. It transforms a word or drawing once, multiplies each wave number by `exp(-ik²t/2)`, and transforms back every frame.
-- `story.js` decides what the liquid shows. `filmKeys` holds the camera for each scroll position, in screens. `cast` decides which drawing is in the water. `.beat` elements in `index.html` set when each text appears.
-- `carpet.js` draws the carpet. `roadmap.js` lays out a course page on it and pins each block to its place.
+- `universe.js` draws the galaxy, the ground, the rings and the person. `writing.js` holds the handwriting as a picture. `person.js` is the figure, shared with the roadmap.
+- `scene.js` holds the camera, the opening, the scroll and the three ideas. Beside a lecture it also decides how far the galaxy has lit up. `.beat` elements in `index.html` set when each text appears, in screens of scroll.
+- `steps.js` draws the steps, pins, flags and dotted path. `LOOKS` holds the colours of each course.
+- `roadmap.js` says where each step stands and lines the text up with it.
 - `app.js` runs the pages, enrolling and the lecture player. `profiles.js` holds accounts.
 - `mascot.js` draws Qubit and runs the chat.
 - `motion.js` eases wheel scrolling and reveals elements marked `data-rise`. `sphere.js` draws the lab's Bloch sphere.
-- Copper, silver and gold always mean Beginner, Intermediate and Advanced. Change them in `styles.css` (text and buttons), `wave.js` (lamps), `carpet.js` (wool) and `mascot.js` (Qubit's eyes).
+- Copper, silver and gold always mean Beginner, Intermediate and Advanced. Change them in `styles.css` (text and buttons), `steps.js` (`LOOKS`) and `mascot.js` (Qubit's eyes).
 
-Visitors who prefer reduced motion get still pages, and browsers without WebGL 2 get the same content without the scenes. Three earlier homepage ideas are kept in `options/`.
+Visitors who prefer reduced motion get still pictures, and browsers without WebGL 2 get the same content without the scenes. Three earlier homepage ideas are kept in `options/`. The earlier liquid homepage and carpet roadmap are on the branch `design-2-liquid-carpet`.
 
 ## Add videos and resources later
 
