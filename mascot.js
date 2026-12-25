@@ -439,10 +439,9 @@
   place();
   let shown = false;
   try { shown = sessionStorage.getItem('quantum-in-four:hint') === 'seen'; } catch { /* Show it. */ }
-  // The hint waits for a spot where it covers nothing: the first screen, or below the film
+  // The hint waits for a spot where it covers nothing: never over words or buttons
   const clear = () => {
     if (document.body.dataset.view === 'track' && ledge()) return false;
-    if (root.classList.contains('in-film') && !(window.innerWidth >= 820 && window.scrollY < window.innerHeight * 0.4 && document.body.dataset.view === 'home')) return false;
     // nothing to read or press may be underneath
     return [330, 240, 150, 60].every((right) => [118, 92, 60].every((bottom) => !document.elementsFromPoint(window.innerWidth - right, window.innerHeight - bottom).some((el) => el.matches('a, button, h1, h2, h3, p, input, dd, summary') && !host.contains(el))));
   };

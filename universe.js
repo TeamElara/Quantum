@@ -1,11 +1,11 @@
 'use strict';
 
-// The homepage scene: one person on a small dark world, in front of a galaxy.
+// One person on a small dark world, in front of a galaxy.
 //
 // The galaxy is drawn in log-polar space, w = ln z. That map keeps angles, so the
 // handwriting wound along the arms never stretches, it only gets smaller towards the
 // middle. Sliding w makes the whole thing turn and fall inwards for ever without a seam.
-// Everything runs in WebGL 2 with no libraries. home.js says where the camera is.
+// Everything runs in WebGL 2 with no libraries. scene.js says where the camera is.
 const Universe = (() => {
   const canvas = document.querySelector('#universe');
   let gl = null;
@@ -53,7 +53,7 @@ const Universe = (() => {
   in vec2 uv; out vec4 o;
   uniform sampler2D uNoise, uInk;
   uniform vec3 uHand;             // the pointer, on screen, and how awake it is
-  uniform float uAspect, uCalm, uPixel, uDim;
+  uniform float uAspect, uCalm, uPixel;
   vec2 polar(vec2 q){ return vec2(log(length(q) + 1e-5), atan(q.y, q.x)); }
   vec2 slope(vec2 q, vec2 d){ return vec2(dot(q, d), q.x*d.y - q.y*d.x) / (dot(q, q) + 1e-6); }
   // Straight lines in (u, v) are spirals in the disc, and whole numbers in m close them up
@@ -200,7 +200,7 @@ const Universe = (() => {
     vec3 sky = galaxy(uEye, rd) + stars(rd) * .8 * smoothstep(0., .1, uLit + .02);
     // Both are worked out for every pixel, so that slopes stay right along the horizon
     vec3 c = ground(uEye, rd, clamp(t, 0., 200.));
-    o = vec4(mix(sky * uDim, c * mix(1., uDim, .6), along > 0. ? clamp(.5 - over * .5, 0., 1.) : 0.), 1.);
+    o = vec4(mix(sky, c, along > 0. ? clamp(.5 - over * .5, 0., 1.) : 0.), 1.);
   }`;
 
   /* ---------- Loose stars in the disc, for depth ---------- */
@@ -230,26 +230,17 @@ const Universe = (() => {
   in vec4 c; out vec4 o;
   void main(){ float d = length(gl_PointCoord - .5) * 2.; o = vec4(c.rgb * pow(max(1. - d, 0.), 1.6) * 1.4, 0.); }`;
 
-  /* ---------- The person, the rings of writing, and the three ideas on them ---------- */
+  /* ---------- The person ---------- */
   const FIGURE = `${HEAD}${COMMON}
   in vec2 uv; out vec4 o;
-  uniform sampler2D uInk, uIdeas;
-  uniform vec4 uRing[3];          // plane of each orbit, and its radius
-  uniform vec3 uRingX[3];
-  uniform vec4 uOrb[3];           // where each idea is, and its size
-  uniform vec4 uGlow;             // how bright each orbit is, and all of them
-  uniform float uSpin, uPixel;
-  uniform vec3 uMid;
-
+  uniform float uPixel;
 ${PERSON}
   vec3 normalOf(vec3 p){ vec2 e = vec2(.0025, -.0025); return normalize(e.xyy*whole(p+e.xyy) + e.yyx*whole(p+e.yyx) + e.yxy*whole(p+e.yxy) + e.xxx*whole(p+e.xxx)); }
 
   void main(){
     vec3 rd = look(uv);
-    float floorT = world(uEye, rd);
     float px = uPixel * uLens.y;
     vec4 col = vec4(0.);
-    float solid = 1e5;
 
     /* the person */
     vec3 lo = vec3(-.5, -.03, -.55), hi = vec3(.75, 1.95, .4);
@@ -277,77 +268,11 @@ ${PERSON}
         vec3 rim = mix(vec3(.08, .62, .70), vec3(1., .50, .32), smoothstep(-.2, .75, n.y + .25 * n.x));
         c += mix(rim, vec3(1., .36, .20), wool) * edge * toward * 2.3 * smoothstep(.2, .9, uLit);
         c += vec3(1., .72, .5) * pow(edge, 3.) * 1.6 * smoothstep(.2, .9, uLit);
-        // the ideas light the coat as they pass
-        for (int k = 0; k < 3; k++) { vec3 v = uOrb[k].xyz - p; float q = dot(v, v); c += vec3(.55, .85, .95) * uGlow.w * max(dot(n, v) / sqrt(q), 0.) * .02 / (q + .06); }
         col = vec4(c * cover, cover);
-        if (cover > .5) solid = at;
       }
     }
 
-    /* orbits of writing */
-    vec3 light = vec3(0.);
-    if (uGlow.w > .001) {
-      for (int k = 0; k < 3; k++) {
-        vec3 n = uRing[k].xyz; float R = uRing[k].w;
-        float t = dot(uMid - uEye, n) / dot(rd, n);
-        if (t > 0. && t < floorT) {
-          vec3 p = uEye + rd * t - uMid;
-          vec3 y = cross(n, uRingX[k]);
-          vec2 q = vec2(dot(p, uRingX[k]), dot(p, y));
-          float r = length(q);
-          float row = TAU * R / 64.;                       // four sheets of writing go round once
-          float v = (r - R) / row + .5;
-          float far = 1. - smoothstep(-.6, .9, dot(p, -rd) / R) ;
-          if (abs(r - R) < row * 1.2) {
-            float ang = atan(q.y, q.x) + uSpin * (k == 1 ? -1. : 1.);
-            vec2 tq = vec2(ang / TAU * 4., (v + float(k) * 2. + 2.) / 8.);
-            vec2 e = vec2(px * t / row);
-            float soft = clamp(e.x * 40., 0., 4.);
-            float word = textureLod(uInk, tq, soft).r;
-            float open = smoothstep(0., .12, uGlow.w * 1.15 - abs(atan(q.y, q.x)) / PI);
-            float hide = t > solid ? 0. : 1.;
-            float g = uGlow[k];
-            float inside = smoothstep(0., .08, v) * smoothstep(1., .92, v);
-            vec3 tone = mix(vec3(1., .80, .64), vec3(.56, .94, 1.), far);
-            float line = smoothstep(px * t * 1.4, 0., abs(r - R - row * .62)) + smoothstep(px * t * 1.4, 0., abs(r - R + row * .62));
-            light += tone * (word * inside * (1.5 + 1.3 * g) + line * (.22 + .6 * g)) * mix(1., .5, far) * open * hide;
-          }
-        }
-      }
-
-      /* the ideas, each inside a drop of glass */
-      for (int k = 0; k < 3; k++) {
-        vec3 c = uOrb[k].xyz - uEye; float R = uOrb[k].w;
-        if (R < .002) continue;
-        float along = dot(c, rd);
-        float d2 = dot(c, c) - along * along;
-        float d = sqrt(max(d2, 0.));
-        float aa = px * along;
-        if (d < R * 2.2 && along > 0.) {
-          float hide = along > solid ? 0. : 1.;
-          vec3 off = (rd * along - c) / R;
-          vec2 s = vec2(dot(off, uView[0]), dot(off, uView[1]));
-          float m = length(s);
-          float in_ = smoothstep(R + aa, R - aa, d);
-          float z = sqrt(max(1. - m*m, 0.));
-          vec3 n = uView * vec3(s, z);
-          float fres = pow(1. - z, 3.);
-          vec2 bent = s * mix(.94, 1.04, m * m);
-          vec3 pic = m < 1. ? textureLod(uIdeas, vec2((float(k) + .5 + bent.x * .5) / 3., .5 - bent.y * .5), 0.).rgb : vec3(0.);
-          vec3 l = normalize(uCore - uOrb[k].xyz);
-          float g = uGlow[k];
-          vec3 glass = mix(vec3(.10, .62, .70), vec3(1., .54, .36), smoothstep(-.6, .8, n.y)) * fres * 1.5;
-          glass += vec3(1., .9, .8) * pow(max(dot(reflect(rd, n), normalize(vec3(-.35, .75, .55))), 0.), 70.) * 2.4;
-          vec3 inner = pic * pic * (1.5 + .9 * g) + vec3(.004, .018, .024) * (1. - m * .5);
-          float a = in_ * hide * uGlow.w;
-          col.rgb = mix(col.rgb, (inner + glass), a);
-          light *= 1. - a * .92;
-          col.a = mix(col.a, 1., a * .97);
-          light += vec3(.22, .62, .72) * (.05 + .13 * g) * exp(-max(m - 1., 0.) * 5.) * (1. - in_) * hide * uGlow.w;
-        }
-      }
-    }
-    o = vec4(col.rgb + light * (1.), col.a);
+    o = col;
   }`;
 
   /* ---------- Glow and finish ---------- */
@@ -443,7 +368,6 @@ ${PERSON}
     sharpen();
     T.noise = clouds.tex;
     T.ink = texture(1, 1, gl.R8, gl.RED, gl.UNSIGNED_BYTE, { data: new Uint8Array([0]), wrap: gl.REPEAT });
-    T.ideas = texture(1, 1, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, { data: new Uint8Array([0, 0, 0, 255]) });
     const page = new Image();
     page.onload = () => {
       if (!gl) return;
@@ -510,13 +434,6 @@ ${PERSON}
     view = { eye: s.eye, right, up, back, lens: [tan * api.aspect, tan], shift: s.shift || [0, 0] };
     return view;
   }
-  // Where a place in the scene lands on screen, from 0 to 1
-  function project(p) {
-    const d = sub(p, view.eye);
-    const z = -dot(d, view.back);
-    return [(dot(d, view.right) / view.lens[0] / z + view.shift[0] + 1) / 2, (1 - dot(d, view.up) / view.lens[1] / z - view.shift[1]) / 2, z];
-  }
-
   // The disc leans towards the camera and to one side
   const LEAN = (24 * Math.PI) / 180;
   const ROLL = (-15 * Math.PI) / 180;
@@ -541,11 +458,6 @@ ${PERSON}
     gl.uniform1f(loc(p, 'uWorld'), s.world);
   }
 
-  function ideas(source) {
-    gl.bindTexture(gl.TEXTURE_2D, T.ideas);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, source);
-  }
-
   function draw(s) {
     if (!gl) return;
     resize();
@@ -561,7 +473,6 @@ ${PERSON}
     gl.uniform3fv(loc(p, 'uHand'), s.hand);
     gl.uniform1f(loc(p, 'uAspect'), api.aspect);
     gl.uniform1f(loc(p, 'uCalm'), s.calm ? 1 : 0);
-    gl.uniform1f(loc(p, 'uDim'), s.dim);
     gl.uniform1f(loc(p, 'uPixel'), pixels);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
@@ -575,17 +486,9 @@ ${PERSON}
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     p = P.figure;
     common(p, s);
-    bind(p, 0, 'uInk', T.ink);
-    bind(p, 1, 'uIdeas', T.ideas);
     gl.uniform3fv(loc(p, 'uElbow'), s.elbow);
     gl.uniform3fv(loc(p, 'uWrist'), s.wrist);
-    gl.uniform4fv(loc(p, 'uRing'), s.rings.flatMap((r) => [...r.n, r.R]));
-    gl.uniform3fv(loc(p, 'uRingX'), s.rings.flatMap((r) => r.x));
-    gl.uniform4fv(loc(p, 'uOrb'), s.orbs.flat());
-    gl.uniform4fv(loc(p, 'uGlow'), s.glow);
-    gl.uniform1f(loc(p, 'uSpin'), s.spin);
     gl.uniform1f(loc(p, 'uPixel'), pixels);
-    gl.uniform3fv(loc(p, 'uMid'), s.mid);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.BLEND);
 
@@ -629,6 +532,6 @@ ${PERSON}
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  const api = { canvas, open, resize, draw, judge, ideas, aim, project, aspect: 1.6, width: 1, height: 1, written: false, onwrite: null, onlost: null };
+  const api = { canvas, open, resize, draw, judge, aspect: 1.6, width: 1, height: 1, written: false, onwrite: null, onlost: null };
   return api;
 })();

@@ -26,6 +26,7 @@
   <script src="steps.js" defer></script>
   <script src="roadmap.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="home.js" defer></script>
   <script src="daily.js" defer></script>
   <script src="motion.js" defer></script>
   <script src="mascot.js" defer></script>
@@ -59,51 +60,69 @@
   </header>
 
   <main id="home">
-    <section class="film" aria-label="Welcome">
-      <div class="stage" data-stage>
-        <canvas id="universe" aria-hidden="true"></canvas>
-
-        <div class="beat hero shell" data-from="0" data-to="0.4">
-          <h1>Quantum mechanics, brought into focus.</h1>
-          <div class="beat-side">
-            <p>Online courses for every level, four short lectures a day. The Beginner course is completely free.</p>
-            <div class="actions">
-              <a class="btn btn-primary" id="hero-start" href="#beginner"><span>Start free</span><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
-              <a class="btn btn-quiet" href="#courses">See all courses</a>
-            </div>
+    <section class="start shell">
+      <div class="start-words">
+        <h1>Learn quantum mechanics from zero.</h1>
+        <p>Short lectures, a practice question after each one, and a clear roadmap from beginner to advanced. The Beginner course is free, and basic algebra is all you need.</p>
+        <form class="find" role="search">
+          <label for="topic-search">What do you want to learn?</label>
+          <div class="find-field">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8.5" cy="8.500" r="5.5"/><path d="m13 13 4.500 4.500"/></svg>
+            <input id="topic-search" type="text" placeholder="Search 90 topics" autocomplete="off" spellcheck="false" enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="topic-results">
           </div>
-        </div>
-
-        <div class="beat ideas-beat shell" data-from="0.72">
-          <h2>Three famous puzzles, and you in the middle.</h2>
-          <div class="ideas">
-            <article class="idea" data-idea="0">
-              <h3>Schrödinger’s cat</h3>
-              <p>Until you look, it is awake and asleep at once.</p>
-              <a class="ref" href="#beginner">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
-            </article>
-            <article class="idea" data-idea="1">
-              <h3>Quantum tunnelling</h3>
-              <p>Throw a wave at a solid wall, and part of it turns up on the other side.</p>
-              <a class="ref" href="#intermediate">Explained in the Intermediate course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
-            </article>
-            <article class="idea" data-idea="2">
-              <h3>The double slit</h3>
-              <p>Send electrons at two gaps, one at a time. Together they still draw a wave’s stripes.</p>
-              <a class="ref" href="#beginner">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
-            </article>
-          </div>
+          <div class="find-results" id="topic-results" role="listbox" aria-label="Topics" hidden></div>
+          <p class="find-ideas"><a href="#beginner/topic/4">Double slit</a><a href="#beginner/topic/18">Tunnelling</a><a href="#beginner/topic/22">Spin</a><a href="#beginner/topic/26">Entanglement</a><a href="#beginner/topic/23">Qubits</a></p>
+        </form>
+        <div class="actions">
+          <a class="btn btn-primary" id="hero-start" href="#beginner"><span>Start free</span><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+          <a class="btn btn-quiet" href="#courses">See all courses</a>
         </div>
       </div>
+      <section class="try" id="try" aria-labelledby="try-title">
+        <p class="try-top"><span>Beginner, Day 1</span><span>Try a question</span></p>
+        <h2 id="try-title">Which light has more energy per photon?</h2>
+        <div class="try-picks">
+          <button type="button" data-light="red" aria-pressed="false"><span>Red light</span></button>
+          <button type="button" data-light="blue" aria-pressed="false"><span>Blue light</span></button>
+        </div>
+        <div class="try-foot">
+          <p id="try-reply" role="status">Look at how often each wave comes past.</p>
+          <a class="ref" href="#beginner/day/1/1">Read this lecture, free<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+        </div>
+      </section>
     </section>
 
     <section class="map home-map" id="courses" aria-labelledby="courses-heading">
       <div class="map-scene" data-steps><canvas id="steps" aria-hidden="true"></canvas></div>
       <div class="map-head">
-        <h2 id="courses-heading" class="big">Pick your step.</h2>
-        <p>Start free. Go on when you’re ready.</p>
+        <h2 id="courses-heading" class="big">Three courses.</h2>
+        <p>Start with the free one. Go on when you’re ready.</p>
       </div>
       <div class="doors" id="course-cards"></div>
+    </section>
+
+    <section class="section shell" aria-labelledby="ideas-title">
+      <h2 id="ideas-title" class="big" data-rise>Ideas you’ll understand.</h2>
+      <div class="ideas" data-rise>
+        <article class="idea" data-idea="0">
+          <div class="idea-box"><canvas aria-hidden="true"></canvas><span class="idea-note" aria-hidden="true"></span></div>
+          <h3>Schrödinger’s cat</h3>
+          <p>Until you look, it is awake and asleep at once.</p>
+          <a class="ref" href="#beginner/topic/23">Superposition, in Beginner<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+        </article>
+        <article class="idea" data-idea="1">
+          <div class="idea-box"><canvas aria-hidden="true"></canvas><span class="idea-note" aria-hidden="true"></span></div>
+          <h3>Quantum tunnelling</h3>
+          <p>Throw a wave at a solid wall, and part of it turns up on the other side.</p>
+          <a class="ref" href="#beginner/topic/18">Tunnelling, in Beginner<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+        </article>
+        <article class="idea" data-idea="2">
+          <div class="idea-box"><canvas aria-hidden="true"></canvas><span class="idea-note" aria-hidden="true"></span></div>
+          <h3>The double slit</h3>
+          <p>Send electrons through two gaps, one at a time. Together they draw a wave’s stripes.</p>
+          <a class="ref" href="#beginner/topic/4">Double slit, in Beginner<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+        </article>
+      </div>
     </section>
 
     <section class="section shell split" id="how" aria-labelledby="how-title">
@@ -138,6 +157,15 @@
         <details><summary>Which course should I take?<span class="plus" aria-hidden="true"></span></summary><p>Start with Beginner if you’re new to quantum physics. Choose Intermediate if you know matrices and complex numbers, or Advanced if you’ve already studied operators, spin, and time evolution. Not sure? Ask Qubit, the cat in the corner.</p></details>
         <details><summary>What does it cost?<span class="plus" aria-hidden="true"></span></summary><p>Beginner is free, all of it. Intermediate and Advanced are paid. You can try one lecture of any course before you enroll.</p></details>
         <details><summary>Why do I need an account?<span class="plus" aria-hidden="true"></span></summary><p>Enrolling saves your place, your tests and your daily streak, so they need somewhere to live. Today’s four questions are open to everyone.</p></details>
+      </div>
+    </section>
+
+    <section class="closing" data-stage aria-labelledby="closing-title">
+      <canvas id="universe" aria-hidden="true"></canvas>
+      <div class="shell closing-words">
+        <h2 id="closing-title">Start with one lecture.</h2>
+        <p>It’s free, it’s short, and you don’t need an account.</p>
+        <a class="btn btn-primary" href="#beginner/day/1/1">Open the first lecture<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
       </div>
     </section>
   </main>

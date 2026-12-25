@@ -197,7 +197,7 @@ function buildCards() {
 }
 
 function buildResources(filter) {
-  resourceCards.innerHTML = learningResources.filter(item => filter === 'All' || item.level === filter).map(item => `
+  resourceCards.innerHTML = learningResources.filter(item => filter === 'All' || item.level === filter).slice(0, 3).map(item => `
     <article class="resource-card">
       <h3><a href="${item.url}" target="_blank" rel="noopener noreferrer">${item.title}</a><span class="card-meta">${item.provider}</span></h3>
       <p class="resource-about">${item.description}</p>
@@ -215,7 +215,7 @@ function taskList(course, week) {
 }
 
 /* The course page: the steps, with one part open at a time. roadmap.js places the steps. */
-function renderTrack(course) {
+function renderTrack(course, wanted = 0) {
   const { id } = course;
   const plan = plans[id];
   const topics = dailyCourses[id];
@@ -230,7 +230,7 @@ function renderTrack(course) {
     const number = index + 1;
     const done = here && dayProgress(course, number) === 4;
     const inner = `<b>${daysOf(id, number)}</b><span>${escaped(topic.title.replace(/^Month-end/, 'Final'))}</span>${done ? tickIcon : here ? '' : number === 1 ? '<i>Try it</i>' : lockIcon}`;
-    return `<li class="topic${done ? ' is-done' : ''}">${mayOpen(id, number, 1) ? `<a href="${dailyRoute(course, number)}">${inner}</a>` : `<span class="shut">${inner}<span class="sr-only">, opens when you enroll</span></span>`}</li>`;
+    return `<li class="topic${done ? ' is-done' : ''}${number === wanted ? ' is-wanted' : ''}">${mayOpen(id, number, 1) ? `<a href="${dailyRoute(course, number)}">${inner}</a>` : `<span class="shut">${inner}<span class="sr-only">, opens when you enroll</span></span>`}</li>`;
   };
   const testRow = (index) => {
     const lesson = course.lessons[index];
@@ -275,7 +275,7 @@ function renderTrack(course) {
         <div><dt>You’ll be able to</dt><dd>${course.outcome}</dd></div>
       </dl>
     </section>`;
-  Roadmap.enter(course);
+  Roadmap.enter(course, wanted);
 }
 
 /* Enrolling: an account, then a price if there is one, then in. */
@@ -533,6 +533,7 @@ function showPage(moveFocus = false) {
   const week = /^[1-4]$/.test(rawWeek) ? Number(rawWeek) : 0;
   const day = rawWeek === 'day' && /^([1-9]|[12][0-9]|30)$/.test(rawDay) ? Number(rawDay) : 0;
   const lecture = /^[1-4]$/.test(rawLecture) ? Number(rawLecture) : 1;
+  const topic = rawWeek === 'topic' && /^([1-9]|[12][0-9]|30)$/.test(rawDay) ? Number(rawDay) : 0;
   // Lectures and tests open after enrolling. The first lecture is there to try.
   if (course && ((day && !mayOpen(id, day, lecture)) || (week && !isEnrolled(id)))) { location.replace(courseRoute(course)); return; }
   const view = course ? (rawWeek === 'enroll' ? 'enrol' : day ? 'daily' : week ? 'lesson' : 'track') : hash === 'lesson' ? 'lab' : 'home';
@@ -543,7 +544,7 @@ function showPage(moveFocus = false) {
   setMenuOpen(false);
   if (view === 'track') {
     views.track.dataset.course = course.id;
-    renderTrack(course);
+    renderTrack(course, topic);
   }
   if (view === 'enrol') renderEnrol(course);
   if (view === 'lesson') renderLesson(course, week);
@@ -556,6 +557,8 @@ function showPage(moveFocus = false) {
     ? document.getElementById(hash) : null;
   if (target) target.scrollIntoView({ behavior: 'instant' });
   else window.scrollTo({ top: 0, behavior: 'instant' });
+  // On a phone the topics sit below the steps, so go to the one that was asked for
+  if (topic && window.innerWidth <= 820) views.track.querySelector('.is-wanted')?.scrollIntoView({ block: 'center', behavior: 'instant' });
   if (moveFocus && course) views[view].querySelector('h1').focus({ preventScroll: true });
   document.dispatchEvent(new Event('viewchange'));
 }

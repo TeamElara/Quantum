@@ -29,7 +29,7 @@
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(glide); }
   }
   function stop() { cancelAnimationFrame(raf); raf = 0; }
-  // Long jumps run at a steady pace, so the film plays in fast-forward
+  // Long jumps run at a steady pace
   function travel(y) {
     const from = window.scrollY;
     const to = Math.max(0, Math.min(limit(), y));
@@ -86,7 +86,7 @@
   header.addEventListener('focusin', () => header.classList.remove('is-away'));
   onScroll();
 
-  /* Text below the film rises into place once. */
+  /* Text further down rises into place once. */
   if (still.matches || !('IntersectionObserver' in window)) return;
   const reveal = new IntersectionObserver((entries) => {
     for (const { target: element, isIntersecting } of entries) {
