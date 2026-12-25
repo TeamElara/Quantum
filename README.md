@@ -1,24 +1,40 @@
 # Quantum in Four
 
-Open `index.html` directly in a browser. Choose Beginner, Intermediate, or Advanced for a 30-day quantum mechanics track. Each day has a guide with a worked example and four written lectures with practice questions and revealable explanations, for 120 lectures per track. The original four weekly quizzes are available as optional reviews.
+Open `index.html` directly in a browser. For a local server, use one that allows many requests at once, because the page loads about twenty small files.
 
-The course works offline. Guest and profile progress are stored separately in the browser, and clearing browser data removes progress. **Sign Up** creates a local profile and **Log In** reopens it in the same browser. The earlier `quantum.html` and `course.html` links still open the site.
+There are three courses. Beginner is free. Intermediate and Advanced are paid. A visitor opens a course page to see the roadmap, the tests and the price, can try one lecture, and enrolls to open the rest. Enrolling needs an account.
 
-The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. Apply one H gate to get an expected 50/50 split, or two H gates to return to the starting state.
+| Course | Length | Price | Topics |
+|---|---|---|---|
+| Beginner | 30 days | Free | 30, one a day |
+| Intermediate | 60 days | placeholder | 30, two days each |
+| Advanced | 120 days | placeholder | 30, four days each |
 
-The **Resources** section links to Team Elara’s full library in `resources.html`, with search and filters for level, topic, and cost. Weekly reviews include related recommendations from the library.
+Prices, lengths and the currency are at the top of `plans.js`. Change them there and every page follows.
+
+**Not real yet.** The checkout is a test. It asks for no card details and takes no money (`PAYMENTS_LIVE` in `plans.js`). Accounts, enrolment, progress and streaks are kept in the visitor's own browser, which means they do not follow them to another device and can be edited by them. Selling courses for real needs a payment provider and a server that checks who has paid.
+
+**Four questions a day** are in `daily.js`. Seven days of questions repeat until more rows are added. Finishing all four adds a day to the streak of anyone who is signed in.
+
+**Qubit**, the cat in the corner, answers two questions: which course to take, and what suits the thing you are preparing for. It follows a short script in `mascot.js`, so it costs nothing to run and sends nothing anywhere.
+
+The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. The **Resources** section links to Team Elara’s full library in `resources.html`.
 
 ## Design
 
-The homepage is one continuous scene, and scrolling is its clock. The liquid is a live solution of the free Schrödinger equation: noise focuses into the word "Quantum", dissolves, collapses when measured, passes two slits, and builds stripes that become the three courses. Lectures use the same idea. A lecture's title starts blurred and sharpens as the learner works through it.
+The homepage is one continuous scene, and scrolling is its clock. The liquid is a live solution of the free Schrödinger equation. The word "Quantum" dissolves into a sea, gathers again as Schrödinger’s cat, then as two entangled arrows, meets a wall it partly passes through, crosses two gaps, and builds the stripes that become the three courses. Each stop names one famous idea, explains it in a line, and says which course covers it.
 
-- `wave.js` is the WebGL 2 engine. It transforms a word once, multiplies each wave number by `exp(-ik²t/2)`, and transforms back every frame. It has no libraries and lowers its own resolution on slow machines.
-- `story.js` decides what the engine shows. `filmKeys` holds the camera and light for each scroll position, in screens. `.beat` elements in `index.html` set when each text appears with `data-from` and `data-to`.
-- `app.js` runs the pages and the lecture player. Space or the right arrow moves forward, the left arrow goes back, and Escape returns to the course.
+A course page is a carpet that unrolls as you scroll. Its pattern is |ψ|² for an electron in a box, position across and time down, with a different starting place for each course. The course name, price, weeks and the path between topics are woven into it.
+
+- `wave.js` is the liquid. It transforms a word or drawing once, multiplies each wave number by `exp(-ik²t/2)`, and transforms back every frame.
+- `story.js` decides what the liquid shows. `filmKeys` holds the camera for each scroll position, in screens. `cast` decides which drawing is in the water. `.beat` elements in `index.html` set when each text appears.
+- `carpet.js` draws the carpet. `roadmap.js` lays out a course page on it and pins each block to its place.
+- `app.js` runs the pages, enrolling and the lecture player. `profiles.js` holds accounts.
+- `mascot.js` draws Qubit and runs the chat.
 - `motion.js` eases wheel scrolling and reveals elements marked `data-rise`. `sphere.js` draws the lab's Bloch sphere.
-- `styles.css` holds the whole look. Red, blue, and violet always mean Beginner, Intermediate, and Advanced. They match hydrogen's three strongest visible lines.
+- Red, blue and violet always mean Beginner, Intermediate and Advanced. They match hydrogen's three strongest visible lines.
 
-Visitors who prefer reduced motion get a still page, and browsers without WebGL 2 get the same content without the scene.
+Visitors who prefer reduced motion get still pages, and browsers without WebGL 2 get the same content without the scenes. Three earlier homepage ideas are kept in `options/`.
 
 ## Add videos and resources later
 

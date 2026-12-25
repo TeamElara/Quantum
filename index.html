@@ -4,11 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="Learn quantum mechanics in 30 days, one clear idea at a time. Three levels, four short lectures a day, no sign-up needed.">
+  <meta name="description" content="Online courses in quantum mechanics for every level. Four short lectures a day. The Beginner course is free.">
   <title>Quantum in Four · Learn quantum mechanics</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3'/%3E%3Cpath d='M4 3v10' stroke='%23ff6350' stroke-width='2'/%3E%3Cpath d='M8 3v10' stroke='%2345c8ff' stroke-width='2'/%3E%3Cpath d='M12 3v10' stroke='%239c8bff' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="one-month-menu.js" defer></script>
   <script src="profiles.js" defer></script>
+  <script src="plans.js" defer></script>
   <script src="curriculum.js" defer></script>
   <script src="lectures-beginner.js" defer></script>
   <script src="lectures-intermediate.js" defer></script>
@@ -19,8 +21,12 @@
   <script src="sphere.js" defer></script>
   <script src="wave.js" defer></script>
   <script src="story.js" defer></script>
+  <script src="carpet.js" defer></script>
+  <script src="roadmap.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="daily.js" defer></script>
   <script src="motion.js" defer></script>
+  <script src="mascot.js" defer></script>
 </head>
 <body id="top">
   <a class="skip" href="#courses">Skip to the courses</a>
@@ -30,7 +36,7 @@
       <div id="account-nav" class="nav-container hidden" data-toggle-target="toggleable">
         <nav class="course-nav" aria-label="Course">
           <a href="#courses">Courses</a>
-          <a href="#how">Try a lecture</a>
+          <a href="#how">Today’s questions</a>
           <a href="#resources">Resources</a>
           <a href="#lesson">Circuit lab</a>
         </nav>
@@ -40,6 +46,7 @@
             <button type="button" id="signup">Sign Up</button>
           </div>
           <div class="btn-container" id="signed-in" hidden>
+            <a href="#how" class="streak-chip" id="streak-chip" hidden></a>
             <a href="#roadmap" id="learner"></a>
             <button type="button" id="logout">Log Out</button>
           </div>
@@ -57,53 +64,69 @@
         <div class="beat hero shell on" data-from="0" data-to="0.5">
           <h1><span class="liquid">Quantum</span> <span>mechanics, brought into focus.</span></h1>
           <div class="beat-side">
-            <p>Learn it in 30 days, one clear idea at a time. No sign-up, nothing to install.</p>
+            <p>Online courses for every level, four short lectures a day. The Beginner course is completely free.</p>
             <div class="actions">
-              <a class="btn btn-primary" id="hero-start" href="#beginner/day/1/1"><span>Start Day 1</span><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
-              <a class="btn btn-quiet" href="#courses">Choose a level</a>
+              <a class="btn btn-primary" id="hero-start" href="#beginner"><span>Start free</span><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="btn btn-quiet" href="#courses">See all courses</a>
             </div>
           </div>
         </div>
 
-        <div class="beat top shell moving-only" data-from="1.3" data-to="2.4">
+        <div class="beat top shell moving-only" data-from="1.3" data-to="2.3">
           <h2>This is not a video.</h2>
           <div class="beat-side">
-            <p>Your device is solving Schrödinger’s equation right now, and your scroll is the clock. Go back up and the word puts itself together again.</p>
-            <a class="ref" href="#advanced/day/29/1">How it works: Advanced, Day 29<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+            <p>It is Schrödinger’s equation, the rule every atom follows, solved live on your device. Your scroll is the clock.</p>
+            <a class="ref" href="#intermediate">Explained in detail in the Intermediate course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
           </div>
         </div>
 
-        <div class="beat top shell" data-from="2.62" data-to="3.55">
-          <h2>Look, and it picks one place.</h2>
+        <div class="beat side shell" data-from="2.85" data-to="3.9">
           <div class="beat-side">
-            <p>A particle spreads out like a wave until you measure it. Then you find it in a single spot, and chance decides which.</p>
-            <button type="button" class="btn btn-quiet" id="look">Look again</button>
-            <a class="ref" href="#beginner/day/10/1">Explained in Beginner, Day 10<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+            <h2>Schrödinger’s cat</h2>
+            <p id="cat-says" aria-live="polite">Until you look, it is awake and asleep at once.</p>
+            <button type="button" class="btn btn-quiet" id="look">Open the box</button>
+            <a class="ref" href="#beginner">Explained in detail in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
           </div>
         </div>
 
-        <div class="beat low shell" data-from="3.95" data-to="4.8">
-          <h2>One electron. Two gaps.</h2>
-          <div class="beat-side"><p>Which one does it go through?</p></div>
+        <div class="beat top shell" data-from="4.36" data-to="5.24">
+          <h2>Entanglement</h2>
+          <div class="beat-side">
+            <p>Two particles share one fate. Check one and you know the other, however far apart they are.</p>
+            <a class="ref" href="#advanced">Explained in detail in the Advanced course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+          </div>
         </div>
 
-        <div class="beat low shell moving-only" data-from="5.05" data-to="5.75">
+        <div class="beat side shell" data-from="5.62" data-to="6.42">
+          <div class="beat-side">
+            <h2>Quantum tunnelling</h2>
+            <p>Throw a wave at a solid wall, and part of it turns up on the other side.</p>
+            <a class="ref" href="#intermediate">Explained in detail in the Intermediate course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+          </div>
+        </div>
+
+        <div class="beat low shell" data-from="6.72" data-to="7.4">
+          <h2>The double slit</h2>
+          <div class="beat-side"><p>Send one electron at two gaps. Which one does it go through?</p></div>
+        </div>
+
+        <div class="beat low shell moving-only" data-from="7.6" data-to="8.28">
           <h2><span id="electrons" class="count">1</span> <span id="electrons-word">electron</span></h2>
           <div class="beat-side"><p>Each one lands as a single dot. So far it looks random.</p></div>
         </div>
 
-        <div class="beat low shell" data-from="5.85" data-to="6.55">
-          <h2>Then stripes appear.</h2>
+        <div class="beat low shell" data-from="8.38" data-to="9.08">
+          <h2>It went through both.</h2>
           <div class="beat-side">
-            <p>They crossed one at a time, and together they still drew a wave’s pattern. By Day 4 you can calculate it yourself.</p>
-            <a class="ref" href="#beginner/day/4/1">Explained in Beginner, Day 4<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+            <p>One at a time, they still draw a wave’s stripes.</p>
+            <a class="ref" href="#beginner">Explained in detail in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
           </div>
         </div>
 
-        <div class="beat doors-beat" data-from="6.95">
+        <div class="beat doors-beat" data-from="9.45">
           <div class="shell doors-head">
             <h2 id="courses-heading">Three ways in.</h2>
-            <p>All of it is taught here, from the first wave to the full equation.</p>
+            <p>Start free. Go on when you’re ready.</p>
           </div>
           <div class="doors" id="course-cards"></div>
         </div>
@@ -113,10 +136,11 @@
 
     <section class="section shell split" id="how" aria-labelledby="how-title">
       <div class="split-head">
-        <h2 id="how-title" class="big" data-rise>This is a whole lecture.</h2>
-        <p data-rise style="--n: 1">One idea, one question, done. There are four a day. Try the first one here.</p>
+        <h2 id="how-title" class="big" data-rise>Four questions a day.</h2>
+        <p data-rise style="--n: 1">One idea, one question, done. Come back tomorrow and four new ones are waiting.</p>
+        <div class="streak" id="streak" data-rise style="--n: 2"></div>
       </div>
-      <div class="sample" id="sample" data-rise style="--n: 1"></div>
+      <div class="sample daily" id="daily-card" data-rise style="--n: 1"></div>
     </section>
 
     <section class="section shell" id="resources" aria-labelledby="resources-title">
@@ -139,14 +163,20 @@
     <section class="section shell split faq" aria-labelledby="faq-title">
       <h2 id="faq-title" class="big" data-rise>Before you start</h2>
       <div class="split-side rows">
-        <details><summary>Which level should I take?<span class="plus" aria-hidden="true"></span></summary><p>Start with Beginner if you’re new to quantum physics. Choose Intermediate if you know matrices and complex numbers, or Advanced if you’ve already studied operators, spin, and time evolution.</p></details>
-        <details><summary>Do I need an account?<span class="plus" aria-hidden="true"></span></summary><p>All lessons are open to guests. Create a local profile if you want separate progress for each learner using this browser.</p></details>
-        <details><summary>Can I study offline?<span class="plus" aria-hidden="true"></span></summary><p>The lessons, quizzes, checklists, and circuit lab run in this browser offline. External readings and simulations open their providers’ websites.</p></details>
+        <details><summary>Which course should I take?<span class="plus" aria-hidden="true"></span></summary><p>Start with Beginner if you’re new to quantum physics. Choose Intermediate if you know matrices and complex numbers, or Advanced if you’ve already studied operators, spin, and time evolution. Not sure? Ask Qubit, the cat in the corner.</p></details>
+        <details><summary>What does it cost?<span class="plus" aria-hidden="true"></span></summary><p>Beginner is free, all of it. Intermediate and Advanced are paid. You can try one lecture of any course before you enroll.</p></details>
+        <details><summary>Why do I need an account?<span class="plus" aria-hidden="true"></span></summary><p>Enrolling saves your place, your tests and your daily streak, so they need somewhere to live. Today’s four questions are open to everyone.</p></details>
       </div>
     </section>
   </main>
 
-  <main id="track-view" class="track-view" hidden><div class="track-stage" data-stage></div><div class="shell" id="track-body"></div></main>
+  <main id="track-view" class="track-view" hidden>
+    <div class="course-film"><div class="course-stage">
+      <canvas id="carpet" aria-hidden="true"></canvas>
+      <div id="track-body"></div>
+    </div></div>
+  </main>
+  <main id="enrol-view" class="player enrol-view" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="enrol"></div></main>
   <main id="lesson-view" class="shell lesson-view" hidden></main>
   <main id="daily-view" class="player" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="player"></div></main>
 
@@ -198,10 +228,19 @@
   </main>
 
   <footer class="footer">
-    <div class="shell footer-row">
-      <a class="wordmark" href="#home">Quantum in Four by Team Elara</a>
-      <nav aria-label="Footer"><a href="#courses">Courses</a><a href="#resources">Resources</a><a href="resources.html">Full library</a><a href="#lesson">Circuit lab</a></nav>
-      <a class="top-link" href="#top">Back to top</a>
+    <div class="foot-lead shell">
+      <h2>Four ideas a day.<br>One strange world.</h2>
+      <a class="btn btn-primary" href="#beginner">Start free<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+    </div>
+    <nav class="foot-doors" aria-label="Courses">
+      <a class="beginner" href="#beginner"><strong>Beginner</strong><span data-price="beginner"></span></a>
+      <a class="intermediate" href="#intermediate"><strong>Intermediate</strong><span data-price="intermediate"></span></a>
+      <a class="advanced" href="#advanced"><strong>Advanced</strong><span data-price="advanced"></span></a>
+    </nav>
+    <div class="footer-row shell">
+      <a class="wordmark" href="#home">Quantum in Four</a>
+      <nav aria-label="Footer"><a href="#how">Today’s questions</a><a href="#lesson">Circuit lab</a><a href="resources.html">Full library</a><a class="top-link" href="#top">Back to top</a></nav>
+      <span class="quiet">© 2026 Team Elara</span>
     </div>
   </footer>
 
@@ -211,8 +250,8 @@
     <p id="account-info"></p>
     <form id="profile-form" method="dialog" autocomplete="off">
       <label for="nickname">Username</label>
-      <input id="nickname" required maxlength="32" placeholder="Your local username" autocapitalize="none" spellcheck="false">
-      <label for="pin">Local PIN</label>
+      <input id="nickname" required maxlength="32" placeholder="Pick a name" autocapitalize="none" spellcheck="false">
+      <label for="pin">PIN</label>
       <input id="pin" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" required placeholder="4–8 digits" autocomplete="off">
       <p role="alert" id="account-error"></p>
       <button class="btn btn-primary" id="account-submit"></button>

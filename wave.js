@@ -75,7 +75,7 @@ const Wave = (() => {
   in vec2 uv; out vec4 o;
   uniform sampler2D uPsi; uniform vec2 uN, uL, uC, uS; uniform vec2 uAmp, uSpread;
   uniform vec4 uPk[${PACKETS}]; uniform float uPkS;
-  uniform float uTank, uK, uPhase, uGapX, uWallZ, uSwell, uTime;
+  uniform float uTank, uK, uPhase, uGapX, uWallZ, uSwell, uTime; uniform vec4 uTun;
   vec4 bicubic(sampler2D t, vec2 p, vec2 n){
     p = p * n - .5; vec2 f = fract(p); p -= f;
     vec2 f2 = f*f, f3 = f2*f;
@@ -104,6 +104,14 @@ const Wave = (() => {
       vec2 two = cis(uK * ra - uPhase) / sqrt(1. + ra * 1.1) + cis(uK * rb - uPhase) / sqrt(1. + rb * 1.1);
       vec2 one = cis(uK * (uWallZ - p.y) - uPhase);
       psi += uTank * mix(one * smoothstep(uWallZ - .1, uWallZ + .4, p.y), two * .95, far);
+    }
+    // One packet running at a solid wall: most of it bounces, the rest appears behind.
+    // uTun is strength, distance still to go, length and width of the packet.
+    if (uTun.x > 0.) {
+      vec2 q = p - vec2(0., uWallZ); float a = 2. * uTun.z * uTun.z, side = exp(-q.x*q.x / (2. * uTun.w * uTun.w));
+      float on = q.y - uTun.y, back = q.y + uTun.y;
+      vec2 go = exp(-on*on / a) * cis(-uK * q.y - uPhase);
+      psi += uTun.x * side * (q.y > 0. ? go + .89 * exp(-back*back / a) * cis(uK * q.y - uPhase) : .456 * go);
     }
     float d = dot(psi, psi);
     float h = mix(psi.x, d, .42);
@@ -184,7 +192,8 @@ const Wave = (() => {
   }
   vec3 slab(vec3 o, vec3 d, float t, vec3 n){
     vec3 p = o + d * t; float f = .03 + .97 * pow(1. - abs(dot(n, d)), 5.);
-    return open(p, reflect(d, n), .10) * f * .8 + vec3(.0016, .0017, .002);
+    float edge = smoothstep(.16, .0, uWallH - p.y);  // the rim catches the light, so a low wall can be read from above
+    return open(p, reflect(d, n), .10) * f * .8 + vec3(.0016, .0017, .002) + vec3(.10, .105, .115) * step(.5, n.y) + vec3(.05, .052, .056) * edge * step(n.y, .5);
   }
   vec3 env(vec3 o, vec3 d, float rough){
     vec3 n; float t = slabs(o, d, n);
@@ -394,12 +403,41 @@ const Wave = (() => {
   const asked = [null, null];
   const sizes = [[1, 1], [1, 1]];
 
+  // Takes what is on the paper into ψ(x, 0) for one of the two slots
+  function load(slot) {
+    gl.bindTexture(gl.TEXTURE_2D, inkTex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paper);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.disable(gl.BLEND);
+    gl.disable(gl.DEPTH_TEST);
+    quad(P.load, ping[1], { uTex: inkTex, uN: [NX, NZ] });
+    transform(ping[1], words[slot], -1, 1 / (NX * NZ));
+  }
+
+  // Any drawing can be a starting wave. `paint` gets a pen whose origin is the middle
+  // of the water and whose unit is one unit of the scene.
+  function picture(slot, name, paint) {
+    if (written[slot] === name) return;
+    written[slot] = name;
+    asked[slot] = () => picture(slot, name, paint);
+    if (paper.width !== NX) { paper.width = NX; paper.height = NZ; }
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.fillStyle = '#000';
+    pen.fillRect(0, 0, NX, NZ);
+    pen.setTransform(NX / LX, 0, 0, NZ / LZ, NX / 2, NZ / 2);
+    pen.lineCap = pen.lineJoin = 'round';
+    paint(pen);
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    load(slot);
+  }
+
   // Draws up to three lines as large as they fit and returns the size in units
   function word(slot, text, { weight = 700, maxW = 13.6, maxH = 9, size = 0 } = {}) {
     const key = `${text}|${weight}|${maxW}|${maxH}|${size}`;
     if (written[slot] === key) return sizes[slot];
     written[slot] = key;
-    asked[slot] = [text, { weight, maxW, maxH, size }];
+    asked[slot] = () => word(slot, text, { weight, maxW, maxH, size });
     if (paper.width !== NX) { paper.width = NX; paper.height = NZ; }
     const unit = NX / LX;
     const lines = text.split('\n');
@@ -418,14 +456,7 @@ const Wave = (() => {
     pen.textAlign = 'center';
     pen.textBaseline = 'alphabetic';
     lines.forEach((line, i) => pen.fillText(line, NX / 2, NZ / 2 + (i - (lines.length - 1) / 2) * px * 0.95 + px * 0.355));
-    gl.bindTexture(gl.TEXTURE_2D, inkTex);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paper);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.disable(gl.BLEND);
-    gl.disable(gl.DEPTH_TEST);
-    quad(P.load, ping[1], { uTex: inkTex, uN: [NX, NZ] });
-    transform(ping[1], words[slot], -1, 1 / (NX * NZ));
+    load(slot);
     sizes[slot] = [(widest * px) / 100 / unit, (lines.length * px * 0.95) / unit];
     return sizes[slot];
   }
@@ -479,7 +510,7 @@ const Wave = (() => {
     makeGrid();
     gl.bindVertexArray(emptyVao);
     written.fill(null);
-    asked.forEach((args, slot) => { if (args) word(slot, ...args); });
+    asked.forEach((again) => { if (again) again(); });
   }
   function pace(ms) {
     if (settled || ms > 200 || ++frames < 20) return;
@@ -528,6 +559,7 @@ const Wave = (() => {
     t: [0, 0], amp: [1, 0], spread: [0, 0], soft: 0.045, height: 0.42, swell: 0, sigma: 0.34, packet: 1,
     tank: 0, k: 6.6, gap: 1.2, gapW: 0.42, wall: 0, wallZ: 2, wallH: 6,
     cam: [0, 9, 6], look: [0, 0, 0], fov: 34, shift: [0, 0], centre: [0, 0], span: [18, 12],
+    tun: [0, 9, 1, 1.6],
     lampX: [-6, 0, 6], lampW: [0.05, 0.05, 0.05], lampI: [0, 0, 0], lampZ: -16, lampTop: 60,
     pattern: 0, patternD: 6, fringe: 1, count: 0, dotFade: 0,
     sky: 1, haze: 0, key: -1.0, fill: [1, 0.2, 0.1], f0: 0.3, film: 0.5, ink: 1, glow: 0, glowC: [1, 1, 1], expo: 1, flash: 0, bloom: 0.5,
@@ -578,7 +610,7 @@ const Wave = (() => {
     packets.slice(-PACKETS).forEach((p, i) => pk.set([p.x, p.z, p.t, p.amp * s.packet * Math.min(1, (p.life - p.t) / (p.life * 0.4))], i * 4));
     quad(P.height, height, {
       uPsi: psi.tex, uN: [NX, NZ], uL: [LX, LZ], uC: s.centre, uS: s.span, uAmp: s.amp, uSpread: s.spread, uPk: pk, uPkS: s.sigma,
-      uTank: s.tank, uK: s.k, uPhase: (clock * 3.4) % (Math.PI * 2), uGapX: s.gap, uWallZ: s.wallZ, uSwell: s.swell, uTime: clock,
+      uTank: s.tank, uK: s.k, uPhase: (clock * 3.4) % (Math.PI * 2), uGapX: s.gap, uWallZ: s.wallZ, uSwell: s.swell, uTime: clock, uTun: s.tun,
     });
     quad(P.slope, map, { uTex: height.tex, uS: s.span });
     gl.bindTexture(gl.TEXTURE_2D, map.tex);
@@ -659,6 +691,7 @@ const Wave = (() => {
   return {
     canvas,
     word,
+    picture,
     touch,
     stop,
     scene(fn) { sceneFn = fn; if (fn) start(); else stop(); },

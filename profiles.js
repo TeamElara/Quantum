@@ -18,7 +18,7 @@ function profileKey(name) {
 
 function restoreProfile() {
   try {
-    const name = sessionStorage.getItem(sessionKey);
+    const name = localStorage.getItem(sessionKey);
     if (name && localStorage.getItem(profileKey(name))) activeName = name;
   } catch {
     // The course can also run as a guest when browser storage is disabled.
@@ -33,12 +33,12 @@ function renderAccount() {
 
 function openAccount(create) {
   creatingProfile = create;
-  document.querySelector('#account-title').textContent = create ? 'Create a local profile' : 'Log in to Quantum in Four';
+  document.querySelector('#account-title').textContent = create ? 'Create your account' : 'Log in to Quantum in Four';
   document.querySelector('#account-info').textContent = create
-    ? 'Choose a username and PIN for this browser. Your progress stays on this device.'
+    ? 'Pick a name and a PIN. For now your account, progress and streak are kept on this device only.'
     : 'Use the username and PIN you created in this browser.';
-  submitAccount.textContent = create ? 'Create profile' : 'Log In';
-  switchMode.textContent = create ? 'Already have a profile? Log in' : 'New here? Sign up';
+  submitAccount.textContent = create ? 'Sign Up' : 'Log In';
+  switchMode.textContent = create ? 'Already have an account? Log in' : 'New here? Sign up';
   accountError.textContent = '';
   pin.value = '';
   if (!account.open) account.showModal();
@@ -82,16 +82,16 @@ profileForm.addEventListener('submit', async (event) => {
       profile = { name, salt, verifier };
       localStorage.setItem(key, JSON.stringify(profile));
     } else if (profile?.verifier !== verifier) {
-      accountError.textContent = 'Check your local username and PIN, or sign up in this browser.';
+      accountError.textContent = 'That name and PIN don’t match. Try again, or sign up.';
       return;
     }
-    sessionStorage.setItem(sessionKey, profile.name);
+    localStorage.setItem(sessionKey, profile.name);
     activeName = profile.name;
     renderAccount();
     account.close();
     window.dispatchEvent(new Event('profilechange'));
   } catch {
-    accountError.textContent = 'Local profiles need browser storage and Web Crypto. You can still use the course as a guest.';
+    accountError.textContent = 'Accounts need browser storage, and it is switched off here.';
   } finally {
     submitAccount.disabled = switchMode.disabled = false;
   }
@@ -102,7 +102,7 @@ switchMode.addEventListener('click', () => openAccount(!creatingProfile));
 document.querySelector('#login').addEventListener('click', () => openAccount(false));
 document.querySelector('#signup').addEventListener('click', () => openAccount(true));
 document.querySelector('#logout').addEventListener('click', () => {
-  sessionStorage.removeItem(sessionKey);
+  localStorage.removeItem(sessionKey);
   activeName = '';
   renderAccount();
   window.dispatchEvent(new Event('profilechange'));
