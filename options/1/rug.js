@@ -7,6 +7,10 @@
 // there. ψ is summed from the box's own standing waves, n = 1, 2, 3 …, whose energy
 // grows as n². The pile, light and yarn are ordinary graphics. No libraries.
 const Rug = (() => {
+  // If this GPU cannot run the shaders, the page falls back to its still version
+  try { return start(); } catch (error) { console.info(error.message); return null; }
+
+  function start() {
   const canvas = document.querySelector('#rug');
   if (!document.documentElement.classList.contains('live')) return null; // still page, no need for a GPU
   const gl = canvas && canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -446,4 +450,5 @@ const Rug = (() => {
   const api = { W, canvas, gl, state, look, aspect: 1.6, width: 1440, height: 900, setTau, setStart, setWords, aim, screen, ground, resize, draw, judge, stroke, lift: LIFT, radius: (roll) => Math.sqrt(CORE * CORE + Math.max(0, state.len - roll) * TH / Math.PI), get quality() { return quality; } };
   resize();
   return api;
+  }
 })();

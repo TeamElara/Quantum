@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#147552">
+  <meta name="description" content="A free online course in quantum mechanics. Three levels, 30 days each, four short lectures a day. No sign-up needed.">
+  <title>Learn quantum mechanics in 30 days · Quantum in Four</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23147552'/%3E%3Ccircle cx='8' cy='8' r='4.6' fill='%23f6f7e4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !/[?&]still/.test(location.search)) document.documentElement.classList.add('live');</script>
+  <script src="days.js" defer></script>
+  <script src="pictures.js" defer></script>
+  <script src="wall.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#courses">Skip to the courses</a>
+  <main id="top">
+    <section class="film" aria-label="The course">
+      <div class="stage">
+        <canvas id="wall" aria-hidden="true"></canvas>
+
+        <header class="head">
+          <a class="mark" href="#top">Quantum in Four</a>
+          <nav aria-label="Main">
+            <a href="#courses">Courses</a>
+            <a href="#lesson">Try a lesson</a>
+            <a href="../../resources.html">Library</a>
+            <a class="go" href="../../index.html#beginner/day/1/1">Start Day 1</a>
+          </nav>
+        </header>
+
+        <div class="beat hero on" data-beat="0">
+          <div class="plate words" data-plate>
+            <h1>Learn quantum mechanics in 30 days</h1>
+            <p>A free online course at three levels, with four short lectures a day. No sign-up.</p>
+            <div class="row">
+              <a class="btn" href="../../index.html#beginner/day/1/1">Start Day 1<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="btn btn-2" href="#courses">Choose your level</a>
+            </div>
+          </div>
+          <div class="plate cat-note" data-plate>
+            <p id="cat-text">Is the cat awake or asleep? Until you look, it isn’t settled.</p>
+            <button type="button" class="btn btn-2" id="look">Look</button>
+          </div>
+        </div>
+
+        <div class="beat close" data-beat="1">
+          <div class="card">
+            <h2>Every disc is a qubit.</h2>
+            <p>Its lean sets the odds. When you look, it has to fall one way.</p>
+            <label class="lean"><span>Chance of landing white <output id="odds">75%</output></span><input type="range" id="lean" min="5" max="95" value="75" step="1"></label>
+            <div class="row"><button type="button" class="btn" id="look-all">Look at all 100</button><output id="tally" class="tally"></output></div>
+            <div class="quiz" id="quiz">
+              <p class="ask">Now look again, straight away. What happens?</p>
+              <div class="row"><button type="button" class="btn btn-3" data-answer="yes">Same answers</button><button type="button" class="btn btn-3" data-answer="no">New answers</button></div>
+              <p class="reply" role="status" aria-live="polite">This is a real question from Beginner, Day 10. Every lecture is this short.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="beat eye" data-beat="2">
+          <div class="plate" data-plate>
+            <h2><span id="looks">1</span> <span id="looks-word">look</span></h2>
+            <p id="looks-text">One look at each disc is just noise.</p>
+            <a class="ref" href="../../index.html#beginner/day/5/4">Explained in Beginner, Day 5</a>
+          </div>
+        </div>
+
+        <div class="beat calendar" data-beat="3">
+          <div class="plate cal-head" data-plate>
+            <h2>30 days, four lectures a day</h2>
+            <div class="tabs" role="group" aria-label="Show the days for">
+              <button type="button" data-level="beginner" aria-pressed="true">Beginner</button>
+              <button type="button" data-level="intermediate" aria-pressed="false">Intermediate</button>
+              <button type="button" data-level="advanced" aria-pressed="false">Advanced</button>
+            </div>
+          </div>
+          <ol class="cells" id="cells"></ol>
+          <div class="plate cal-day" data-plate>
+            <p class="day-name"><b id="day-n">Day 1</b> <span id="day-t"></span></p>
+            <ul id="day-l"></ul>
+          </div>
+        </div>
+
+        <div class="beat courses" data-beat="4">
+          <div class="plate three-head" data-plate><h2>Three levels. Pick yours.</h2>
+            <div class="pick" role="group" aria-label="Level"><button type="button" aria-pressed="true">Beginner</button><button type="button" aria-pressed="false">Intermediate</button><button type="button" aria-pressed="false">Advanced</button></div>
+          </div>
+          <div class="three" id="course-list"></div>
+          <noscript><p class="plate">Choose a course: <a href="../../index.html#beginner">Beginner</a>, <a href="../../index.html#intermediate">Intermediate</a> or <a href="../../index.html#advanced">Advanced</a>.</p></noscript>
+        </div>
+      </div>
+      <span class="spot" id="lesson"></span>
+      <span class="spot" id="courses"></span>
+    </section>
+
+    <section class="after">
+      <div class="faq">
+        <h2>Before you start</h2>
+        <div>
+          <details><summary>Which level should I take?</summary><p>Start with Beginner if you’re new to quantum physics. Choose Intermediate if you know matrices and complex numbers, or Advanced if you’ve already studied operators, spin and time evolution.</p></details>
+          <details><summary>Does it cost anything?</summary><p>No. Every lecture is free and open, and you don’t need an account. Your progress is saved in this browser.</p></details>
+          <details><summary>Are the discs really quantum?</summary><p>They are a simulation. A disc leaning at angle θ falls white with chance cos²(θ/2), the same rule a real qubit follows, and your browser rolls the dice. The cat is Schrödinger’s joke about using that rule on something as big as a cat.</p></details>
+        </div>
+      </div>
+      <footer>
+        <span>Quantum in Four by Team Elara</span>
+        <nav aria-label="Footer"><a href="#courses">Courses</a><a href="../../resources.html">Library</a><a href="../../index.html#lesson">Circuit lab</a><a href="#top">Back to top</a></nav>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
