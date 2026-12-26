@@ -150,7 +150,7 @@ const Roadmap = (() => {
   function top() { if (mode === 'track') root.classList.toggle('in-film', window.scrollY < 60 && !root.classList.contains('no-steps')); }
   window.addEventListener('scroll', top, { passive: true });
 
-  function enter(next, wanted = 0) {
+  function enter(next, wanted = 0, part = -1) {
     course = next;
     const spot = wanted ? { day: wanted } : isEnrolled(course.id) ? nextLecture(course) : { day: 1 };
     picked = spot ? PARTS.findIndex(([from, to]) => spot.day >= from && spot.day <= to) : 4;
@@ -166,7 +166,7 @@ const Roadmap = (() => {
         pick((i + move + tabs.length) % tabs.length, true);
       });
     });
-    pick(picked);
+    pick(PARTS[part] ? part : picked);
     show('track');
     top();
   }

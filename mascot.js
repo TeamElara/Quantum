@@ -357,7 +357,7 @@
     if (to.startsWith('pick:')) {
       const [, id, why] = to.split(':');
       pick = id;
-      const ok = await say(`Go with <strong>${NAMES[id]}</strong>. ${WHY[`${id}:${why}`]}`, `<p class="chat-facts">${priceOf(id)}, ${plans[id].length}</p><a class="btn btn-primary ${id}" href="#${id}">See the ${NAMES[id]} course</a>`);
+      const ok = await say(`Go with <strong>${NAMES[id]}</strong>. ${WHY[`${id}:${why}`]}`, `<p class="chat-facts">${priceOf(id)}, ${COURSE_LENGTH}</p><a class="btn btn-primary ${id}" href="#${id}">See the ${NAMES[id]} course</a>`);
       if (!ok) return;
       feel('happy', 3.4);
       jump(1.15);
@@ -375,8 +375,8 @@
     turn++;
     for (const old of log.querySelectorAll('.choices')) old.remove();
     const course = Object.keys(NAMES).find((id) => q.includes(id));
-    const list = Object.keys(NAMES).map((id) => `${NAMES[id]}: ${priceOf(id)}, ${plans[id].length}`).join('<br>');
-    if (/price|cost|free|pay|fee|money|how long|month|duration|₹|\$/.test(q)) { if (await say(course ? `${NAMES[course]} is ${priceOf(course)}${freeCourse(course) ? '' : ','} ${freeCourse(course) ? 'and' : 'and it'} takes ${plans[course].length}.` : list)) offer([['Which course should I take?', 'level'], ['I’m preparing for something', 'goal']]); return; }
+    const list = Object.keys(NAMES).map((id) => `${NAMES[id]}: ${priceOf(id)}, ${COURSE_LENGTH}`).join('<br>');
+    if (/price|cost|free|pay|fee|money|how long|month|duration|₹|\$/.test(q)) { if (await say(course ? `${NAMES[course]} is ${priceOf(course)}${freeCourse(course) ? '' : ','} ${freeCourse(course) ? 'and' : 'and it'} takes ${COURSE_LENGTH}.` : list)) offer([['Which course should I take?', 'level'], ['I’m preparing for something', 'goal']]); return; }
     if (/school|class|board/.test(q)) return go('pick:beginner:school');
     if (/master|entrance|gate|jam|competitive/.test(q)) return go('exam');
     if (/universit|college|degree|semester|bsc|b\.sc/.test(q)) return go('uni');

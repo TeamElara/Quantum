@@ -115,6 +115,8 @@ challenge.addEventListener('submit', (event) => {
 const views = {
   home: document.querySelector('#home'),
   track: document.querySelector('#track-view'),
+  schedule: document.querySelector('#schedule-view'),
+  chapter: document.querySelector('#chapter-view'),
   lesson: document.querySelector('#lesson-view'),
   daily: document.querySelector('#daily-view'),
   enrol: document.querySelector('#enrol-view'),
@@ -183,13 +185,18 @@ function courseRoute(course, week) {
   return '#' + course.id + (week ? '/' + week : '');
 }
 
+const chapterRoute = (course, number) => `#${course.id}/chapter/${number}`;
+const reviewRoute = (course) => `#${course.id}/review`;
+const roadmapRoute = (course, day) => `#${course.id}/roadmap/${PARTS.findIndex(([first, last]) => day >= first && day <= last) + 1}`;
+const fullRoadmapRoute = (course) => `#${course.id}/roadmap`;
+
 // The three courses, one under each step. The price is written on the step itself.
 function buildCards() {
   courseCards.innerHTML = courses.map((course) => `
     <article class="door ${course.id}">
       <h3><a href="${courseRoute(course)}">${course.level}</a></h3>
       <p>${course.pitch}</p>
-      <p class="door-price"><strong>${priceOf(course.id)}</strong> <span>${plans[course.id].length}, four lectures a day</span></p>
+      <p class="door-price"><strong>${priceOf(course.id)}</strong> <span>${COURSE_LENGTH}, four lectures a day</span></p>
       <div class="door-foot"><span class="btn btn-primary" aria-hidden="true"><span data-door="${course.id}">See the course</span>${arrowIcon}</span></div>
     </article>`).join('');
   document.querySelector('.home-map .map-scene').insertAdjacentHTML('beforeend', courses.map((course) => `<span class="on-step" aria-hidden="true">${priceOf(course.id)}</span>`).join(''));
@@ -215,49 +222,70 @@ function taskList(course, week) {
 }
 
 /* The course page: the steps, with one part open at a time. roadmap.js places the steps. */
-function renderTrack(course, wanted = 0) {
+function renderTrack(course, wanted = 0, part = -1) {
   const { id } = course;
-  const plan = plans[id];
   const topics = dailyCourses[id];
+  const chapters = chapterPlan[id];
   const here = isEnrolled(id);
   const next = nextLecture(course);
+  const nextChapter = chapters.findIndex((_, index) => !completed(id, index + 1, 'chapter-complete')) + 1;
   views.track.className = `track-view ${id}`;
   const enrolButton = here
-    ? `<a class="btn btn-primary" href="${dailyRoute(course, next?.day ?? 1, next?.lecture ?? 1)}">${next ? `${courseProgress(course) ? 'Continue' : 'Start'} ${topicName(id, next.day)}` : 'Revisit the start'}${arrowIcon}</a>`
+    ? `<a class="btn btn-primary" href="${nextChapter ? chapterRoute(course, nextChapter) : reviewRoute(course)}">${nextChapter ? `${nextChapter === 1 ? 'Start' : 'Continue to'} Chapter ${nextChapter}` : 'Open final review'}${arrowIcon}</a>`
     : `<a class="btn btn-primary" href="${enrolRoute(course)}">Enroll now${arrowIcon}</a>`;
-  const trial = here ? '' : `<a class="btn btn-quiet" href="${dailyRoute(course, 1, 1)}">Try one lecture before enrolling</a>`;
+  const practiceButton = here
+    ? `<a class="btn btn-quiet" href="${dailyRoute(course, next?.day ?? 1, next?.lecture ?? 1)}">${next ? `Practice · ${topicName(next.day)}` : 'Revisit practice'}</a>`
+    : `<a class="btn btn-quiet" href="${dailyRoute(course, 1)}">Try one lecture before enrolling</a>`;
   const topicRow = (topic, index) => {
     const number = index + 1;
     const done = here && dayProgress(course, number) === 4;
-    const inner = `<b>${daysOf(id, number)}</b><span>${escaped(topic.title.replace(/^Month-end/, 'Final'))}</span>${done ? tickIcon : here ? '' : number === 1 ? '<i>Try it</i>' : lockIcon}`;
+    const inner = `<b>${number}</b><span>${escaped(topic.title.replace(/^Month-end/, 'Final'))}</span>${done ? tickIcon : here ? '' : number === 1 ? '<i>Try it</i>' : lockIcon}`;
     return `<li class="topic${done ? ' is-done' : ''}${number === wanted ? ' is-wanted' : ''}">${mayOpen(id, number, 1) ? `<a href="${dailyRoute(course, number)}">${inner}</a>` : `<span class="shut">${inner}<span class="sr-only">, opens when you enroll</span></span>`}</li>`;
   };
   const testRow = (index) => {
     const lesson = course.lessons[index];
-    const name = lesson ? `Test ${index + 1}` : 'Final test';
-    const about = lesson ? lesson.title : 'Everything, once';
-    const inner = `<b>${name}</b><span>${about}</span>`;
+    if (!lesson) return '';
+    const inner = `<b>Test ${index + 1}</b><span>${escaped(lesson.title)}</span>`;
     if (!here) return `<p class="test"><span class="shut">${inner}${lockIcon}<span class="sr-only">, opens when you enroll</span></span></p>`;
-    return lesson ? `<p class="test"><a href="${courseRoute(course, index + 1)}">${inner}${arrowIcon}</a></p>` : `<p class="test"><span class="shut">${inner}<em>Being prepared</em></span></p>`;
+    return `<p class="test"><a href="${courseRoute(course, index + 1)}">${inner}${arrowIcon}</a></p>`;
   };
-  const span = (from, to) => `Days ${daysOf(id, from).split('–')[0]} to ${daysOf(id, to).split('–').pop()}`;
+  const chapterRows = (from, to) => chapters.map((chapter, index) => {
+    if (chapter.first > to || chapter.last < from) return '';
+    const number = index + 1;
+    const days = dayRange(Math.max(from, chapter.first), Math.min(to, chapter.last));
+    const done = here && completed(id, number, 'chapter-complete');
+    return `<li><a href="${chapterRoute(course, number)}">
+      <span><small>Chapter ${number}${chapter.first < from ? ' · continued' : ''} · ${days}</small><strong>${escaped(chapter.title)}</strong></span>
+      ${done ? `${tickIcon}<span class="sr-only">Completed</span>` : arrowIcon}
+    </a></li>`;
+  }).join('');
   views.track.innerHTML = `
     <section class="map track-map" aria-labelledby="track-title">
       <div class="map-intro">
         <h1 id="track-title" tabindex="-1">${course.level}</h1>
-        <p class="offer">${plan.length}, ${freeCourse(id) ? 'free' : priceOf(id)}</p>
+        <p class="offer">${COURSE_LENGTH}, ${freeCourse(id) ? 'free' : priceOf(id)}</p>
         <p class="lead">${course.pitch}</p>
-        <div class="actions">${enrolButton}${trial}</div>
+        <div class="actions">
+          ${enrolButton}
+          <a class="btn btn-quiet full-roadmap-link" href="${fullRoadmapRoute(course)}">View full roadmap${arrowIcon}</a>
+          ${practiceButton}
+        </div>
       </div>
       <div class="map-scene" data-steps>
         <div class="map-tabs" role="tablist" aria-label="Roadmap">
-          ${PARTS.map((_, index) => `<button type="button" role="tab" id="step-${index}" aria-controls="part-${index}"><span class="on-step">${partName(id, index)}</span></button>`).join('')}
+          ${PARTS.map((_, index) => `<button type="button" role="tab" id="step-${index}" aria-controls="part-${index}"><span class="on-step">${partName(index)}</span></button>`).join('')}
         </div>
       </div>
       <div class="map-panel">
-        ${PARTS.map(([from, to], index) => `<section class="map-part" role="tabpanel" id="part-${index}" aria-labelledby="step-${index}">
-          <h2>${partName(id, index)}<span>${span(from, to)}</span></h2>
-          <ol start="${from}">${topics.slice(from - 1, to).map((topic, offset) => topicRow(topic, from - 1 + offset)).join('')}</ol>
+        ${PARTS.map(([from, to], index) => `<section class="map-part" role="tabpanel" id="part-${index}" aria-labelledby="step-${index}"${index !== 0 ? ' hidden' : ''}>
+          <h2>${partName(index)}<span>${dayRange(from, to)}</span></h2>
+          ${index === PARTS.length - 1
+            ? `<ul class="chapter-links"><li><a href="${reviewRoute(course)}"><span><strong>Revision and final self-check</strong></span>${arrowIcon}</a></li></ul>`
+            : `<ul class="chapter-links">${chapterRows(from, to)}</ul>`}
+          <details class="practice-plan"${wanted >= from && wanted <= to ? ' open' : ''}>
+            <summary>Daily practice lectures</summary>
+            <ol start="${from}">${topics.slice(from - 1, to).map((topic, offset) => topicRow(topic, from - 1 + offset)).join('')}</ol>
+          </details>
           ${testRow(index)}
         </section>`).join('')}
       </div>
@@ -265,17 +293,197 @@ function renderTrack(course, wanted = 0) {
     <section class="section shell split track-more">
       <div class="finish" data-rise>
         <h2 class="big">${here ? 'You’re enrolled.' : freeCourse(id) ? 'Start today. It’s free.' : 'That’s the whole road.'}</h2>
-        <p>${here ? 'Your place is saved. Pick up where you stopped.' : freeCourse(id) ? 'All 30 days, every test, no card needed. You only need an account, so your streak has somewhere to live.' : `${plan.length} of lectures, five tests and your daily streak, for ${priceOf(id)}.`}</p>
-        <div class="actions">${enrolButton}${trial}</div>
+        <p>${here ? 'Your place is saved. Pick up where you stopped.' : `Study ${chapters.length} chapters over four weeks, then use Days 29–30 to review and check what you’ve learned.`}</p>
+        <div class="actions">${enrolButton}${practiceButton}</div>
       </div>
       <dl class="facts" data-rise style="--n: 1">
-        <div><dt>Length</dt><dd>${plan.days} days, four short lectures a day</dd></div>
-        <div><dt>Tests</dt><dd>4 along the way, 1 at the end</dd></div>
+        <div><dt>Length</dt><dd>${COURSE_DAYS} days per level</dd></div>
+        <div><dt>Chapters</dt><dd>${chapters.length} chapters and four practice lectures a day</dd></div>
+        <div><dt>Tests</dt><dd>Four weekly tests and a final self-check</dd></div>
         <div><dt>You need</dt><dd>${course.prerequisites}</dd></div>
         <div><dt>You’ll be able to</dt><dd>${course.outcome}</dd></div>
       </dl>
     </section>`;
-  Roadmap.enter(course, wanted);
+  Roadmap.enter(course, wanted, part);
+}
+
+const reviewDays = [
+  { title: 'Revision', summary: 'Summarize the chapters from memory and rework the examples you found hardest.' },
+  { title: 'Final self-check', summary: 'Answer six questions across the course, then compare your answers and revisit any gaps.' },
+];
+
+function renderSchedule(course) {
+  const { id, level } = course;
+  const chapters = chapterPlan[id];
+  const practice = dailyCourses[id];
+  const here = isEnrolled(id);
+  const practiceCount = practice.reduce((total, day) => total + day.lectures.length, 0);
+
+  function dayRow(day, content) {
+    const { lectures } = practice[day - 1];
+    return `<li class="schedule-day">
+      <p class="schedule-day-label">${topicName(day)}</p>
+      <div>
+        ${content}
+        <details class="schedule-practice">
+          <summary>${lectures.length} practice lectures${plusIcon}</summary>
+          <ol>${lectures.map(({ title }, index) => {
+            const lecture = index + 1;
+            if (!mayOpen(id, day, lecture)) return `<li>${escaped(title)}</li>`;
+            return `<li><a class="ref" href="${dailyRoute(course, day, lecture)}">${escaped(title)}</a>${isTrial(day, lecture) && !here ? ' <small>Free preview</small>' : ''}</li>`;
+          }).join('')}</ol>
+        </details>
+      </div>
+    </li>`;
+  }
+
+  function chapterGroup(chapter, number, from, to) {
+    const first = Math.max(chapter.first, from);
+    const last = Math.min(chapter.last, to);
+    if (first > last) return '';
+    const done = here && completed(id, number, 'chapter-complete');
+    return `<div class="schedule-chapter">
+      <h3><a class="schedule-chapter-link" href="${chapterRoute(course, number)}">
+        <span class="schedule-chapter-number">Chapter ${number}${first > chapter.first ? ' · continued' : ''}</span>
+        <span>${escaped(chapter.title)}</span>
+        ${done ? `${tickIcon}<span class="sr-only">Completed</span>` : arrowIcon}
+      </a></h3>
+      <ol class="schedule-days" start="${first}">${Array.from({ length: last - first + 1 }, (_, offset) => {
+        const day = first + offset;
+        const { titles } = topicsForDay(chapter, day);
+        return dayRow(day, `<ul class="schedule-topics">${titles.map(title => `<li>${escaped(title)}</li>`).join('')}</ul>`);
+      }).join('')}</ol>
+    </div>`;
+  }
+
+  views.schedule.className = `shell schedule-view ${id}`;
+  views.schedule.innerHTML = `
+    <div class="schedule-page">
+      <a class="back-link" href="${courseRoute(course)}">${arrowIcon}Back to ${level}</a>
+      <header class="schedule-heading">
+        <h1 class="big" tabindex="-1">${level} roadmap</h1>
+        <p>${COURSE_DAYS} days · ${chapters.length} chapters · ${practiceCount} practice lectures</p>
+      </header>
+      <div class="schedule-layout">
+        <nav class="schedule-index" aria-label="Jump within the roadmap">
+          ${PARTS.map(([from, to], index) => `<button type="button" data-jump-part="${index}" aria-controls="schedule-part-${index}">
+            <span>${partName(index)}</span><small>${dayRange(from, to)}</small>
+          </button>`).join('')}
+        </nav>
+        <div class="schedule-content">
+          ${PARTS.map(([from, to], index) => {
+            const test = course.lessons[index];
+            const title = `schedule-part-title-${index}`;
+            return `<section class="schedule-part" id="schedule-part-${index}" aria-labelledby="${title}">
+              <header><h2 id="${title}" tabindex="-1">${partName(index)}</h2><p>${dayRange(from, to)}</p></header>
+              ${test ? `
+                ${chapters.map((chapter, i) => chapterGroup(chapter, i + 1, from, to)).join('')}
+                <div class="schedule-test">
+                  <p><strong>Test ${index + 1}</strong> ${escaped(test.title)}</p>
+                  <a class="ref" href="${here ? courseRoute(course, index + 1) : enrolRoute(course)}">${here ? `Open Test ${index + 1}` : 'Enroll to take the test'}${arrowIcon}</a>
+                </div>` : `
+                <div class="schedule-chapter">
+                  <ol class="schedule-days" start="${from}">${reviewDays.map(({ title, summary }, day) =>
+                    dayRow(from + day, `<p class="schedule-review-title">${title}</p><p>${summary}</p>`)).join('')}</ol>
+                </div>
+                <div class="schedule-test"><a class="ref" href="${reviewRoute(course)}">Open final review${arrowIcon}</a></div>`}
+            </section>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function selfChecks(questions) {
+  return `<ol class="chapter-checks">${questions.map(([question, answer]) => `
+    <li><details><summary>${escaped(question)}</summary><p>${escaped(answer)}</p></details></li>`).join('')}</ol>`;
+}
+
+function renderChapter(course, number) {
+  const { id, level } = course;
+  const chapters = chapterPlan[id];
+  const chapter = chapters[number - 1];
+  const here = isEnrolled(id);
+  const previousLevel = number === 1 ? courses[courses.indexOf(course) - 1] : null;
+  const days = chapter.last - chapter.first + 1;
+  const schedule = Array.from({ length: days }, (_, offset) => {
+    const day = chapter.first + offset;
+    const { start, titles } = topicsForDay(chapter, day);
+    return `<section class="chapter-day">
+      <h2>${topicName(day)}</h2>
+      ${titles.map((title, i) => `
+        <div class="chapter-topic">
+          <h3><span>${number}.${start + i + 1}</span> ${escaped(title)}</h3>
+          ${here ? `<p>${escaped(chapter.topicNotes[start + i])}</p>` : ''}
+        </div>`).join('')}
+    </section>`;
+  }).join('');
+  views.chapter.className = `shell chapter-view ${id}`;
+  views.chapter.innerHTML = `
+    <article class="chapter-reader">
+      <a class="back-link" href="${roadmapRoute(course, chapter.first)}">${arrowIcon}${level} roadmap</a>
+      <header>
+        <p class="chapter-meta">Chapter ${number} of ${chapters.length} · ${dayRange(chapter.first, chapter.last)}</p>
+        <h1 class="big" tabindex="-1">${escaped(chapter.title)}</h1>
+        <p class="chapter-goal">${escaped(chapter.goal)}</p>
+      </header>
+      ${previousLevel ? `<section class="chapter-box">
+        <h2>Readiness check</h2>
+        <p>Answer each question before opening it to check your work. If you need a refresher, review the <a class="ref" href="${courseRoute(previousLevel)}">${previousLevel.level} course</a>.</p>
+        ${selfChecks(chapter.checks)}
+      </section>` : ''}
+      ${here ? '' : `<div class="chapter-box chapter-preview">
+        <p>Enroll to read the lessons and worked examples in this chapter.</p>
+        <div class="actions"><a class="btn btn-primary" href="${enrolRoute(course)}">Enroll in ${level}</a><a class="btn btn-quiet" href="${dailyRoute(course, 1)}">Try a free lecture</a></div>
+      </div>`}
+      ${schedule}
+      ${here ? `<section class="chapter-box">
+        <h2>Worked example</h2><p>${escaped(chapter.example)}</p>
+        <h2>Common mistake</h2><p>${escaped(chapter.mistake)}</p>
+        ${previousLevel ? '' : `<h2>Check your understanding</h2>${selfChecks(chapter.checks)}`}
+      </section>
+      <label class="chapter-complete"><input type="checkbox" data-course="${id}" data-week="${number}" data-task="chapter-complete"> Mark Chapter ${number} complete</label>` : ''}
+      <nav class="chapter-nav" aria-label="Chapter navigation">
+        <a class="btn btn-quiet" href="${number > 1 ? chapterRoute(course, number - 1) : roadmapRoute(course, chapter.first)}">${number > 1 ? `Chapter ${number - 1}` : 'Roadmap'}</a>
+        <a class="btn btn-primary" href="${number < chapters.length ? chapterRoute(course, number + 1) : reviewRoute(course)}">${number < chapters.length ? `Chapter ${number + 1}` : 'Final review'}${arrowIcon}</a>
+      </nav>
+    </article>`;
+}
+
+function renderReview(course) {
+  const { id, level } = course;
+  const chapters = chapterPlan[id];
+  const [from, to] = PARTS[PARTS.length - 1];
+  const questions = Array.from({ length: 6 }, (_, index) => {
+    const chapter = chapters[Math.round(index * (chapters.length - 1) / 5)];
+    return chapter.checks[index % chapter.checks.length];
+  });
+  views.chapter.className = `shell chapter-view ${id}`;
+  views.chapter.innerHTML = `
+    <article class="chapter-reader">
+      <a class="back-link" href="${roadmapRoute(course, from)}">${arrowIcon}${level} roadmap</a>
+      <header>
+        <p class="chapter-meta">${dayRange(from, to)}</p>
+        <h1 class="big" tabindex="-1">Final review</h1>
+        <p class="chapter-goal">Consolidate what you know and identify what to revisit.</p>
+      </header>
+      <section class="chapter-box">
+        <h2>${topicName(from)} · Revision</h2>
+        <p>Write a brief summary of each chapter from memory. Rework the examples you found hardest, then compare your answers to the chapter solutions.</p>
+        <ul class="review-chapters">${chapters.map((chapter, index) => `
+          <li><a class="ref" href="${chapterRoute(course, index + 1)}">Chapter ${index + 1} · ${escaped(chapter.title)}</a></li>`).join('')}</ul>
+      </section>
+      <section class="chapter-box">
+        <h2>${topicName(to)} · Final self-check</h2>
+        ${isEnrolled(id) ? `<p>Answer all six questions from memory, then open them to compare your answers.</p>${selfChecks(questions)}
+        <label class="chapter-complete"><input type="checkbox" data-course="${id}" data-week="${to}" data-task="final-review-complete"> Mark final review complete</label>`
+      : `<p>Enroll to unlock the six questions and their answers.</p><div class="actions"><a class="btn btn-primary" href="${enrolRoute(course)}">Enroll in ${level}</a></div>`}
+      </section>
+      <nav class="chapter-nav" aria-label="Review navigation">
+        <a class="btn btn-quiet" href="${chapterRoute(course, chapters.length)}">Chapter ${chapters.length}</a>
+        <a class="btn btn-primary" href="${roadmapRoute(course, from)}">Back to roadmap${arrowIcon}</a>
+      </nav>
+    </article>`;
 }
 
 /* Enrolling: an account, then a price if there is one, then in. */
@@ -298,10 +506,10 @@ function renderEnrol(course) {
     <div class="card">
       ${done
         ? `<h1 tabindex="-1">You’re in.</h1><p>${course.level} is open for you, ${escaped(activeName)}. Four lectures a day, starting whenever you like.</p>`
-        : `<h1 tabindex="-1">Enroll in ${course.level}</h1><p>${plans[id].length}. ${plans[id].days} days, four short lectures a day.</p><ol class="steps">${account}${pay}</ol>`}
+        : `<h1 tabindex="-1">Enroll in ${course.level}</h1><p>${COURSE_LENGTH}. ${COURSE_DAYS} days, four short lectures a day.</p><ol class="steps">${account}${pay}</ol>`}
     </div>
     <div class="player-actions">${done
-      ? `<a class="btn btn-primary" href="${dailyRoute(course, 1)}">Start ${topicName(id, 1)}</a><a class="btn btn-quiet" href="${courseRoute(course)}">See the roadmap</a>`
+      ? `<a class="btn btn-primary" href="${chapterRoute(course, 1)}">Start Chapter 1</a><a class="btn btn-quiet" href="${courseRoute(course)}">See the roadmap</a>`
       : `<button type="button" class="btn btn-primary" id="enrol-go" ${activeName ? '' : 'disabled'}>${paid ? `Pay ${priceOf(id)}${PAYMENTS_LIVE ? '' : ' (test)'}` : 'Enroll for free'}</button>`}</div>`;
   for (const button of views.enrol.querySelectorAll('[data-account]')) button.addEventListener('click', () => openAccount(button.dataset.account === 'new'));
   document.querySelector('#enrol-go')?.addEventListener('click', (event) => {
@@ -344,8 +552,8 @@ function renderDaily(course, dayNumber, lectureNumber) {
   const day = dailyCourses[course.id][dayNumber - 1];
   player.innerHTML = `
     <div class="player-top">
-      <a class="player-day" href="${courseRoute(course)}">${arrowIcon}<span>${course.level}, ${topicName(course.id, dayNumber)}</span></a>
-      <nav class="player-nav" aria-label="Lectures for ${topicName(course.id, dayNumber)}">
+      <a class="player-day" href="${courseRoute(course)}">${arrowIcon}<span>${course.level}, ${topicName(dayNumber)}</span></a>
+      <nav class="player-nav" aria-label="Lectures for ${topicName(dayNumber)}">
         ${day.lectures.map((item, index) => `<a href="${dailyRoute(course, dayNumber, index + 1)}"${index + 1 === lectureNumber ? ' aria-current="page"' : ''} title="${escaped(item.title)}"><span class="sr-only">Lecture ${index + 1}: ${escaped(item.title)}<span class="lecture-state" data-lecture-course="${course.id}" data-lecture-day="${dayNumber}" data-lecture-index="${index + 1}"></span></span><i></i></a>`).join('')}
       </nav>
       <label class="check"><input type="checkbox" data-course="${course.id}" data-week="${dayNumber}" data-task="lecture-${lectureNumber}"> Done</label>
@@ -392,8 +600,8 @@ function renderStep() {
   } else {
     const total = courseProgress(course);
     const last = day === dailyCourses[course.id].length;
-    html = `<h1 tabindex="-1">${topicName(course.id, day)} ${paceOf(course.id) === 1 ? 'is' : 'are'} done.</h1><p>That’s ${total} lectures finished in ${course.level}. ${last ? 'You’ve reached the end of the course.' : `Next up: ${escaped(dailyCourses[course.id][day].title)}.`}</p><p><a class="ref" href="${courseRoute(course)}">See your progress${arrowIcon}</a></p>`;
-    label = last ? 'Back to the roadmap' : `Start ${topicName(course.id, day + 1)}`;
+    html = `<h1 tabindex="-1">${topicName(day)} is done.</h1><p>That’s ${total} lectures finished in ${course.level}. ${last ? 'You’ve reached the end of the course.' : `Next up: ${escaped(dailyCourses[course.id][day].title)}.`}</p><p><a class="ref" href="${courseRoute(course)}">See your progress${arrowIcon}</a></p>`;
+    label = last ? 'Back to the roadmap' : `Start ${topicName(day + 1)}`;
   }
   card.innerHTML = html;
   card.dataset.kind = kind;
@@ -489,7 +697,7 @@ function renderLesson(course, week) {
         <section class="part" aria-labelledby="checklist-title"><h2 id="checklist-title">Test ${week} checklist</h2><div class="part-body">${taskList(course, week)}</div></section>
         <nav class="lesson-actions" aria-label="Lesson navigation">
           <a class="btn btn-quiet back" href="${week > 1 ? courseRoute(course, week - 1) : courseRoute(course)}">${week > 1 ? 'Previous test' : 'Roadmap'}</a>
-          <a class="btn btn-primary" href="${week < 4 ? courseRoute(course, week + 1) : courseRoute(course)}">${week < 4 ? 'Next test' : 'Review progress'}${arrowIcon}</a>
+          <a class="btn btn-primary" href="${week < 4 ? courseRoute(course, week + 1) : reviewRoute(course)}">${week < 4 ? 'Next test' : 'Final review'}${arrowIcon}</a>
         </nav>
       </article>
     </div>`;
@@ -506,7 +714,7 @@ function refreshProgress() {
   const heroStart = document.querySelector('#hero-start');
   const spot = furthest && nextLecture(furthest);
   heroStart.href = spot ? dailyRoute(furthest, spot.day, spot.lecture) : courseRoute(furthest ?? courses[0]);
-  heroStart.firstElementChild.textContent = spot ? `Continue ${topicName(furthest.id, spot.day)}` : 'Start free';
+  heroStart.firstElementChild.textContent = spot ? `Continue ${topicName(spot.day)}` : 'Start free';
   document.querySelector('#learner').href = courseRoute(furthest ?? courses[0]);
   for (const input of document.querySelectorAll('[data-task]')) {
     input.checked = completed(input.dataset.course, input.dataset.week, input.dataset.task);
@@ -534,9 +742,16 @@ function showPage(moveFocus = false) {
   const day = rawWeek === 'day' && /^([1-9]|[12][0-9]|30)$/.test(rawDay) ? Number(rawDay) : 0;
   const lecture = /^[1-4]$/.test(rawLecture) ? Number(rawLecture) : 1;
   const topic = rawWeek === 'topic' && /^([1-9]|[12][0-9]|30)$/.test(rawDay) ? Number(rawDay) : 0;
+  const part = rawWeek === 'roadmap' && /^[1-5]$/.test(rawDay) ? Number(rawDay) - 1 : -1;
+  const schedule = rawWeek === 'roadmap' && rawDay === undefined;
+  const chapterNumber = rawWeek === 'chapter' && /^[1-9][0-9]?$/.test(rawDay) ? Number(rawDay) : 0;
+  const chapter = course && chapterPlan[id][chapterNumber - 1];
+  const review = rawWeek === 'review';
   // Lectures and tests open after enrolling. The first lecture is there to try.
   if (course && ((day && !mayOpen(id, day, lecture)) || (week && !isEnrolled(id)))) { location.replace(courseRoute(course)); return; }
-  const view = course ? (rawWeek === 'enroll' ? 'enrol' : day ? 'daily' : week ? 'lesson' : 'track') : hash === 'lesson' ? 'lab' : 'home';
+  const view = course
+    ? (schedule ? 'schedule' : chapter || review ? 'chapter' : rawWeek === 'enroll' ? 'enrol' : day ? 'daily' : week ? 'lesson' : 'track')
+    : hash === 'lesson' ? 'lab' : 'home';
   for (const [name, element] of Object.entries(views)) element.hidden = view !== name;
   document.body.dataset.view = view;
   Scene.enter(view);
@@ -544,21 +759,27 @@ function showPage(moveFocus = false) {
   setMenuOpen(false);
   if (view === 'track') {
     views.track.dataset.course = course.id;
-    renderTrack(course, topic);
+    renderTrack(course, topic, part);
+  }
+  if (view === 'schedule') renderSchedule(course);
+  if (view === 'chapter') {
+    if (review) renderReview(course);
+    else renderChapter(course, chapterNumber);
   }
   if (view === 'enrol') renderEnrol(course);
   if (view === 'lesson') renderLesson(course, week);
   if (view === 'daily') renderDaily(course, day, lecture);
   const title = view === 'daily' ? dailyCourses[id][day - 1].lectures[lecture - 1].title
-    : view === 'lesson' ? course.lessons[week - 1].title : view === 'enrol' ? `Enroll in ${course.level}` : course?.title;
+    : view === 'lesson' ? course.lessons[week - 1].title : view === 'enrol' ? `Enroll in ${course.level}`
+    : view === 'chapter' ? chapter?.title ?? `${course.level} final review`
+    : view === 'schedule' ? `${course.level} roadmap` : course?.title;
   document.title = title ? `${title} · ${pageName}` : `${pageName} · Learn quantum mechanics`;
   refreshProgress();
   const target = view === 'home' && ['courses', 'how', 'resources'].includes(hash)
     ? document.getElementById(hash) : null;
   if (target) target.scrollIntoView({ behavior: 'instant' });
   else window.scrollTo({ top: 0, behavior: 'instant' });
-  // On a phone the topics sit below the steps, so go to the one that was asked for
-  if (topic && window.innerWidth <= 820) views.track.querySelector('.is-wanted')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  if (topic) views.track.querySelector('.is-wanted')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   if (moveFocus && course) views[view].querySelector('h1').focus({ preventScroll: true });
   document.dispatchEvent(new Event('viewchange'));
 }
@@ -588,6 +809,14 @@ views.lesson.addEventListener('submit', event => {
   }
 });
 
+views.schedule.addEventListener('click', event => {
+  const button = event.target.closest('[data-jump-part]');
+  if (!button) return;
+  const section = views.schedule.querySelector(`#schedule-part-${button.dataset.jumpPart}`);
+  section.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  section.querySelector('h2').focus({ preventScroll: true });
+});
+
 document.querySelector('#resource-filters').addEventListener('click', event => {
   const button = event.target.closest('[data-filter]');
   if (!button) return;
@@ -596,10 +825,15 @@ document.querySelector('#resource-filters').addEventListener('click', event => {
 });
 
 function redraw() {
-  if (views.track.hidden && views.enrol.hidden) return;
-  const course = courses.find((item) => item.id === location.hash.slice(1).split('/')[0]);
+  if (views.track.hidden && views.enrol.hidden && views.chapter.hidden && views.schedule.hidden) return;
+  const [id, mode, number] = location.hash.slice(1).split('/');
+  const course = courses.find((item) => item.id === id);
   if (!course) return;
-  if (!views.enrol.hidden) renderEnrol(course); else renderTrack(course);
+  if (!views.enrol.hidden) renderEnrol(course);
+  else if (!views.track.hidden) renderTrack(course, mode === 'topic' ? Number(number) || 0 : 0, mode === 'roadmap' ? Number(number) - 1 : -1);
+  else if (!views.schedule.hidden) renderSchedule(course);
+  else if (mode === 'review') renderReview(course);
+  else renderChapter(course, Number(number));
 }
 window.addEventListener('profilechange', redraw);
 window.addEventListener('enrolchange', refreshProgress);
@@ -621,6 +855,6 @@ window.addEventListener('hashchange', () => {
 });
 
 buildCards();
-for (const spot of document.querySelectorAll('[data-price]')) spot.textContent = `${priceOf(spot.dataset.price)}, ${plans[spot.dataset.price].length}`;
+for (const spot of document.querySelectorAll('[data-price]')) spot.textContent = `${priceOf(spot.dataset.price)}, ${COURSE_LENGTH}`;
 buildResources('All');
 showPage();

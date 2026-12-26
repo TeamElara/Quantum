@@ -22,9 +22,9 @@ function addLectureDays(level, material) {
 const courses = [
   {
     id: 'beginner', level: 'Beginner', title: 'Foundations of Quantum Mechanics',
-    pitch: 'Build a visual intuition for waves, measurement, and quantized energy.',
-    prerequisites: 'Basic algebra and familiarity with graphs.',
-    outcome: 'Read a probability distribution and explain why a confined particle has discrete energies.',
+    pitch: 'Start with waves and probability, then explore atoms, spin and the technology quantum mechanics makes possible.',
+    prerequisites: 'School algebra. No calculus required.',
+    outcome: 'Explain interference, quantum measurement and discrete energy levels, and recognize them in real devices.',
     lessons: [
       {
         title: 'Waves and interference', objective: 'Predict where waves reinforce or cancel.',
@@ -82,9 +82,9 @@ const courses = [
   },
   {
     id: 'intermediate', level: 'Intermediate', title: 'States, Operators & Dynamics',
-    pitch: 'Use linear algebra to describe spin, observables, and time evolution.',
-    prerequisites: 'Complex numbers, basic matrices, and introductory calculus.',
-    outcome: 'Compute measurement probabilities in a new basis and track how relative phase changes over time.',
+    pitch: 'Use operators and the Schrödinger equation to study wells, spin, atoms and entangled states.',
+    prerequisites: 'Beginner-level quantum mechanics, complex numbers, basic matrices and introductory calculus.',
+    outcome: 'Calculate measurement probabilities, solve standard model problems and apply a first-order approximation.',
     lessons: [
       {
         title: 'State vectors and bases', objective: 'Express a state in two orthonormal bases.',
@@ -142,9 +142,9 @@ const courses = [
   },
   {
     id: 'advanced', level: 'Advanced', title: 'Quantum Systems & Approximations',
-    pitch: 'Study composite systems, mixed states, and perturbations.',
-    prerequisites: 'Undergraduate linear algebra and familiarity with introductory quantum mechanics.',
-    outcome: 'Reduce an entangled state to one subsystem and calculate a first-order energy shift.',
+    pitch: 'Study perturbation theory, scattering, path integrals and open quantum systems.',
+    prerequisites: 'Beginner- and Intermediate-level quantum mechanics, linear algebra, differential equations and basic Fourier methods.',
+    outcome: 'Choose approximation methods, analyze reduced states and explain how scattering and path integrals describe dynamics.',
     lessons: [
       {
         title: 'Tensor products and entanglement', objective: 'Distinguish product states from entangled pure states.',

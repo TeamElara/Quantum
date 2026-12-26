@@ -4,13 +4,17 @@ Open `index.html` directly in a browser. For a local server, use one that allows
 
 There are three courses. Beginner is free. Intermediate and Advanced are paid. A visitor opens a course page to see the roadmap, the tests and the price, can try one lecture, and enrolls to open the rest. Enrolling needs an account.
 
-| Course | Length | Price | Topics |
+| Course | Length | Price | Chapters |
 |---|---|---|---|
-| Beginner | 30 days | Free | 30, one a day |
-| Intermediate | 60 days | placeholder | 30, two days each |
-| Advanced | 120 days | placeholder | 30, four days each |
+| Beginner | 30 days | Free | 8 |
+| Intermediate | 30 days | Placeholder | 11 |
+| Advanced | 30 days | Placeholder | 9 |
 
-Prices, lengths and the currency are at the top of `plans.js`. Change them there and every page follows.
+Each course starts at Chapter 1. Its chapters are scheduled across Days 1–28. Day 29 is for revision, and Day 30 has a final self-check. Chapter pages have daily readings, a worked example, a common mistake and three self-check questions. Intermediate and Advanced open with a readiness check. The schedule and titles are in `chapter-plan.js`, and the readings are in the three `chapters-*.js` files.
+
+Each course also includes 120 short practice lectures, four per day, and four weekly tests. Prices and currency are in `plans.js`.
+
+The **View full roadmap** button on each course opens a day-by-day outline at `#level/roadmap`, including chapter links, practice lectures and the final review.
 
 **Not real yet.** The checkout is a test. It asks for no card details and takes no money (`PAYMENTS_LIVE` in `plans.js`). Accounts, enrolment, progress and streaks are kept in the visitor's own browser, which means they do not follow them to another device and can be edited by them. Selling courses for real needs a payment provider and a server that checks who has paid.
 
@@ -26,7 +30,7 @@ The homepage opens on one person in front of a galaxy written in 34 real equatio
 
 When the person's hand opens, all three light up. The universe then goes nearly dark and a question and one search bar appear on the right, straight on the scene: people ask about a concept and get the lecture's own explanation, with a link to it on the roadmap. It is an overlay on the same screen, not a page. Scrolling on brings the three courses, today's four questions, a few resources and the common questions. The same galaxy stands beside every lecture, where the light spreads as the learner gets on.
 
-The roadmap is a set of solid steps. On the homepage there are three, one per course, with the price written on each. On a course page there are five, one per part, and choosing a step shows its topics and its test. The person stands on the step the learner has reached.
+The roadmap is a set of solid steps. On the homepage there are three, one per course, with the price written on each. On a course page there are five, one for each teaching week and one for the final review. Choosing a step shows its chapters, practice lectures and any weekly test. The person stands on the step the learner has reached in the practice lectures.
 
 - `home.js` runs the question box. Answers are the lecture texts already in the course files, found by keyword, not a live AI. `KNOWN` sends the most common questions to the right lecture. A link opens the roadmap at that topic, such as `#beginner/topic/18`.
 - `universe.js` draws the galaxy, the ground, the rings and the person. `writing.js` holds the handwriting as a picture. `person.js` is the figure, shared with the roadmap.

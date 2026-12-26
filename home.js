@@ -66,7 +66,7 @@
     const [best] = search(text);
     if (!best) return '<p>That isn’t in the lectures yet. Try a single word, like “waves” or “energy”.</p>';
     const { topic, part } = best;
-    return `<p>${escaped(part.text)}</p><a class="ref" href="${link(topic)}">${topic.course.level}, ${topicName(topic.course.id, topic.number)}: ${escaped(topic.title)}${arrowIcon}</a>`;
+    return `<p>${escaped(part.text)}</p><a class="ref" href="${link(topic)}">${topic.course.level}, ${topicName(topic.number)}: ${escaped(topic.title)}${arrowIcon}</a>`;
   }
 
   function ask(text) {

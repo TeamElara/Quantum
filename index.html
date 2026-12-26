@@ -11,6 +11,10 @@
   <script src="one-month-menu.js" defer></script>
   <script src="profiles.js" defer></script>
   <script src="plans.js" defer></script>
+  <script src="chapter-plan.js" defer></script>
+  <script src="chapters-beginner.js" defer></script>
+  <script src="chapters-intermediate.js" defer></script>
+  <script src="chapters-advanced.js" defer></script>
   <script src="curriculum.js" defer></script>
   <script src="lectures-beginner.js" defer></script>
   <script src="lectures-intermediate.js" defer></script>
@@ -114,7 +118,7 @@
       <div class="map-scene" data-steps><canvas id="steps" aria-hidden="true"></canvas></div>
       <div class="map-head">
         <h2 id="courses-heading" class="big">Three courses.</h2>
-        <p>Start with the free one. Go on when you’re ready.</p>
+        <p>One month per level. Start with the free course.</p>
       </div>
       <div class="doors" id="course-cards"></div>
     </section>
@@ -148,7 +152,7 @@
     <section class="section shell split faq" aria-labelledby="faq-title">
       <h2 id="faq-title" class="big" data-rise>Before you start</h2>
       <div class="split-side rows">
-        <details><summary>Which course should I take?<span class="plus" aria-hidden="true"></span></summary><p>Start with Beginner if you’re new to quantum physics. Choose Intermediate if you know matrices and complex numbers, or Advanced if you’ve already studied operators, spin, and time evolution. Not sure? Ask Qubit, the cat in the corner.</p></details>
+        <details><summary>Which course should I take?<span class="plus" aria-hidden="true"></span></summary><p>Choose Beginner if you’re new to quantum mechanics. Intermediate builds on those foundations and uses basic calculus. Advanced assumes you’ve studied the Intermediate material or its equivalent. Try the readiness check in Chapter 1 of either level to see where you fit.</p></details>
         <details><summary>What does it cost?<span class="plus" aria-hidden="true"></span></summary><p>Beginner is free, all of it. Intermediate and Advanced are paid. You can try one lecture of any course before you enroll.</p></details>
         <details><summary>Why do I need an account?<span class="plus" aria-hidden="true"></span></summary><p>Enrolling saves your place, your tests and your daily streak, so they need somewhere to live. Today’s four questions are open to everyone.</p></details>
       </div>
@@ -156,8 +160,10 @@
   </main>
 
   <main id="track-view" class="track-view" hidden></main>
+  <main id="schedule-view" class="shell schedule-view" hidden></main>
   <main id="enrol-view" class="player enrol-view" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="enrol"></div></main>
   <main id="lesson-view" class="shell lesson-view" hidden></main>
+  <main id="chapter-view" class="shell chapter-view" hidden></main>
   <main id="daily-view" class="player" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="player"></div></main>
 
   <main id="lab-view" class="shell" hidden>
