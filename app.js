@@ -216,8 +216,8 @@ function buildResources(filter) {
 
 function taskList(course, week) {
   return `<div class="task-list">
-    <label><input type="checkbox" data-course="${course.id}" data-week="${week}" data-task="read"> Read the lesson</label>
-    <label><input type="checkbox" data-course="${course.id}" data-week="${week}" data-task="practice"> Finish the practice</label>
+    <span class="auto-task" data-course="${course.id}" data-week="${week}" data-task="read">Read the lesson to the end</span>
+    <span class="auto-task" data-course="${course.id}" data-week="${week}" data-task="practice">Open the practice solution</span>
     <span class="quiz-status" data-quiz-course="${course.id}" data-quiz-week="${week}">Quiz pending</span>
   </div>`;
 }
@@ -229,7 +229,7 @@ function renderTrack(course, wanted = 0, part = -1) {
   const chapters = chapterPlan[id];
   const here = isEnrolled(id);
   const next = nextLecture(course);
-  const nextChapter = chapters.findIndex((_, index) => !completed(id, index + 1, 'chapter-complete')) + 1;
+  const nextChapter = chapters.findIndex((_, index) => !chapterDone(id, index + 1)) + 1;
   views.track.className = `track-view ${id}`;
   const enrolButton = here
     ? `<a class="btn btn-primary" href="${nextChapter ? chapterRoute(course, nextChapter) : reviewRoute(course)}">${nextChapter ? `${nextChapter === 1 ? 'Start' : 'Continue to'} Chapter ${nextChapter}` : 'Open final review'}${arrowIcon}</a>`
@@ -254,7 +254,7 @@ function renderTrack(course, wanted = 0, part = -1) {
     if (chapter.first > to || chapter.last < from) return '';
     const number = index + 1;
     const days = dayRange(Math.max(from, chapter.first), Math.min(to, chapter.last));
-    const done = here && completed(id, number, 'chapter-complete');
+    const done = here && chapterDone(id, number);
     return `<li><a href="${chapterRoute(course, number)}">
       <span><small>Chapter ${number}${chapter.first < from ? ' · continued' : ''} · ${days}</small><strong>${escaped(chapter.title)}</strong></span>
       ${done ? `${tickIcon}<span class="sr-only">Completed</span>` : arrowIcon}
@@ -274,7 +274,7 @@ function renderTrack(course, wanted = 0, part = -1) {
       </div>
       <div class="map-scene" data-steps>
         <div class="map-tabs" role="tablist" aria-label="Roadmap">
-          ${PARTS.map((_, index) => `<button type="button" role="tab" id="step-${index}" aria-controls="part-${index}"><span class="on-step">${partName(index)}</span></button>`).join('')}
+          ${PARTS.map((_, index) => `<button type="button" role="tab" id="step-${index}" aria-controls="part-${index}"><span class="on-step">${partName(index)}</span><span class="step-hint" data-name="${index === PARTS.length - 1 ? 'final review' : partName(index)}"></span></button>`).join('')}
         </div>
       </div>
       <div class="map-panel">
@@ -291,6 +291,7 @@ function renderTrack(course, wanted = 0, part = -1) {
         </section>`).join('')}
       </div>
     </section>
+    <section class="section shell split checklist" id="checklist" aria-labelledby="checklist-title"></section>
     <section class="section shell split track-more">
       <div class="finish" data-rise>
         <h2 class="big">${here ? 'You’re enrolled.' : freeCourse(id) ? 'Start today. It’s free.' : 'That’s the whole road.'}</h2>
@@ -342,7 +343,7 @@ function renderSchedule(course) {
     const first = Math.max(chapter.first, from);
     const last = Math.min(chapter.last, to);
     if (first > last) return '';
-    const done = here && completed(id, number, 'chapter-complete');
+    const done = here && chapterDone(id, number);
     return `<div class="schedule-chapter">
       <h3><a class="schedule-chapter-link" href="${chapterRoute(course, number)}">
         <span class="schedule-chapter-number">Chapter ${number}${first > chapter.first ? ' · continued' : ''}</span>
@@ -437,18 +438,20 @@ function renderChapter(course, number) {
         <p>Enroll to read the lessons and worked examples in this chapter.</p>
         <div class="actions"><a class="btn btn-primary" href="${enrolRoute(course)}">Enroll in ${level}</a><a class="btn btn-quiet" href="${dailyRoute(course, 1)}">${activeName ? 'Try a free lecture' : 'Log in to try a lecture'}</a></div>
       </div>`}
+      ${here ? chapterMediaMarkup(id, number) : ''}
       ${schedule}
       ${here ? `<section class="chapter-box">
         <h2>Worked example</h2><p>${escaped(chapter.example)}</p>
         <h2>Common mistake</h2><p>${escaped(chapter.mistake)}</p>
         ${previousLevel ? '' : `<h2>Check your understanding</h2>${selfChecks(chapter.checks)}`}
       </section>
-      <label class="chapter-complete"><input type="checkbox" data-course="${id}" data-week="${number}" data-task="chapter-complete"> Mark Chapter ${number} complete</label>` : ''}
+      <p class="auto-note" id="notes-end" data-course="${id}" data-week="${number}" data-task="notes-read" data-done="Notes read. Ticked on your checklist.">You’re at the end of the notes.</p>` : ''}
       <nav class="chapter-nav" aria-label="Chapter navigation">
         <a class="btn btn-quiet" href="${number > 1 ? chapterRoute(course, number - 1) : roadmapRoute(course, chapter.first)}">${number > 1 ? `Chapter ${number - 1}` : 'Roadmap'}</a>
         <a class="btn btn-primary" href="${number < chapters.length ? chapterRoute(course, number + 1) : reviewRoute(course)}">${number < chapters.length ? `Chapter ${number + 1}` : 'Final review'}${arrowIcon}</a>
       </nav>
     </article>`;
+  if (here) followChapter(id, number);
 }
 
 function renderReview(course) {
@@ -476,8 +479,8 @@ function renderReview(course) {
       </section>
       <section class="chapter-box">
         <h2>${topicName(to)} · Final self-check</h2>
-        ${isEnrolled(id) ? `<p>Answer all six questions from memory, then open them to compare your answers.</p>${selfChecks(questions)}
-        <label class="chapter-complete"><input type="checkbox" data-course="${id}" data-week="${to}" data-task="final-review-complete"> Mark final review complete</label>`
+        ${isEnrolled(id) ? `<p>Answer all six questions from memory, then open them to compare your answers.</p><div class="final-check">${selfChecks(questions)}</div>
+        <p class="auto-note" id="review-note" role="status"></p>`
       : `<p>Enroll to unlock the six questions and their answers.</p><div class="actions"><a class="btn btn-primary" href="${enrolRoute(course)}">Enroll in ${level}</a></div>`}
       </section>
       <nav class="chapter-nav" aria-label="Review navigation">
@@ -485,6 +488,7 @@ function renderReview(course) {
         <a class="btn btn-primary" href="${roadmapRoute(course, from)}">Back to roadmap${arrowIcon}</a>
       </nav>
     </article>`;
+  if (isEnrolled(id)) followReview(id, to);
 }
 
 function renderLoginGate(course, activity, title) {
@@ -583,7 +587,7 @@ function renderDaily(course, dayNumber, lectureNumber) {
       <nav class="player-nav" aria-label="Lectures for ${topicName(dayNumber)}">
         ${day.lectures.map((item, index) => `<a href="${dailyRoute(course, dayNumber, index + 1)}"${index + 1 === lectureNumber ? ' aria-current="page"' : ''} title="${escaped(item.title)}"><span class="sr-only">Lecture ${index + 1}: ${escaped(item.title)}<span class="lecture-state" data-lecture-course="${course.id}" data-lecture-day="${dayNumber}" data-lecture-index="${index + 1}"></span></span><i></i></a>`).join('')}
       </nav>
-      <label class="check"><input type="checkbox" data-course="${course.id}" data-week="${dayNumber}" data-task="lecture-${lectureNumber}"> Done</label>
+      <span class="auto-task" data-course="${course.id}" data-week="${dayNumber}" data-task="lecture-${lectureNumber}">Done</span>
     </div>
     <article class="card" id="card" aria-live="polite"></article>
     <div class="player-actions">
@@ -615,11 +619,12 @@ function renderStep() {
     label = 'Begin';
   } else if (kind === 'idea') {
     html = `${title}${sentences(current.reading)}
-      ${media?.video ? `<video controls preload="metadata" src="${escaped(media.video)}"></video>` : ''}
+      ${media?.video ? `<video controls preload="metadata" src="${escaped(media.video)}"></video><p class="auto-note" id="video-note"></p>` : ''}
       ${media?.resources?.length ? `<ul class="media-links">${media.resources.map(resource => `<li><a href="${escaped(resource.url)}">${escaped(resource.title)}</a></li>`).join('')}</ul>` : ''}`;
   } else if (kind === 'question') {
     html = `<h1 tabindex="-1" class="quiet">${escaped(current.title)}</h1><p class="ask">${escaped(current.practice)}</p>
-      <div class="reply"${answered ? '' : ' hidden'}><p>${escaped(current.solution)}</p></div>`;
+      <div class="reply"${answered ? '' : ' hidden'}><p>${escaped(current.solution)}</p></div>
+      <p class="auto-note" id="video-left" hidden>Watch at least 80% of this lecture’s video to tick it off. Go back to find it.</p>`;
     label = !answered ? 'Show the answer' : trialOver() ? 'Enroll to keep going' : lecture < 4 ? 'Next lecture' : 'Continue';
   } else if (kind === 'example') {
     html = `<h1 tabindex="-1">Today, in one example</h1>${sentences(guide.example)}`;
@@ -632,6 +637,8 @@ function renderStep() {
   }
   card.innerHTML = html;
   card.dataset.kind = kind;
+  const video = card.querySelector('video');
+  if (video) followLecture(video, card.querySelector('#video-note'), course.id, day, lecture);
   document.querySelector('#player-next').textContent = label;
   document.querySelector('#player-back').hidden = step === 0 && lecture === 1 && day === 1;
   // The galaxy lights up as the day goes on, and is whole when all four lectures are done
@@ -644,7 +651,7 @@ function playNext() {
   if (steps[step] === 'question') {
     if (!play.answered) {
       play.answered = true;
-      storeTask(course.id, day, `lecture-${lecture}`, true);
+      player.querySelector('#video-left').hidden = finishLecture(course.id, day, lecture);
       const reply = player.querySelector('.reply');
       reply.hidden = false;
       document.querySelector('#player-next').textContent = trialOver() ? 'Enroll to keep going' : lecture < 4 ? 'Next lecture' : 'Continue';
@@ -728,6 +735,9 @@ function renderLesson(course, week) {
         </nav>
       </article>
     </div>`;
+  const mark = (task) => { storeTask(course.id, week, task, true); refreshProgress(); };
+  if (!completed(course.id, week, 'read')) trackReading(views.lesson.querySelector('.task-list'), () => mark('read'));
+  views.lesson.querySelector('.practice-solution').addEventListener('toggle', () => mark('practice'), { once: true });
 }
 
 function refreshProgress() {
@@ -743,9 +753,13 @@ function refreshProgress() {
   heroStart.href = spot ? dailyRoute(furthest, spot.day, spot.lecture) : courseRoute(furthest ?? courses[0]);
   heroStart.firstElementChild.textContent = spot ? `Continue ${topicName(spot.day)}` : 'Start free';
   document.querySelector('#learner').href = courseRoute(furthest ?? courses[0]);
-  for (const input of document.querySelectorAll('[data-task]')) {
-    input.checked = completed(input.dataset.course, input.dataset.week, input.dataset.task);
+  for (const item of document.querySelectorAll('[data-task]')) {
+    const done = completed(item.dataset.course, item.dataset.week, item.dataset.task);
+    item.classList.toggle('is-done', done);
+    if (done && item.dataset.done) item.textContent = item.dataset.done;
+    else if (!item.dataset.done) item.role = 'img', item.setAttribute('aria-label', `${item.textContent}: ${done ? 'yes' : 'not yet'}`);
   }
+  if (!views.track.hidden) renderChecklist(courses.find((course) => course.id === views.track.dataset.course));
   for (const label of document.querySelectorAll('[data-quiz-course]')) {
     const passed = completed(label.dataset.quizCourse, label.dataset.quizWeek, 'quiz');
     label.textContent = passed ? 'Quiz passed' : 'Quiz pending';
@@ -788,6 +802,7 @@ function showPage(moveFocus = false) {
   Scene.enter(view);
   Roadmap.page(view);
   setMenuOpen(false);
+  stopReading();
   if (view === 'track') {
     views.track.dataset.course = course.id;
     renderTrack(course, topic, part);
@@ -816,13 +831,6 @@ function showPage(moveFocus = false) {
   document.dispatchEvent(new Event('viewchange'));
   if (view === 'login' && !account.open) openAccount(false);
 }
-
-document.addEventListener('change', event => {
-  const input = event.target.closest('[data-task]');
-  if (!input) return;
-  storeTask(input.dataset.course, input.dataset.week, input.dataset.task, input.checked);
-  refreshProgress();
-});
 
 views.lesson.addEventListener('submit', event => {
   const form = event.target;

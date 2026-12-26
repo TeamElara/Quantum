@@ -48,7 +48,7 @@ const Roadmap = (() => {
     const narrow = window.innerWidth <= 820;
     const unit = narrow ? Math.min(w * 0.215, 100) : Math.min(h * 0.172, w * 0.108);
     const spots = narrow
-      ? [[0.27, 0.80], [0.69, 0.655], [0.31, 0.51], [0.71, 0.365], [0.40, 0.215]]
+      ? [[0.27, 0.765], [0.69, 0.63], [0.31, 0.49], [0.71, 0.35], [0.40, 0.205]]
       : w < 1200 ? [[0.115, 0.75], [0.28, 0.62], [0.45, 0.47], [0.625, 0.325], [0.81, 0.2]]
         : [[0.125, 0.735], [0.295, 0.635], [0.465, 0.53], [0.635, 0.41], [0.815, 0.275]];
     const steps = spots.map(([x, y], i) => ({ x: x * w, y: y * h, tall: narrow ? 0.42 : 0.44 + 0.07 * i, tint: Steps.LOOKS[id].tint }));
@@ -140,6 +140,9 @@ const Roadmap = (() => {
     track.querySelectorAll('.map-tabs button').forEach((button, k) => {
       button.setAttribute('aria-selected', String(k === i));
       button.tabIndex = k === i ? 0 : -1;
+      const hint = button.querySelector('.step-hint');
+      const { name } = hint.dataset;
+      hint.textContent = k === i ? `${name.charAt(0).toUpperCase()}${name.slice(1)} is open` : `Click for ${name}`;
       if (k === i && focus) button.focus({ preventScroll: true });
     });
     track.querySelectorAll('.map-part').forEach((part, k) => { part.hidden = k !== i; });
@@ -156,7 +159,11 @@ const Roadmap = (() => {
     picked = spot ? PARTS.findIndex(([from, to]) => spot.day >= from && spot.day <= to) : 4;
     const tabs = [...track.querySelectorAll('.map-tabs button')];
     tabs.forEach((button, i) => {
-      button.addEventListener('click', () => pick(i));
+      button.addEventListener('click', () => {
+        pick(i);
+        // On a phone the list sits below the steps, so bring it into view
+        if (window.innerWidth <= 820) track.querySelector('.map-panel').scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'instant' : 'smooth' });
+      });
       button.addEventListener('pointerenter', () => { over = i; });
       button.addEventListener('pointerleave', () => { over = -1; });
       button.addEventListener('keydown', (event) => {

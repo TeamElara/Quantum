@@ -18,6 +18,13 @@ The **View full roadmap** button on each course opens a day-by-day outline at `#
 
 **Not real yet.** The checkout is a test. It asks for no card details and takes no money (`PAYMENTS_LIVE` in `plans.js`). Accounts, enrolment, progress and streaks are kept in the visitor's own browser, which means they do not follow them to another device and can be edited by them. Selling courses for real needs a payment provider and a server that checks who has paid.
 
+**The checklist** sits under the roadmap on each course page and ticks itself (`checklist.js`). Nobody can tick it by hand.
+
+- Notes are ticked when the learner scrolls to the end of the chapter.
+- Videos and animations are ticked once 80% of the video has been played (`WATCH_SHARE`). The count uses the video's own time: double speed still needs 80% of the content, skipped parts do not count, and replaying a part does not count twice. It carries on where the learner left off.
+- Practice lectures are ticked when the question is answered, and, if the lecture has a video, when 80% of that is watched too.
+- Tests are ticked when the quick check is answered correctly, and the final self-check when all six answers have been opened.
+
 **Four questions a day** are in `daily.js`. Seven days of questions repeat until more rows are added. Finishing all four adds a day to the streak of anyone who is signed in.
 
 **Qubit**, the cat in the corner, answers two questions: which course to take, and what suits the thing you are preparing for. It follows a short script in `mascot.js`, so it costs nothing to run and sends nothing anywhere.
@@ -37,6 +44,7 @@ The roadmap is a set of solid steps. On the homepage there are three, one per co
 - `scene.js` holds the camera, the opening, the scroll and the three ideas, and decides how far the galaxy has lit up beside a lecture. `.beat` elements in `index.html` set when each text appears, in screens of scroll.
 - `steps.js` draws the steps, pins, flags and dotted path. `LOOKS` holds the colours of each course.
 - `roadmap.js` says where each step stands and lines the text up with it.
+- `checklist.js` measures watching and reading, and draws the checklist.
 - `app.js` runs the pages, enrolling and the lecture player. `profiles.js` holds accounts.
 - `mascot.js` draws Qubit and runs the chat. Qubit steps out of sight while the search bar is up.
 - `motion.js` eases wheel scrolling and reveals elements marked `data-rise`. `sphere.js` draws the lab's Bloch sphere.
@@ -45,6 +53,19 @@ The roadmap is a set of solid steps. On the homepage there are three, one per co
 Visitors who prefer reduced motion get still pictures, and browsers without WebGL 2 get the same content without the scenes. Three earlier homepage ideas are kept in `options/`. Earlier versions are on local branches: `design-2-liquid-carpet` (liquid homepage, carpet roadmap) and `design-3-universe-film` (the universe without the search), `design-4-plain-start` (no opening scene).
 
 ## Add videos and resources later
+
+For a chapter's videos and animations, add an entry to `chapterMedia` in `curriculum.js`, keyed by level and chapter number. They appear above the notes, and the checklist adds them by itself in place of "soon".
+
+```js
+const chapterMedia = {
+  'beginner/1': {
+    videos: [{ title: 'Waves in five minutes', src: 'media/beginner-1.mp4', captions: 'media/beginner-1.vtt' }],
+    animations: [{ title: 'A wave packet spreading', src: 'media/wave-packet.mp4' }],
+  },
+};
+```
+
+Use video files such as MP4. The page cannot tell how much of an embedded YouTube video was watched. The host must support seeking (HTTP range requests), which most do. Python's built-in server does not.
 
 Written content is in `lectures-beginner.js`, `lectures-intermediate.js`, and `lectures-advanced.js`. In `curriculum.js`, add an entry to `lectureMedia` keyed by `level/day/lecture`, such as `beginner/1/1`. Use an optional `video` path and a `resources` array of `{ title, url }` entries. The lecture displays these sections once they have content.
 

@@ -3,6 +3,14 @@
 const dailyCourses = {};
 const lectureMedia = {};
 
+// Videos and animations for a chapter, keyed by level and chapter number. Use video files, not
+// YouTube links, so that the checklist can tell how much was watched. For example:
+//   'beginner/1': {
+//     videos: [{ title: 'Waves in five minutes', src: 'media/beginner-1.mp4', captions: 'media/beginner-1.vtt' }],
+//     animations: [{ title: 'A wave packet spreading', src: 'media/wave-packet.mp4' }],
+//   },
+const chapterMedia = {};
+
 // Each day heading is followed by four lines of title, reading, practice, and solution.
 function addLectureDays(level, material) {
   const days = material.trim().split(/^# /m).filter(Boolean).map((block) => {

@@ -157,6 +157,10 @@ body[data-view='daily'] .site-header, body[data-view='daily'] .footer, body[data
 #steps { position: absolute; inset: 0; width: 100%; height: 100%; }
 .no-steps #steps { display: none; }
 .on-step { position: absolute; padding: .5em .62em; transform-origin: 0 0; color: #180b05; font-weight: 700; line-height: 1; letter-spacing: -.02em; white-space: nowrap; pointer-events: none; opacity: .88; }
+.step-hint { position: absolute; left: 50%; top: calc(100% + 6px); translate: -50% 0; padding: 3px 10px; border-radius: 7px; background: rgba(9, 9, 10, .62); color: #fff; font-size: 15px; line-height: 1.35; white-space: nowrap; transition: background-color .25s, color .25s; }
+[aria-selected='true'] > .step-hint { background: var(--level); color: #000; }
+/* The list covers the ground under Week 4, so its label goes above the pin */
+@media (min-width: 821px) { .map-tabs button:nth-child(4) > .step-hint { top: auto; bottom: calc(100% + 34px); } }
 .home-map { height: max(100svh, 880px); scroll-margin-top: 0; }
 .map-head { position: absolute; z-index: 1; left: var(--edge); top: 112px; }
 .map-head p { margin-top: 14px; color: var(--quiet); font-size: 20px; }
@@ -204,6 +208,42 @@ body[data-view='daily'] .site-header, body[data-view='daily'] .footer, body[data
   .map-panel { max-height: calc(100% - 110px); overflow: auto; }
   .practice-plan ol { max-height: 220px; overflow-y: auto; }
 }
+/* The checklist under the roadmap. Nothing in it is ticked by hand (checklist.js). */
+.check-head { position: sticky; top: calc(var(--head) + 40px); }
+.check-head p { max-width: 27em; margin-top: 18px; color: var(--quiet); font-size: 20px; line-height: 1.45; }
+.check-head .check-total { margin-block: 30px 12px; color: var(--ink); }
+.check-total strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.check-head progress { max-width: 27em; height: 6px; }
+.check-body { padding-bottom: 30px; }
+.check-weeks details[open]::details-content { overflow-clip-margin: 12px; }
+.check-body h3 { margin: 22px 0 4px; color: var(--quiet); font-size: 16px; font-weight: 400; }
+.check-body h3:first-child { margin-top: 0; }
+.box { display: inline-grid; place-items: center; flex: 0 0 auto; width: 22px; height: 22px; border: 1.5px solid #6f6f6c; border-radius: 6px; }
+.box.is-done { border-color: var(--level); background: var(--level); color: #000; }
+.box .ico { width: 14px; height: 14px; stroke-width: 2.2; }
+.check-chapters a, .check-test { display: block; margin-inline: -12px; padding: 12px; border-radius: 10px; }
+.check-chapters strong { display: flex; gap: 10px; font-weight: 500; line-height: 1.3; }
+.check-chapters strong span { min-width: 1.1em; color: var(--level); font-variant-numeric: tabular-nums; }
+.check-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; max-width: 30em; margin-top: 11px; padding-left: calc(1.1em + 10px); font-size: 16px; }
+.check-cell { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.check-cell.is-soon { gap: 6px; color: var(--quiet); }
+.check-cell small { font-size: inherit; }
+.check-days li { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.check-day { display: flex; gap: 12px; line-height: 1.3; }
+.check-day b { flex: 0 0 3.5em; color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
+.check-four { display: flex; flex: 0 0 auto; margin-right: -8px; }
+.check-four a { display: grid; place-items: center; width: 38px; height: 44px; border-radius: 8px; }
+.check-test { display: flex; align-items: center; gap: 12px; margin-top: 16px; font-weight: 500; }
+.auto-task { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; color: var(--quiet); }
+.auto-task::before { content: ''; flex: 0 0 auto; width: 21px; height: 21px; border: 1.5px solid #6f6f6c; border-radius: 6px; }
+.auto-task.is-done { color: var(--ink); }
+.auto-task.is-done::before { border-color: var(--level); background: var(--level) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23000' stroke-width='2.4'%3E%3Cpath d='m4 9.4 3.4 3.3L14 5.6'/%3E%3C/svg%3E") center / 18px; }
+.auto-note { margin-top: 12px; color: var(--quiet); font-size: 16px; }
+.auto-note.is-done { color: var(--level); }
+#notes-end { margin-top: 20px; }
+.chapter-media { margin-top: 22px; }
+.chapter-media h2 { font-size: 24px; line-height: 1.2; letter-spacing: -.02em; }
+.chapter-media video { display: block; width: 100%; margin-top: 14px; border-radius: 14px; background: #111; }
 .track-more .finish p { max-width: 27em; margin-top: 18px; color: var(--quiet); font-size: 20px; line-height: 1.45; }
 .track-more .actions { margin-top: 26px; }
 .facts > div { display: grid; grid-template-columns: 9em 1fr; gap: 14px; padding-block: 16px; border-top: 1px solid var(--line); line-height: 1.4; }
@@ -420,8 +460,6 @@ input[type='radio']:checked { border: 6.5px solid var(--level); }
 .chapter-checks summary { padding-block: 12px; cursor: pointer; }
 .chapter-checks details p { padding: 0 0 14px 20px; color: var(--level); }
 .review-chapters a { padding-block: 4px; }
-.chapter-complete { display: flex; align-items: center; gap: 10px; width: fit-content; margin-top: 20px; }
-.chapter-complete input { flex-shrink: 0; }
 .chapter-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 32px; }
 .chapter-nav .btn, .chapter-box .btn { white-space: normal; text-align: center; }
 .lesson-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr); column-gap: var(--gap); margin-top: 32px; }
@@ -520,6 +558,8 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .btn:hover .ico, .ref:hover .ico, .door:hover .btn .ico, .resource-card:hover .ico { transform: translateX(4px); }
   .ref:hover { text-decoration-color: currentColor; }
   .topic a:hover, .test a:hover, .chapter-links a:hover { background: rgba(255, 255, 255, .12); }
+  .check-chapters a:hover, .check-test:hover, .check-four a:hover { background: var(--raise); }
+  .map-tabs button:hover > .step-hint { background: var(--ink); color: #000; }
   .picks button:hover:not(:disabled) { background: #333331; translate: 4px 0; }
   .foot-doors a:hover strong { translate: 6px 0; }
   .choices button:hover { background: var(--ink); color: #000; }
@@ -601,9 +641,17 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .map-intro h1 { font-size: 56px; }
   .lead { font-size: 18px; }
   .map-intro .actions .btn, .finish .actions .btn { flex: 1 1 100%; white-space: normal; text-align: center; }
-  .track-map .map-scene { height: 500px; margin-top: 4px; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent); }
-  .map-panel { margin: -18px 10px 0; padding: 20px 4px 12px; background: #131313; }
+  .track-map .map-scene { height: 540px; margin-top: 4px; -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 95%, transparent); mask-image: linear-gradient(transparent, #000 16%, #000 95%, transparent); }
+  .map-panel { margin: 0 10px; padding: 20px 4px 12px; background: #131313; }
   .facts > div { grid-template-columns: 7.4em 1fr; }
+  .check-head { position: static; }
+  .step-hint { font-size: 14px; }
+  .check-cells { grid-template-columns: repeat(3, auto); justify-content: space-between; padding-left: 0; gap: 8px; }
+  .check-cell { gap: 7px; }
+  .check-days li { gap: 8px; }
+  .check-day { flex-direction: column; gap: 0; padding-block: 8px; font-size: 17px; }
+  .check-day b { flex: none; font-size: 15px; }
+  .check-four a { width: 34px; }
   .resource-about { margin-top: 8px; padding-right: 0; }
   .resource-tags { grid-column: 1; }
   .resource-card h3 { grid-row: auto; }
@@ -652,6 +700,7 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
 .no-steps .map-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
 .no-steps .map-tabs button { position: static; padding: 10px 16px; background: var(--raise); }
 .no-steps .map-tabs [aria-selected='true'] { background: var(--level); }
+.no-steps .step-hint { display: none; }
 .no-steps .on-step { position: static; padding: 0; color: inherit; font-weight: 500; opacity: 1; }
 .no-steps .map-tabs [aria-selected='true'] .on-step { color: #000; }
 .no-steps .map-panel { margin: 0; padding: 20px 6px 12px; background: var(--raise); }
