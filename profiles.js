@@ -17,6 +17,7 @@ function profileKey(name) {
 }
 
 function restoreProfile() {
+  activeName = '';
   try {
     const name = localStorage.getItem(sessionKey);
     if (name && localStorage.getItem(profileKey(name))) activeName = name;
@@ -110,3 +111,12 @@ document.querySelector('#logout').addEventListener('click', () => {
 
 restoreProfile();
 renderAccount();
+
+window.addEventListener('storage', event => {
+  if (event.key !== null && event.key !== sessionKey && event.key !== profileKey(activeName)) return;
+  const previousName = activeName;
+  restoreProfile();
+  if (activeName === previousName) return;
+  renderAccount();
+  window.dispatchEvent(new Event('profilechange'));
+});

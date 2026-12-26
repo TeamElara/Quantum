@@ -2,7 +2,7 @@
 
 Open `index.html` directly in a browser. For a local server, use one that allows many requests at once, because the page loads about twenty small files.
 
-There are three courses. Beginner is free. Intermediate and Advanced are paid. A visitor opens a course page to see the roadmap, the tests and the price, can try one lecture, and enrolls to open the rest. Enrolling needs an account.
+There are three courses. Beginner is free. Intermediate and Advanced are paid. Anyone can browse the roadmaps and prices. Log in to try the first lecture in a course, then enroll to open the rest.
 
 | Course | Length | Price | Chapters |
 |---|---|---|---|
@@ -32,7 +32,7 @@ When the person's hand opens, all three light up. The universe then goes nearly 
 
 The roadmap is a set of solid steps. On the homepage there are three, one per course, with the price written on each. On a course page there are five, one for each teaching week and one for the final review. Choosing a step shows its chapters, practice lectures and any weekly test. The person stands on the step the learner has reached in the practice lectures.
 
-- `home.js` runs the question box. Answers are the lecture texts already in the course files, found by keyword, not a live AI. `KNOWN` sends the most common questions to the right lecture. A link opens the roadmap at that topic, such as `#beginner/topic/18`.
+- `home.js` runs the question box. Keyword matches show the lecture title and a direct link. The explanation appears when the learner can open that lecture. `KNOWN` sends the most common questions to the right lecture.
 - `universe.js` draws the galaxy, the ground, the rings and the person. `writing.js` holds the handwriting as a picture. `person.js` is the figure, shared with the roadmap.
 - `scene.js` holds the camera, the opening, the scroll and the three ideas, and decides how far the galaxy has lit up beside a lecture. `.beat` elements in `index.html` set when each text appears, in screens of scroll.
 - `steps.js` draws the steps, pins, flags and dotted path. `LOOKS` holds the colours of each course.

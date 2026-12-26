@@ -1,7 +1,6 @@
 'use strict';
 
-// The question box on the homepage. People type a concept and get the lecture's own
-// explanation of it, with a way in. Nothing leaves the page and no answer is made up.
+// The question box finds a lecture and shows its explanation when the learner has access.
 (() => {
   const form = document.querySelector('#ask-form');
   const field = document.querySelector('#ask-text');
@@ -13,7 +12,7 @@
   const ALSO = { cat: 'superposition', schrodingers: 'schrodinger', laser: 'coherent light', atom: 'hydrogen', atoms: 'atomic', computer: 'qubits', computing: 'qubits', computers: 'qubits', qubit: 'qubits', led: 'light emitting', light: 'photon', tunnel: 'tunneling', entangled: 'entanglement', slits: 'slit', waves: 'wave', photons: 'photon' };
   const index = courses.flatMap((course) => dailyCourses[course.id].map((topic, i) => ({
     course, number: i + 1, title: topic.title.replace(/^Month-end/, 'Final'), name: plain(topic.title),
-    parts: topic.lectures.map((lecture) => ({ title: lecture.title, text: lecture.reading, name: plain(lecture.title), body: plain(lecture.reading) })),
+    parts: topic.lectures.map((lecture, i) => ({ number: i + 1, title: lecture.title, text: lecture.reading, name: plain(lecture.title), body: plain(lecture.reading) })),
   })));
   // The questions people ask most, each sent to the lecture that answers it: course, topic, lecture
   const KNOWN = [
@@ -61,12 +60,13 @@
     return (first ? [first, ...good.filter((hit) => hit.topic !== first.topic)] : good).slice(0, 3);
   }
 
-  const link = (topic) => `#${topic.course.id}/topic/${topic.number}`;
   function answer(text) {
     const [best] = search(text);
     if (!best) return '<p>That isn’t in the lectures yet. Try a single word, like “waves” or “energy”.</p>';
     const { topic, part } = best;
-    return `<p>${escaped(part.text)}</p><a class="ref" href="${link(topic)}">${topic.course.level}, ${topicName(topic.number)}: ${escaped(topic.title)}${arrowIcon}</a>`;
+    const access = mayOpen(topic.course.id, topic.number, part.number);
+    const label = access ? 'Open lecture' : activeName ? 'Enroll to view lecture' : 'Log in to view lecture';
+    return `<p>${escaped(access ? part.text : part.title)}</p><a class="ref" href="${dailyRoute(topic.course, topic.number, part.number)}">${label}${arrowIcon}</a>`;
   }
 
   function ask(text) {
@@ -79,6 +79,9 @@
     if (text) ask(text); else field.focus();
   });
   field.addEventListener('input', () => { if (!field.value) reply.innerHTML = ''; });
+  window.addEventListener('profilechange', () => {
+    if (reply.childElementCount && field.value.trim()) ask(field.value.trim());
+  });
   document.querySelector('.ask-try').addEventListener('click', (event) => {
     if (event.target.matches('button')) ask(event.target.textContent);
   });

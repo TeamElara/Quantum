@@ -38,6 +38,6 @@ function enrol(id) {
   return true;
 }
 
-// Before enrolling, the first lecture of every course is open
+// Signed-in learners can try the first lecture before enrolling.
 const isTrial = (day, lecture) => day === 1 && lecture === 1;
-const mayOpen = (id, day, lecture) => isEnrolled(id) || isTrial(day, lecture);
+const mayOpen = (id, day, lecture) => Boolean(activeName) && (isEnrolled(id) || isTrial(day, lecture));

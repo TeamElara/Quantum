@@ -117,6 +117,7 @@ const views = {
   track: document.querySelector('#track-view'),
   schedule: document.querySelector('#schedule-view'),
   chapter: document.querySelector('#chapter-view'),
+  login: document.querySelector('#login-view'),
   lesson: document.querySelector('#lesson-view'),
   daily: document.querySelector('#daily-view'),
   enrol: document.querySelector('#enrol-view'),
@@ -235,12 +236,12 @@ function renderTrack(course, wanted = 0, part = -1) {
     : `<a class="btn btn-primary" href="${enrolRoute(course)}">Enroll now${arrowIcon}</a>`;
   const practiceButton = here
     ? `<a class="btn btn-quiet" href="${dailyRoute(course, next?.day ?? 1, next?.lecture ?? 1)}">${next ? `Practice · ${topicName(next.day)}` : 'Revisit practice'}</a>`
-    : `<a class="btn btn-quiet" href="${dailyRoute(course, 1)}">Try one lecture before enrolling</a>`;
+    : `<a class="btn btn-quiet" href="${dailyRoute(course, 1)}">${activeName ? 'Try one lecture before enrolling' : 'Log in to try a lecture'}</a>`;
   const topicRow = (topic, index) => {
     const number = index + 1;
     const done = here && dayProgress(course, number) === 4;
     const inner = `<b>${number}</b><span>${escaped(topic.title.replace(/^Month-end/, 'Final'))}</span>${done ? tickIcon : here ? '' : number === 1 ? '<i>Try it</i>' : lockIcon}`;
-    return `<li class="topic${done ? ' is-done' : ''}${number === wanted ? ' is-wanted' : ''}">${mayOpen(id, number, 1) ? `<a href="${dailyRoute(course, number)}">${inner}</a>` : `<span class="shut">${inner}<span class="sr-only">, opens when you enroll</span></span>`}</li>`;
+    return `<li class="topic${done ? ' is-done' : ''}${number === wanted ? ' is-wanted' : ''}">${here || isTrial(number, 1) ? `<a href="${dailyRoute(course, number)}">${inner}</a>` : `<span class="shut">${inner}<span class="sr-only">, opens when you enroll</span></span>`}</li>`;
   };
   const testRow = (index) => {
     const lesson = course.lessons[index];
@@ -329,7 +330,7 @@ function renderSchedule(course) {
           <summary>${lectures.length} practice lectures${plusIcon}</summary>
           <ol>${lectures.map(({ title }, index) => {
             const lecture = index + 1;
-            if (!mayOpen(id, day, lecture)) return `<li>${escaped(title)}</li>`;
+            if (!here && !isTrial(day, lecture)) return `<li>${escaped(title)}</li>`;
             return `<li><a class="ref" href="${dailyRoute(course, day, lecture)}">${escaped(title)}</a>${isTrial(day, lecture) && !here ? ' <small>Free preview</small>' : ''}</li>`;
           }).join('')}</ol>
         </details>
@@ -434,7 +435,7 @@ function renderChapter(course, number) {
       </section>` : ''}
       ${here ? '' : `<div class="chapter-box chapter-preview">
         <p>Enroll to read the lessons and worked examples in this chapter.</p>
-        <div class="actions"><a class="btn btn-primary" href="${enrolRoute(course)}">Enroll in ${level}</a><a class="btn btn-quiet" href="${dailyRoute(course, 1)}">Try a free lecture</a></div>
+        <div class="actions"><a class="btn btn-primary" href="${enrolRoute(course)}">Enroll in ${level}</a><a class="btn btn-quiet" href="${dailyRoute(course, 1)}">${activeName ? 'Try a free lecture' : 'Log in to try a lecture'}</a></div>
       </div>`}
       ${schedule}
       ${here ? `<section class="chapter-box">
@@ -486,8 +487,25 @@ function renderReview(course) {
     </article>`;
 }
 
+function renderLoginGate(course, activity, title) {
+  views.login.className = `shell chapter-view ${course.id}`;
+  views.login.innerHTML = `
+    <div class="chapter-reader">
+      <a class="back-link" href="${courseRoute(course)}">${arrowIcon}Back to ${course.level}</a>
+      <header>
+        <p class="chapter-meta">${course.level} · ${activity}</p>
+        <h1 class="big" tabindex="-1">Log in to continue</h1>
+        <p class="chapter-goal">${escaped(title)}</p>
+      </header>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" data-account="old">Log in</button>
+        <button type="button" class="btn btn-quiet" data-account="new">Sign up</button>
+      </div>
+    </div>`;
+}
+
 /* Enrolling: an account, then a price if there is one, then in. */
-function renderEnrol(course) {
+function renderEnrol(course, resume = false) {
   const { id } = course;
   const paid = !freeCourse(id);
   const done = isEnrolled(id);
@@ -506,7 +524,7 @@ function renderEnrol(course) {
     <div class="card">
       ${done
         ? `<h1 tabindex="-1">You’re in.</h1><p>${course.level} is open for you, ${escaped(activeName)}. Four lectures a day, starting whenever you like.</p>`
-        : `<h1 tabindex="-1">Enroll in ${course.level}</h1><p>${COURSE_LENGTH}. ${COURSE_DAYS} days, four short lectures a day.</p><ol class="steps">${account}${pay}</ol>`}
+        : `<h1 tabindex="-1">Enroll in ${course.level}</h1><p>${resume ? 'Enroll to open the activity you selected.' : `${COURSE_LENGTH}. ${COURSE_DAYS} days, four short lectures a day.`}</p><ol class="steps">${account}${pay}</ol>`}
     </div>
     <div class="player-actions">${done
       ? `<a class="btn btn-primary" href="${chapterRoute(course, 1)}">Start Chapter 1</a><a class="btn btn-quiet" href="${courseRoute(course)}">See the roadmap</a>`
@@ -514,9 +532,18 @@ function renderEnrol(course) {
   for (const button of views.enrol.querySelectorAll('[data-account]')) button.addEventListener('click', () => openAccount(button.dataset.account === 'new'));
   document.querySelector('#enrol-go')?.addEventListener('click', (event) => {
     // A real provider's checkout opens here once PAYMENTS_LIVE is true.
+    const learner = activeName;
+    const request = location.hash;
     event.currentTarget.disabled = true;
     event.currentTarget.textContent = paid ? 'Checking…' : 'Opening…';
-    setTimeout(() => { if (enrol(id)) { renderEnrol(course); views.enrol.querySelector('h1').focus({ preventScroll: true }); } }, paid ? 900 : 350);
+    setTimeout(() => {
+      if (activeName !== learner || location.hash !== request || !enrol(id)) return;
+      if (resume) showPage(true);
+      else {
+        renderEnrol(course);
+        views.enrol.querySelector('h1').focus({ preventScroll: true });
+      }
+    }, paid ? 900 : 350);
   });
   // The galaxy opens a little more with every step
   Scene.shine(done ? 1 : activeName ? 0.6 : 0.25);
@@ -747,11 +774,15 @@ function showPage(moveFocus = false) {
   const chapterNumber = rawWeek === 'chapter' && /^[1-9][0-9]?$/.test(rawDay) ? Number(rawDay) : 0;
   const chapter = course && chapterPlan[id][chapterNumber - 1];
   const review = rawWeek === 'review';
-  // Lectures and tests open after enrolling. The first lecture is there to try.
-  if (course && ((day && !mayOpen(id, day, lecture)) || (week && !isEnrolled(id)))) { location.replace(courseRoute(course)); return; }
+  const activity = course && (day || week);
+  const loginRequired = activity && !activeName;
+  const enrollmentRequired = activity && (day ? !mayOpen(id, day, lecture) : !isEnrolled(id));
+  const activityTitle = activity && (day ? dailyCourses[id][day - 1].lectures[lecture - 1].title : course.lessons[week - 1].title);
   const view = course
-    ? (schedule ? 'schedule' : chapter || review ? 'chapter' : rawWeek === 'enroll' ? 'enrol' : day ? 'daily' : week ? 'lesson' : 'track')
+    ? (loginRequired ? 'login' : enrollmentRequired || rawWeek === 'enroll' ? 'enrol'
+      : schedule ? 'schedule' : chapter || review ? 'chapter' : day ? 'daily' : week ? 'lesson' : 'track')
     : hash === 'lesson' ? 'lab' : 'home';
+  if (!views.login.hidden && view !== 'login' && account.open) account.close();
   for (const [name, element] of Object.entries(views)) element.hidden = view !== name;
   document.body.dataset.view = view;
   Scene.enter(view);
@@ -766,11 +797,12 @@ function showPage(moveFocus = false) {
     if (review) renderReview(course);
     else renderChapter(course, chapterNumber);
   }
-  if (view === 'enrol') renderEnrol(course);
+  if (view === 'login') renderLoginGate(course, day ? `${topicName(day)} · Lecture ${lecture}` : `Test ${week}`, activityTitle);
+  if (view === 'enrol') renderEnrol(course, Boolean(activity));
   if (view === 'lesson') renderLesson(course, week);
   if (view === 'daily') renderDaily(course, day, lecture);
-  const title = view === 'daily' ? dailyCourses[id][day - 1].lectures[lecture - 1].title
-    : view === 'lesson' ? course.lessons[week - 1].title : view === 'enrol' ? `Enroll in ${course.level}`
+  const title = view === 'daily' || view === 'lesson' ? activityTitle : view === 'enrol' ? `Enroll in ${course.level}`
+    : view === 'login' ? 'Log in to continue'
     : view === 'chapter' ? chapter?.title ?? `${course.level} final review`
     : view === 'schedule' ? `${course.level} roadmap` : course?.title;
   document.title = title ? `${title} · ${pageName}` : `${pageName} · Learn quantum mechanics`;
@@ -782,6 +814,7 @@ function showPage(moveFocus = false) {
   if (topic) views.track.querySelector('.is-wanted')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   if (moveFocus && course) views[view].querySelector('h1').focus({ preventScroll: true });
   document.dispatchEvent(new Event('viewchange'));
+  if (view === 'login' && !account.open) openAccount(false);
 }
 
 document.addEventListener('change', event => {
@@ -817,6 +850,11 @@ views.schedule.addEventListener('click', event => {
   section.querySelector('h2').focus({ preventScroll: true });
 });
 
+views.login.addEventListener('click', event => {
+  const button = event.target.closest('[data-account]');
+  if (button) openAccount(button.dataset.account === 'new');
+});
+
 document.querySelector('#resource-filters').addEventListener('click', event => {
   const button = event.target.closest('[data-filter]');
   if (!button) return;
@@ -825,8 +863,17 @@ document.querySelector('#resource-filters').addEventListener('click', event => {
 });
 
 function redraw() {
-  if (views.track.hidden && views.enrol.hidden && views.chapter.hidden && views.schedule.hidden) return;
+  if (!activeName) {
+    player.replaceChildren();
+    views.lesson.replaceChildren();
+    if (views.chapter.hidden) views.chapter.replaceChildren();
+  }
   const [id, mode, number] = location.hash.slice(1).split('/');
+  if (!views.login.hidden || !views.daily.hidden || !views.lesson.hidden || (!views.enrol.hidden && mode !== 'enroll')) {
+    showPage(true);
+    return;
+  }
+  if (views.track.hidden && views.enrol.hidden && views.chapter.hidden && views.schedule.hidden) return;
   const course = courses.find((item) => item.id === id);
   if (!course) return;
   if (!views.enrol.hidden) renderEnrol(course);
