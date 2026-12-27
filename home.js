@@ -9,23 +9,23 @@
   // Words that carry no concept, so that whole questions work too
   const SKIP = new Set('the a an of in on at to for and or with by from what whats is are was how does do did why when where who which can could i im me my we you it its this that be about explain tell teach show learn know understand want wanna please mean means meaning work works working happen happens quantum mechanics physics concept topic idea theory basics effect principle paradox experiment have has had'.split(' '));
   // Everyday words that the lectures call something else
-  const ALSO = { cat: 'superposition', schrodingers: 'schrodinger', laser: 'coherent light', atom: 'hydrogen', atoms: 'atomic', computer: 'qubits', computing: 'qubits', computers: 'qubits', qubit: 'qubits', led: 'light emitting', light: 'photon', tunnel: 'tunneling', entangled: 'entanglement', slits: 'slit', waves: 'wave', photons: 'photon' };
+  const ALSO = { cat: 'superposition', schrodingers: 'schrodinger', atoms: 'atom', computer: 'qubit', computing: 'qubit', computers: 'qubit', qubits: 'qubit', leds: 'led', lasers: 'laser', tunnel: 'tunneling', entangled: 'entanglement', slits: 'slit', waves: 'wave', photons: 'photon' };
   const index = courses.flatMap((course) => dailyCourses[course.id].map((topic, i) => ({
     course, number: i + 1, title: topic.title.replace(/^Month-end/, 'Final'), name: plain(topic.title),
-    parts: topic.lectures.map((lecture, i) => ({ number: i + 1, title: lecture.title, text: lecture.reading, name: plain(lecture.title), body: plain(lecture.reading ?? '') })),
+    parts: topic.lectures.map((lecture, i) => ({ number: i + 1, title: lecture.title, text: lecture.reading, name: plain(lecture.title), body: plain(lecture.text ?? lecture.reading ?? '') })),
   })));
   const notesIndex = courses.flatMap(course => chapterPlan[course.id].flatMap((chapter, i) =>
     chapter.topics.map(({ title }, j) => ({ course, title, chapter: i + 1, topic: j + 1, name: plain(title) }))));
   // The questions people ask most, each sent to the lecture that answers it: course, topic, lecture
   const KNOWN = [
-    [/\bcat\b|superposition/, 'beginner', 23, 3], [/double slit|two slit|youngs/, 'beginner', 4, 2], [/tunnel/, 'beginner', 18, 1],
-    [/stern|gerlach/, 'beginner', 22, 2], [/^spin$|electrons? spin/, 'beginner', 22, 1], [/entangle|spooky|\bepr\b|bell state/, 'beginner', 26, 1],
-    [/qubit|quantum comput/, 'beginner', 23, 1], [/uncertainty|heisenbergs?$/, 'beginner', 11, 3], [/photoelectric/, 'beginner', 1, 2],
-    [/duality|wave particle/, 'beginner', 1, 3], [/broglie|matter wave/, 'beginner', 1, 4], [/^photons?$|^light$/, 'beginner', 1, 1],
-    [/schrodingers? (wave )?equation|^schrodingers?$/, 'intermediate', 10, 1], [/wave ?function|^psi$|^ψ$/, 'beginner', 8, 2], [/born rule/, 'beginner', 6, 1],
-    [/hydrogen|^atoms?$|energy levels?/, 'beginner', 20, 3], [/orbital/, 'beginner', 21, 1], [/collapse|^measurements?$|observer/, 'beginner', 10, 2],
-    [/^perturbation/, 'advanced', 10, 1], [/exclusion/, 'advanced', 19, 3], [/decoherence/, 'advanced', 9, 1], [/laser/, 'beginner', 27, 4], [/\bleds?\b/, 'beginner', 27, 3],
-    [/zero point/, 'beginner', 19, 3], [/harmonic|oscillator/, 'beginner', 19, 2], [/in a box|square well|infinite well/, 'beginner', 13, 1], [/^interference$/, 'beginner', 3, 1],
+    [/\bcat\b/, 'beginner', 13, 4], [/superposition/, 'beginner', 13, 1], [/double slit|two slit|youngs/, 'beginner', 10, 2], [/tunnel/, 'beginner', 23, 1],
+    [/stern|gerlach/, 'beginner', 22, 1], [/^spin$|electrons? spin/, 'beginner', 22, 2], [/spooky|\bepr\b/, 'beginner', 25, 1], [/\bbells?\b/, 'beginner', 25, 3], [/entangle/, 'beginner', 24, 3],
+    [/quantum comput/, 'beginner', 28, 3], [/qubit/, 'beginner', 28, 2], [/uncertainty|heisenbergs?$/, 'beginner', 16, 3], [/photoelectric/, 'beginner', 6, 1],
+    [/duality|wave particle/, 'beginner', 11, 4], [/broglie|matter wave/, 'beginner', 9, 1], [/^photons?$/, 'beginner', 6, 2], [/^light$/, 'beginner', 3, 4],
+    [/schrodingers? (wave )?equation|^schrodingers?$/, 'intermediate', 10, 1], [/wave ?function|^psi$|^ψ$/, 'beginner', 12, 2], [/born rule/, 'beginner', 14, 1],
+    [/^atoms?$/, 'beginner', 4, 1], [/hydrogen|bohr/, 'beginner', 7, 4], [/energy levels?/, 'beginner', 19, 3], [/orbital/, 'beginner', 20, 4], [/collapse|^measurements?$/, 'beginner', 15, 2], [/observer/, 'beginner', 11, 2],
+    [/^perturbation/, 'advanced', 10, 1], [/exclusion|pauli/, 'beginner', 21, 3], [/decoherence/, 'advanced', 9, 1], [/laser/, 'beginner', 26, 2], [/\bleds?\b/, 'beginner', 26, 3],
+    [/zero point/, 'beginner', 18, 3], [/in a box|square well|infinite well/, 'beginner', 19, 2], [/^interference$/, 'beginner', 8, 3], [/^waves?$/, 'beginner', 3, 1],
   ];
   const starts = (text, word) => ` ${text}`.includes(` ${word}`);
 

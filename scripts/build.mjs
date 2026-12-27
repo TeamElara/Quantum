@@ -7,17 +7,19 @@ const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);
 const levels = ['beginner', 'intermediate', 'advanced'];
 const sourceFiles = [
-  ...levels.map(level => `chapters-${level}.js`), 'curriculum.js',
-  ...levels.map(level => `lectures-${level}.js`), 'day-guides.js',
+  ...levels.map(level => `chapters-${level}.js`), 'media.js', 'curriculum.js', 'notes.js',
+  ...[1, 2, 3, 4].map(part => `notes-beginner-${part}.js`),
+  'lectures-intermediate.js', 'lectures-advanced.js', 'day-guides.js',
 ];
-const context = createContext({});
+const browserStorage = { getItem: () => null };
+const context = createContext({ localStorage: browserStorage });
 
 for (const name of ['chapter-plan.js', ...sourceFiles]) {
   runInContext(await readFile(new URL(name, root), 'utf8'), context, { filename: name });
 }
 
-const { chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia } =
-  runInContext('({ chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia })', context);
+const { chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia, hasNotes } =
+  runInContext('({ chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia, hasNotes })', context);
 
 const content = [];
 for (const course of courses) {
@@ -41,24 +43,33 @@ for (const course of courses) {
   });
   add('review', { questions });
 
-  for (const [i, lesson] of course.lessons.entries()) add(`weekly/${i + 1}`, lesson);
+  const written = hasNotes(course.id);
+  for (const [i, lesson] of course.lessons.entries()) add(`${written ? 'weekly-written' : 'weekly'}/${i + 1}`, lesson);
   for (const [d, day] of dailyCourses[course.id].entries()) {
     for (const [i, lecture] of day.lectures.entries()) {
       const media = lectureMedia[`${course.id}/${d + 1}/${i + 1}`];
-      add(`lecture/${d + 1}/${i + 1}`, { lecture, guide: monthlyGuides[course.id][d], media }, d === 0 && i === 0);
+      add(`${written ? 'lecture-written' : 'lecture'}/${d + 1}/${i + 1}`, { lecture, guide: monthlyGuides[course.id]?.[d], media }, d === 0 && i === 0);
     }
   }
+}
+
+for (const name of await readdir(new URL('pdf/', root))) {
+  const match = /^quantum-in-four-(beginner|intermediate|advanced)-(all-notes|day-(\d{2}))\.pdf$/.exec(name);
+  if (!match) continue;
+  const [, course, , day] = match;
+  const pdf = await readFile(new URL(`pdf/${name}`, root));
+  content.push({ course_id: course, resource: `pdf/${day ? Number(day) : 'all'}`, preview: false, payload: { data: pdf.toString('base64') } });
 }
 
 const catalog = {
   courses: courses.map(({ lessons, ...course }) => ({ ...course, lessons: lessons.map(({ title }) => ({ title })) })),
   dailyCourses: Object.fromEntries(levels.map(level => [level, dailyCourses[level].map(({ title, lectures }) => ({
-    title, lectures: lectures.map(lecture => ({ title: lecture.title })),
+    title, lectures: lectures.map(lecture => ({ title: lecture.title, written: Boolean(lecture.lines) })),
   }))])),
   learningResources,
   // The current course has no uploaded videos. These values preserve the checklist's media slots.
   chapterMedia,
-  lectureMedia: Object.fromEntries(Object.entries(lectureMedia).map(([key, { video }]) => [key, { video }])),
+  lectureMedia,
 };
 
 const js = value => JSON.stringify(value, null, 2).replaceAll('<', '\\u003c');
@@ -77,7 +88,7 @@ const files = [
   'index.html', 'auth-callback.html', 'auth-callback.js', 'resources.html', 'course.html', 'quantum.html', 'styles.css',
   'app.js', 'profiles.js', 'plans.js', 'chapter-plan.js', 'checklist.js', 'one-month-menu.js',
   'resources-data.js', 'resources.js', 'sphere.js', 'writing.js', 'person.js', 'universe.js', 'scene.js',
-  'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'mascot.js', 'one-month-assets',
+  'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'mascot.js', 'one-month-assets', 'figures.js', 'notes.js', 'media',
 ];
 const generatedFiles = ['catalog.js', 'cloud-config.js', 'cloud.js', 'cloud.js.LEGAL.txt'];
 const unexpected = (await readdir(dist)).filter(name => !files.includes(name) && !generatedFiles.includes(name));
@@ -86,7 +97,8 @@ for (const name of files.filter(name => name !== 'index.html')) {
   await cp(new URL(name, root), new URL(name, dist), { recursive: true });
 }
 let html = (await readFile(new URL('index.html', root), 'utf8')).replaceAll('\r\n', '\n');
-for (const name of sourceFiles) html = html.replace(`  <script src="${name}" defer></script>\n`, '');
+const privateScripts = sourceFiles.filter(name => name !== 'notes.js');
+for (const name of privateScripts) html = html.replace(`  <script src="${name}" defer></script>\n`, '');
 html = html.replace('  <script src="profiles.js" defer></script>', [
   '  <script src="cloud-config.js" defer></script>',
   '  <script src="cloud.js" defer></script>',
@@ -96,7 +108,7 @@ html = html.replace('  <script src="chapter-plan.js" defer></script>', [
   '  <script src="chapter-plan.js" defer></script>',
   '  <script src="catalog.js" defer></script>',
 ].join('\n'));
-if (sourceFiles.some(name => html.includes(`src="${name}"`))) throw new Error('A private content script is still referenced');
+if (privateScripts.some(name => html.includes(`src="${name}"`))) throw new Error('A private content script is still referenced');
 
 const project = {
   url: process.env.PUBLIC_SUPABASE_URL?.trim() ?? '',

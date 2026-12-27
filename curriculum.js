@@ -1,7 +1,6 @@
 'use strict';
 
 const dailyCourses = {};
-const lectureMedia = {};
 
 // Videos and animations for a chapter, keyed by level and chapter number. Use video files, not
 // YouTube links, so that the checklist can tell how much was watched. For example:
@@ -31,60 +30,60 @@ const courses = [
   {
     id: 'beginner', level: 'Beginner', title: 'Foundations of Quantum Mechanics',
     pitch: 'Start with waves and probability, then explore atoms, spin and the technology quantum mechanics makes possible.',
-    prerequisites: 'School algebra. No calculus required.',
-    outcome: 'Explain interference, quantum measurement and discrete energy levels, and recognize them in real devices.',
+    prerequisites: 'Simple school algebra. No physics and no calculus.',
+    outcome: 'Explain why quantum mechanics was needed, what a quantum state is, how probabilities work, and where quantum effects appear in everyday technology.',
     lessons: [
       {
-        title: 'Waves and interference', objective: 'Predict where waves reinforce or cancel.',
+        title: 'Photons and energy', objective: 'Use E = hf and energy levels to explain what light can do.',
         reading: [
-          'In a two-path experiment, amplitudes add before you calculate a probability. If the amplitudes arriving at a point have the same phase, they reinforce. If they have equal magnitude and opposite phase, they cancel.',
-          'An interference pattern builds up from many individual detections. A single detection is localized, while the pattern of many detections reflects the wave-like behavior of the amplitudes.'
+          'Light comes in photons. Each photon has energy E = hf, so its frequency sets its energy. The brightness of the light sets only how many photons there are.',
+          'A metal keeps its electrons until one photon brings enough energy to pay the work function. An atom has fixed levels, and it gives off a photon whose energy is the difference between two of them.'
         ],
-        example: 'If the two amplitudes at one point are a and −a, the total amplitude is zero. The Born rule then gives zero probability density at that point.',
-        practice: 'Sketch two identical waves. Shift one by half a wavelength and draw their sum over one period.',
-        solution: "A half-wavelength shift inverts the wave at every point. Crests line up with troughs, so the sum is a flat line at zero.",
-        question: 'What happens when equal amplitudes have opposite phase?',
-        options: ['Their sum is zero.', 'Their probabilities add first.', 'Their amplitude doubles.'],
-        answer: 0, explanation: 'Amplitudes add first. Equal terms with opposite signs sum to zero.'
+        example: 'A photon of 310 nm has 1240 ÷ 310 = 4.0 eV. On a metal with a work function of 2.5 eV, the fastest electrons leave with 4.0 − 2.5 = 1.5 eV.',
+        practice: 'Light of 500 nm falls on a metal with a work function of 2.0 eV. Do electrons come out, and with how much energy at most?',
+        solution: 'The photon energy is 1240 ÷ 500 = 2.48 eV. This is more than 2.0 eV, so electrons come out with at most 0.48 eV.',
+        question: 'Red light releases no electrons from a metal. What could release them?',
+        options: ['Much brighter red light.', 'Light with a higher frequency, such as violet.', 'Red light shining for a longer time.'],
+        answer: 1, explanation: 'Each electron absorbs one photon. Only a higher frequency gives each photon more energy.'
       },
       {
-        title: 'Probability and measurement', objective: 'Turn amplitudes into probabilities and normalize a state.',
+        title: 'Waves and probability', objective: 'Turn amplitudes into probabilities and explain interference.',
         reading: [
-          'The wavefunction ψ describes probability amplitudes. In position space, |ψ(x)|² is a probability density. The probability of detecting a particle in an interval is the area under this density over that interval.',
-          'For a finite set of orthogonal outcomes, square the magnitude of each amplitude and add the results. A normalized state has a total probability of one.'
+          'Every moving thing has a wavelength, λ = h/p. In the double slit, each electron makes one dot, and many dots build up stripes.',
+          'A state such as a |A⟩ + b |B⟩ has amplitudes a and b. The chance of A is |a|². When a result can happen in two ways and nothing records which, add the amplitudes first and square afterwards.'
         ],
-        example: 'For amplitudes 3/5 and 4/5 in an orthonormal basis, the probabilities are 9/25 and 16/25. Together they sum to 1.',
-        practice: 'For two equally likely outcomes, write a pair of equal, positive amplitudes that makes the total probability 1.',
-        solution: "Use amplitudes 1/√2 and 1/√2. Each squares to 1/2, so their probabilities sum to one.",
-        question: 'What probability goes with an amplitude of 1/2?',
-        options: ['1/2', '1/4', '1'],
-        answer: 1, explanation: 'The Born rule uses the square of the magnitude. (1/2)² = 1/4.'
+        example: 'With amplitudes 0.6 and 0.8, the probabilities are 0.36 and 0.64. They add up to 1, as they must.',
+        practice: 'Two ways that cannot be told apart have amplitudes 0.5 and −0.5. Find the probability with no record of the way, and with a record.',
+        solution: 'With no record: 0.5 − 0.5 = 0, and 0² = 0. With a record: 0.25 + 0.25 = 0.5.',
+        question: 'What probability goes with an amplitude of −1/2?',
+        options: ['−1/2', '1/4', '1/2'],
+        answer: 1, explanation: 'Square the amplitude: (−1/2)² = 1/4. The sign disappears.'
       },
       {
-        title: 'A particle in a box', objective: 'Use boundary conditions to explain discrete energy levels.',
+        title: 'Uncertainty and energy levels', objective: 'Explain why confined particles have fixed energies and never rest.',
         reading: [
-          'In an infinite square well, the wavefunction vanishes at the two walls. Only standing waves with an integer number of half-wavelengths fit between them. Each allowed wave has a corresponding energy.',
-          'For a box of length L, the energies are Eₙ = n²π²ℏ²/(2mL²), with n starting at 1. The lowest energy is positive because a constant nonzero wave cannot satisfy both boundary conditions.'
+          'The spreads in position and momentum obey Δx Δp ≥ ℏ/2 for every state. A particle held in a small space must have a large spread in momentum, so it can never be completely still.',
+          'A confined wave must fit between its walls. That allows only certain wavelengths, and so only certain energies: Eₙ = n²h²/8mL².'
         ],
-        example: 'For the same particle in the same box, E₂ = 4E₁ and E₃ = 9E₁.',
-        practice: 'Sketch the first three standing waves and count their interior nodes. Compare the number of nodes with n.',
-        solution: "The first three states have zero, one, and two interior nodes. For ψₙ(x) proportional to sin(nπx/L), the interior zeros are at x = kL/n for k = 1 through n − 1.",
-        question: 'What happens to E₁ when the box length doubles?',
+        example: 'In a box whose lowest level is 2 eV, the second level is 4 × 2 = 8 eV and the third is 9 × 2 = 18 eV.',
+        practice: 'The ground state of a box is 3 eV. Which photon lifts the electron to the second level?',
+        solution: 'The second level is 4 × 3 = 12 eV. The photon must carry the difference, 12 − 3 = 9 eV.',
+        question: 'What happens to the lowest energy when the box is made twice as long?',
         options: ['It doubles.', 'It is cut in half.', 'It becomes one quarter as large.'],
-        answer: 2, explanation: 'The energy is proportional to 1/L², so doubling L divides E₁ by four.'
+        answer: 2, explanation: 'The energy depends on 1/L², so doubling L divides it by four.'
       },
       {
-        title: 'Tunneling and review', objective: 'Explain why a finite barrier can transmit a particle.',
+        title: 'Spin, tunnelling and entanglement', objective: 'Predict simple results for three effects with no everyday counterpart.',
         reading: [
-          'At a finite barrier, a wavefunction can extend into the classically forbidden region. When the particle energy is below the barrier, the wave typically decays inside the barrier. A nonzero transmitted amplitude can remain on the far side.',
-          'For the same incident energy and barrier height, increasing barrier width generally suppresses tunneling in the simple rectangular barrier model. This makes tunneling sensitive to changes in distance.'
+          'A spin measurement gives only up or down. Measuring one direction erases what you knew about another. At a thin barrier, the wave shrinks but does not vanish, so a particle can be found on the far side with the energy it had.',
+          'Two entangled particles share one state. Each result alone is random, but together they fit perfectly. No message can be sent this way.'
         ],
-        example: 'Compare two rectangular barriers with equal height. The wider barrier gives the decaying amplitude more room to fall before reaching the far wall.',
-        practice: 'Draw a narrow and a wide barrier. Sketch the wave amplitude through each, then write one sentence connecting the transmitted amplitude to detection probability.',
-        solution: "The amplitude decays across both barriers, with more decay over the wider one. At the same incident energy, a smaller transmitted amplitude gives a smaller transmission probability.",
-        question: 'Which change generally reduces below-barrier transmission?',
-        options: ['Making the barrier wider.', 'Making the barrier narrower.', 'Measuring the incident particle more precisely.'],
-        answer: 0, explanation: 'A wider barrier gives the wavefunction more distance to decay, reducing transmission in this model.'
+        example: 'Of 1000 atoms that are “up”, 500 come out “right” of a horizontal box. Measured vertically again, 250 of those are “down”.',
+        practice: 'Every extra 0.1 nm of a barrier makes tunnelling ten times less likely. How much less likely is it when the barrier becomes 0.3 nm thicker?',
+        solution: 'Three steps of ten: 10 × 10 × 10 = 1000 times less likely.',
+        question: 'Which change makes tunnelling less likely?',
+        options: ['Making the barrier thicker.', 'Making the barrier thinner.', 'Using a lighter particle.'],
+        answer: 0, explanation: 'The wave shrinks by the same factor in each step, so a thicker barrier leaves less of it on the far side.'
       }
     ]
   },

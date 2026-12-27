@@ -7,7 +7,7 @@ Open `index.html` directly for the offline design preview. For Google Sign-In, r
 1. Run `npm ci` with Node.js 22.9 or later. Copy `.env.example` to `.env` and set the Supabase project URL and **publishable** key.
 2. In Google Auth Platform, create a **Web application** OAuth client. For local web development use `http://localhost:3000` as the JavaScript origin. Copy the Google callback URL shown in the Supabase Auth provider settings into Google's authorized redirect URIs. Enter the Google client ID and secret in the Supabase Google provider settings. The Google secret stays in that dashboard. [Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 3. Add `http://localhost:3000/auth-callback.html` to the development Supabase project's Auth redirect allowlist. For a hosted site, set its HTTPS site URL and allow the exact hosted `auth-callback.html` URL. [Redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls)
-4. Run `npm run build`, then apply `supabase/migrations/20261227000100_learning_backend.sql` and the generated `supabase/seed.sql` to the development project, in that order. With Supabase CLI v3 and a project already linked, use `supabase db push --remote --include-seed`. Repeat the seed when course content changes. [Supabase CLI database push](https://supabase.com/docs/reference/cli/supabase-db-push)
+4. Run `npm run build`, then apply `supabase/migrations/20261227000100_learning_backend.sql` and the generated `supabase/seed.sql` to the development project, in that order. With Supabase CLI v3 and a project already linked, use `supabase db push --remote --include-seed` for the initial import. For subsequent content updates, execute the generated seed SQL through a PostgreSQL connection. A push may update the hash of a previously imported seed without executing it again. [Supabase CLI database push](https://supabase.com/docs/reference/cli/supabase-db-push)
 5. Run `npm run dev` and open [the local website](http://localhost:3000). Deploy the contents of `dist/` when hosting the site. Run `npm test` to check the enrollment, content, and progress database policies locally.
 
 The **Sign in** dialog offers Google and a passwordless email link through Supabase Auth. Open an email sign-in link in the browser that requested it. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before sending links to learners outside the Supabase project team.
@@ -15,6 +15,8 @@ The **Sign in** dialog offers Google and a passwordless email link through Supab
 The database enrolls signed-in learners in Beginner, allows each learner to read their own enrollment and checklist rows, and serves the full course material after enrollment. Signed-in learners can open the first lecture and topic in each level before enrolling. Checklist updates are written to Supabase and retried if a network request fails. A new device loads the same enrollment and checklist when the learner signs in to the same account.
 
 The build puts roadmap information in `dist/catalog.js` and private lesson material in the generated database seed. Serve `dist/` only. Keep the curriculum source files and the generated seed out of any public deployment. Access to the development repository also gives access to course scripts stored there.
+
+For the offline preview with video seeking, run `python3 serve.py` and open [the offline site](http://127.0.0.1:8080).
 
 There are three courses. Beginner is free. Intermediate and Advanced are paid. Anyone can browse the roadmaps and prices. Log in to try the first lecture in a course, then enroll to open the rest.
 
@@ -26,15 +28,15 @@ There are three courses. Beginner is free. Intermediate and Advanced are paid. A
 
 Each course starts at Chapter 1. The updated PDFs supply the numbered topics for Days 1–28. Day 29 is for revision, and Day 30 has a final self-check. The **Read notes** link on a roadmap or chapter opens detailed text and typeset equations for that topic. Each notes page shows the source PDF page range. Intermediate and Advanced also offer a readiness check. The three `chapters-*.js` files hold the curriculum and notes, and `chapter-plan.js` distributes topics across study days.
 
-Each course also includes 120 supplementary practice lectures, four per day, and four weekly tests. Log in to preview the first topic’s notes or the first practice lecture. Enrollment opens the remaining readings. Prices and currency are in `plans.js`.
+Beginner includes 120 full written lectures with examples, figures and end-of-lecture checks. The four `notes-beginner-*.js` files hold the lectures. Intermediate and Advanced each have 120 practice lectures. All levels also have four weekly tests.
 
-The **View full roadmap** button on each course opens a day-by-day outline at `#level/roadmap`, including chapter links, practice lectures and the final review.
+The **View full roadmap** button opens the day-by-day outline at `#level/roadmap`. Beginner also has daily PDFs and one combined download for enrolled learners. The email opt-in on the enrollment page records the choice in the current browser.
 
-The Supabase build enables free Beginner enrollment and leaves paid enrollment closed until a payment provider is connected. The offline design preview uses browser-only accounts and test checkout. Its old PIN accounts and checklist progress are local to that browser. The separate daily-question streak still lives in browser storage.
+The Supabase build enables free Beginner enrollment and leaves paid enrollment closed until a payment provider is connected. The offline design preview uses browser-only accounts and test checkout. The daily-question streak lives in browser storage.
 
-**The checklist** sits under the roadmap on each course page and ticks itself (`checklist.js`). Nobody can tick it by hand.
+**The checklist** sits under the roadmap and ticks itself.
 
-- Topic notes are recorded when the learner reaches the end of the notes page. A chapter's notes tick when all its topics are read.
+- Topic notes are recorded when the learner reaches the end of the notes page. A chapter’s notes tick when all its topics are read.
 - Videos and animations are ticked once 80% of the video has been played (`WATCH_SHARE`). The count uses the video's own time: double speed still needs 80% of the content, skipped parts do not count, and replaying a part does not count twice. It carries on where the learner left off.
 - Practice lectures are ticked when the question is answered, and, if the lecture has a video, when 80% of that is watched too.
 - Tests are ticked when the quick check is answered correctly, and the final self-check when all six answers have been opened.
@@ -68,6 +70,23 @@ Visitors who prefer reduced motion get still pictures, and browsers without WebG
 
 ## Add videos and resources later
 
+**Beside a Beginner lecture** there is a 16:9 place for a video, an animation or both. Put the file in `media/` and add one line to `media.js`:
+
+```js
+const lectureMedia = {
+  'beginner/1/1': { video: 'media/what-is-quantum.mp4' },
+  'beginner/3/1': { video: 'media/waves.mp4', animation: 'media/wave-moving.mp4' },
+};
+```
+
+Video files, GIFs, web pages and YouTube links work. Until a lecture has one, the galaxy stands there with “Video coming soon”. Learners can hide this place, and the notes then take the room. It is visible by default, and the choice is remembered in the browser.
+
+### The PDF files
+
+Enrolled learners can download the notes: one PDF per day from each lecture and chapter page, and the whole Beginner course from the course page. The files are in `pdf/`. **After changing the notes, make them again** with `node tools/make-pdfs.mjs` (Node 22 and Google Chrome). `tools/print.css` holds the paper layout.
+
+### Videos on a chapter page
+
 For a chapter's videos and animations, add an entry to `chapterMedia` in `curriculum.js`, keyed by level and chapter number. They appear above the notes, and the checklist adds them by itself in place of "soon".
 
 ```js
@@ -79,9 +98,9 @@ const chapterMedia = {
 };
 ```
 
-Use video files such as MP4. The page cannot tell how much of an embedded YouTube video was watched. The host must support seeking (HTTP range requests), which most do. Python's built-in server does not.
+Use video files such as MP4. The page cannot tell how much of an embedded YouTube video was watched. The host must support seeking (HTTP range requests), which most do, and so does `serve.py`.
 
-Written content is in `lectures-beginner.js`, `lectures-intermediate.js`, and `lectures-advanced.js`. In `curriculum.js`, add an entry to `lectureMedia` keyed by `level/day/lecture`, such as `beginner/1/1`. Use an optional `video` path and a `resources` array of `{ title, url }` entries. The lecture displays these sections once they have content.
+Written content is in the `notes-beginner` files, `lectures-intermediate.js`, and `lectures-advanced.js`. An entry in `media.js` can also have a `resources` array of `{ title, url }` links, which appear under the lecture.
 
 ## Course references
 

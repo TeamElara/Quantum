@@ -331,6 +331,21 @@ details[open]::details-content { height: auto; }
 .ways label:has(:checked) { background: #2a2a29; }
 .steps .test-note { max-width: 30em; margin-top: 16px; color: var(--quiet); font-size: 16px; }
 .enrol-view .player-actions .btn { min-width: 190px; }
+.mail { max-width: 32em; padding-top: 22px; border-top: 1px solid var(--line); }
+.mail-tick { display: grid; grid-template-columns: 34px 1fr; gap: 16px; font-size: 17px; line-height: 1.45; cursor: pointer; }
+.mail-tick input { justify-self: center; margin-top: 2px; }
+.mail-more { display: grid; gap: 8px; margin: 16px 0 4px 50px; }
+.mail-more input { width: 100%; height: 50px; padding: 0 16px; border: 1.5px solid #555; border-radius: 10px; background: transparent; }
+.mail-more input::placeholder { color: #8b8b87; opacity: 1; }
+.mail-more .test-note { color: var(--quiet); font-size: 16px; }
+
+/* The course at a glance, under the steps */
+.glance { padding-top: clamp(28px, 3.4vw, 52px); }
+.glance ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); padding: clamp(26px, 2.6vw, 38px) clamp(22px, 2.6vw, 38px); border-radius: 16px; background: var(--raise); }
+.glance li { display: grid; grid-template-columns: 30px 1fr; gap: 16px; align-items: start; }
+.glance svg { width: 30px; height: 30px; fill: none; stroke: var(--level); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.glance strong { display: block; font-size: 20px; font-weight: 500; line-height: 30px; letter-spacing: -.015em; }
+.glance p { margin-top: 4px; color: var(--quiet); font-size: 17px; line-height: 1.4; }
 
 /* Tests */
 progress { appearance: none; display: block; width: 100%; height: 4px; border: 0; border-radius: 4px; overflow: hidden; background: #333; color: var(--level); }
@@ -386,6 +401,102 @@ input[type='radio']:checked { border: 6.5px solid var(--level); }
   .card > * { animation: land .95s var(--land) backwards; animation-delay: calc(var(--n, 0) * 140ms + 60ms); }
   .card > h1 { animation-delay: 0ms; }
 }
+
+/* Written lectures: the video or animation and today's list on the left, the notes on the right.
+   In the other courses the galaxy fills the whole left side. */
+.player-side { display: grid; min-height: 0; }
+.day-head:empty, .day-aside:empty, .media-bar:empty, .player:not(.has-notes) .media-bar, .player:not(.has-notes) .lecture-media { display: none; }
+.has-notes .player-side { display: flex; flex-direction: column; overflow-y: auto; padding: 21px 0 24px var(--edge); scrollbar-width: none; }
+.has-notes .player-stage { flex: 0 0 auto; width: 100%; max-height: 62svh; aspect-ratio: 16 / 9; margin-top: 18px; overflow: hidden; border-radius: 14px; background: #0b0b0b; box-shadow: 0 0 0 1px var(--line); }
+.has-media #universe { display: none; }
+.lecture-media { position: absolute; inset: 0; }
+.lecture-media > * { display: block; width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+.lecture-media > .media-empty { display: flex; align-items: flex-end; gap: 14px; padding: 60px 20px 18px; background: linear-gradient(transparent 35%, rgba(0, 0, 0, .82)); }
+.media-empty strong { display: block; font-weight: 500; }
+.media-empty p { font-size: 17px; line-height: 1.35; }
+.media-empty p span { color: #c9c9c4; font-size: 15px; }
+.media-play { flex: 0 0 44px; width: 44px; height: 44px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.media-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 22px; margin-top: 12px; font-size: 16px; }
+.media-bar .chips { margin: 0; }
+.media-bar .auto-note { margin: 0; }
+.day-aside { margin-top: 8px; padding-inline: 12px; }
+.media-toggle { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 14px; border-radius: 9px; background: var(--raise); font-size: 15px; white-space: nowrap; }
+.has-notes .player-top { grid-template-columns: auto minmax(40px, 1fr) auto auto; gap: 20px; }
+/* Hidden: the notes take the room, and the list stays as a narrow column */
+.player.has-notes.media-off { grid-template-columns: minmax(230px, 300px) minmax(0, 1fr); }
+.media-off .player-stage, .media-off .media-bar { display: none; }
+.media-off .day-aside { margin-top: 14px; }
+.media-off .player-panel { padding-inline: clamp(28px, 7vw, 130px); }
+.media-off .card > * { max-width: 820px; }
+.day-title { margin: 6px 0 0; font-size: clamp(24px, 2.3vw, 34px); font-weight: 500; line-height: 1.1; letter-spacing: -.03em; }
+.lecture-list li > * { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 8px 12px; margin-inline: -12px; border-radius: 9px; font-size: 17px; line-height: 1.3; transition: background-color .25s; }
+.lecture-list b { flex: 0 0 auto; min-width: 1em; color: var(--level); font-weight: 500; }
+.lecture-list li > * > span:not(.sr-only) { flex: 1 1 auto; min-width: 0; }
+.lecture-list strong { display: block; font-weight: 500; }
+.lecture-list small { display: block; margin-top: 3px; color: var(--quiet); font-size: 16px; line-height: 1.4; }
+.lecture-list .ico { color: var(--quiet); }
+.lecture-list .is-done .ico { color: var(--level); }
+.lecture-list .shut { color: var(--quiet); }
+.lecture-list .is-here > * { background: rgba(255, 255, 255, .13); }
+.chapter-day-title { margin: 4px 0 10px; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; }
+.schedule-day .lecture-list { margin-top: 4px; }
+.schedule-day .lecture-list li > * { min-height: 36px; padding-block: 5px; font-size: 16px; }
+
+.has-notes .card { align-self: stretch; overscroll-behavior: contain; padding-block: 22px 48px; scrollbar-width: thin; scrollbar-color: #3a3a39 transparent; }
+.has-notes .card > * { max-width: 756px; }
+.note-head { margin-bottom: 26px; }
+.has-notes .card h1 { margin: 8px 0 14px; font-size: clamp(32px, 3vw, 46px); }
+.has-notes .card[data-kind='finish'] { align-self: center; }
+.has-notes .card[data-kind='finish'] > p { font-size: 20px; line-height: 1.5; }
+.note-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.note-top .chapter-meta, .note-top h2 { margin: 0; color: var(--level); font-size: 16px; }
+.pdf-link { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 8px; min-height: 36px; padding: 0 13px; border-radius: 8px; background: var(--raise); font-size: 15px; white-space: nowrap; transition: background-color .25s; }
+.note-lead { color: var(--level); font-size: 21px; line-height: 1.4; letter-spacing: -.01em; }
+.notes { font-size: 18px; line-height: 1.62; color: #dededa; }
+.notes > * + * { margin-top: 16px; }
+.notes strong { color: var(--ink); font-weight: 600; }
+.notes > ul, .note-box ul { display: grid; gap: 8px; padding-left: 22px; list-style: disc; }
+.notes li::marker { color: var(--level); }
+.notes > ul { margin-top: 12px; }
+.formula { padding: 16px 20px; border-left: 3px solid var(--level); border-radius: 4px 10px 10px 4px; background: var(--raise); color: var(--ink); font-size: 22px; line-height: 1.6; white-space: pre-wrap; overflow: auto hidden; }
+.formula + .formula { margin-top: 8px; }
+.notes sub { font-size: .7em; line-height: 0; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; margin-inline: .12em; text-align: center; line-height: 1.25; font-size: .92em; }
+.frac > span:first-child { padding: 0 .3em .1em; border-bottom: 1.5px solid currentColor; }
+.frac > span:last-child { padding: .1em .3em 0; }
+.notes p:not(.formula) .frac, .notes td .frac { font-size: .82em; }
+.note-table { overflow: auto hidden; border: 1px solid var(--line); border-radius: 12px; }
+.note-table table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+.note-table th, .note-table td { padding: 11px 16px; text-align: left; vertical-align: top; }
+.note-table th { color: var(--quiet); font-weight: 500; background: var(--raise); }
+.note-table tr + tr td, .note-table tbody tr:first-child td { border-top: 1px solid var(--line); }
+.note-table td:first-child { color: var(--ink); }
+.note-figure { margin: 22px 0 0; padding: 20px 20px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.note-figure svg { display: block; width: 100%; max-width: 560px; margin-inline: auto; }
+.note-figure figcaption { margin-top: 12px; color: var(--quiet); font-size: 15px; line-height: 1.45; text-align: center; }
+.note-figure path, .note-figure circle, .note-figure ellipse, .note-figure rect { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.note-figure .s { fill: none; stroke: var(--ink); }
+.note-figure .l { fill: none; stroke: var(--level); }
+.note-figure .q { fill: none; stroke: #6f6f6c; }
+.note-figure .d { stroke-dasharray: 5 6; }
+.note-figure .fs { fill: var(--ink); }
+.note-figure .fl { fill: var(--level); }
+.note-figure .fq { fill: #4a4a48; }
+.note-figure .wash { fill: var(--level); fill-opacity: .16; }
+.note-figure text { fill: var(--ink); font-size: 14.5px; }
+.note-figure text.small { font-size: 13px; fill: #bdbdb8; }
+.note-figure text.big { font-size: 20px; }
+.note-figure text.dark { fill: #000; font-weight: 600; }
+.note-box { padding: 20px 22px; border-radius: 12px; background: var(--raise); font-size: 17px; line-height: 1.55; }
+.note-box h2 { margin-bottom: 8px; color: var(--level); font-size: 15px; line-height: 1.3; }
+.note-mistake h2 { color: var(--warn); }
+.note-task { color: var(--ink); font-weight: 500; }
+.note-example ol { display: grid; gap: 7px; margin-top: 12px; padding-left: 22px; list-style: decimal; }
+.note-remember { background: none; border: 1px solid var(--level); }
+.note-check { margin-top: 22px; }
+.note-check summary { width: fit-content; font-size: 17px; letter-spacing: 0; margin-top: 14px; padding: 11px 18px; border-radius: 9px; background: #2a2a29; cursor: pointer; }
+.note-check details p { margin-top: 12px; color: var(--ink); }
+.note-check summary::-webkit-details-marker { display: none; }
 
 /* Full course roadmap */
 .schedule-view { padding-top: calc(var(--head) + 24px); padding-bottom: 72px; }
@@ -589,6 +700,7 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .btn:hover .ico, .ref:hover .ico, .door:hover .btn .ico, .resource-card:hover .ico { transform: translateX(4px); }
   .ref:hover { text-decoration-color: currentColor; }
   .topic a:hover, .test a:hover, .chapter-links a:hover { background: rgba(255, 255, 255, .12); }
+  .pdf-link:hover, .media-toggle:hover, .lecture-list a:hover { background: #2a2a29; }
   .check-chapters a:hover, .check-test:hover, .check-four a:hover { background: var(--raise); }
   .map-tabs button:hover > .step-hint { background: var(--ink); color: #000; }
   .picks button:hover:not(:disabled) { background: #333331; translate: 4px 0; }
@@ -614,6 +726,9 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .nav-container { gap: 24px; }
   .course-nav, .btn-container { gap: 18px; }
   .map-panel { width: min(390px, 39vw); }
+  .track-map .map-intro .btn { gap: 8px; padding-inline: 13px; font-size: 16px; }
+  .track-map .map-intro .full-roadmap-link { order: 1; }
+  .has-notes .level-name { display: none; }
 }
 
 @media (max-width: 820px) {
@@ -621,6 +736,7 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .split, .lab, .lab-intro, .lesson-layout, .library-filters, .resource-card { grid-template-columns: minmax(0, 1fr); }
   .split, .lab { row-gap: 28px; }
   .split-head, .lesson-nav { position: static; }
+  .glance ul { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; }
   .menu-toggle { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; }
   .menu-toggle span, .menu-toggle span::before { display: block; width: 22px; height: 1.75px; background: currentColor; transition: rotate .4s var(--land), translate .4s var(--land); }
   .menu-toggle span { translate: 0 -4px; }
@@ -721,9 +837,9 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
 .still .ask-box { position: static; width: auto; max-width: 560px; margin-inline: auto; transform: none; translate: none !important; scale: 1 !important; visibility: visible !important; pointer-events: auto; }
 .no-universe .film .stage::after { display: none; }
 .no-universe .film .hero { min-height: 72svh; }
-.no-universe .player { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding-inline: var(--edge); max-width: 860px; margin-inline: auto; }
-.no-universe .player-stage { display: none; }
-.no-universe .player-panel { padding-inline: 0; }
+.no-universe .player:not(.has-notes) { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding-inline: var(--edge); max-width: 860px; margin-inline: auto; }
+.no-universe .player:not(.has-notes) .player-side, .no-universe .enrol-view .player-stage { display: none; }
+.no-universe .player:not(.has-notes) .player-panel { padding-inline: 0; }
 .no-steps .map { height: auto; padding: calc(var(--head) + 40px) var(--edge) 0; }
 .no-steps .map > * { position: static; width: auto; padding-inline: 0; }
 .no-steps .home-map .map-scene { display: none; }
@@ -790,4 +906,31 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .has-cat .footer-row { padding-right: var(--edge); padding-bottom: 110px; }
   .chat { right: 8px; left: 8px; bottom: 8px; width: auto; height: min(560px, calc(100dvh - 170px)); }
   .cat-hint { right: 96px; bottom: 50px; }
+}
+
+@media (max-width: 560px) {
+  .glance ul { grid-template-columns: minmax(0, 1fr); row-gap: 22px; }
+}
+
+@media (max-width: 820px) {
+  .player.has-notes, .player.has-notes.media-off { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .has-notes .day-aside, .has-notes .day-head, .media-off .player-side { display: none; }
+  .has-notes .player-side { padding: 0; }
+  .has-notes .player-stage { max-height: 34svh; margin: 0; border-radius: 0; box-shadow: none; }
+  .media-empty p span { display: none; }
+  .lecture-media > .media-empty { align-items: center; padding: 0 20px 14px; align-content: flex-end; flex-wrap: wrap; }
+  .media-bar { margin: 10px var(--edge) 0; }
+  .media-bar:not(:has(.chips, .auto-note:not(:empty))) { display: none; }
+  .has-notes .player-top { gap: 12px; }
+  .has-notes .level-name { display: none; }
+  .has-notes .player-top .auto-task { width: 22px; overflow: hidden; }
+  .media-off .player-panel { padding-inline: var(--edge); }
+  .has-notes .card { padding-top: 14px; }
+  .has-notes .card h1 { font-size: 30px; }
+  .note-lead { font-size: 19px; }
+  .notes { font-size: 17px; }
+  .formula { padding: 14px 16px; font-size: 19px; }
+  .note-table th, .note-table td { padding: 10px 12px; }
+  .note-figure { padding: 14px 10px 12px; }
+  .note-box { padding: 18px; }
 }

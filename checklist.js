@@ -4,6 +4,7 @@
 //   notes       when the reader scrolls to the end of them
 //   videos      when 80% of the video itself has been played
 //   lectures    when the question is answered (and its video watched, if it has one)
+//               In a course with written lectures, a chapter is done when all its lectures are.
 //   tests       when the quick check is answered correctly
 //   the review  when all six answers have been opened
 const WATCH_SHARE = 0.8;
@@ -154,7 +155,18 @@ function followReview(id, day) {
 }
 
 /* ---------- Practice lectures ---------- */
-const lectureVideo = (id, day, lecture) => lectureMedia[`${id}/${day}/${lecture}`]?.video;
+// Only a video file can tell how much of it was watched
+function lectureVideo(id, day, lecture) {
+  const src = lectureMedia[`${id}/${day}/${lecture}`]?.video;
+  return isVideoFile(src) ? src : undefined;
+}
+// How many lectures of a chapter have a video, or an animation
+function chapterLectureMedia(id, { first, last }, kind) {
+  return Object.entries(lectureMedia).filter(([key, media]) => {
+    const [course, day] = key.split('/');
+    return course === id && Number(day) >= first && Number(day) <= last && media[kind];
+  }).length;
+}
 
 // Returns true once the lecture counts as done
 function finishLecture(id, day, lecture) {
@@ -193,7 +205,7 @@ function checklistParts(course) {
     const chapters = chapterPlan[id].map((chapter, i) => ({ ...chapter, number: i + 1 })).filter((chapter) => chapter.first >= from && chapter.first <= to);
     if (chapters.length) {
       html += `<h3>Chapters</h3><ul class="check-chapters">${chapters.map(chapter => {
-        const { number, title, topics } = chapter;
+        const { number, title, topics, first, last } = chapter;
         const readCount = topicNotesCount(id, chapter);
         const read = readCount === topics.length;
         count(read);
@@ -201,6 +213,8 @@ function checklistParts(course) {
           const total = mediaOf(id, number, kind).length;
           const seen = mediaDone(id, number, kind);
           count(seen, total);
+          const added = hasNotes(id) && chapterLectureMedia(id, { first, last }, kind === 'videos' ? 'video' : 'animation');
+          if (!total && added) return `<span class="check-cell is-soon">${name} <small>in ${added} of ${(last - first + 1) * 4}</small></span>`;
           if (!total) return `<span class="check-cell is-soon">${name} <small>soon</small></span>`;
           return `<span class="check-cell${seen === total ? ' is-done' : ''}">${checkBox(seen === total)}${name}${total > 1 ? ` ${seen}/${total}` : ''}${checkState(seen === total)}</span>`;
         }).join('');
@@ -210,7 +224,7 @@ function checklistParts(course) {
     }
 
     const topics = dailyCourses[id].slice(from - 1, to);
-    html += `<h3>Practice lectures</h3><ul class="check-days">${topics.map((topic, offset) => {
+    html += `<h3>${hasNotes(id) ? 'Lectures, four a day' : 'Practice lectures'}</h3><ul class="check-days">${topics.map((topic, offset) => {
       const day = from + offset;
       const seen = dayProgress(course, day);
       count(seen, topic.lectures.length);

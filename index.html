@@ -15,8 +15,14 @@
   <script src="chapters-beginner.js" defer></script>
   <script src="chapters-intermediate.js" defer></script>
   <script src="chapters-advanced.js" defer></script>
+  <script src="media.js" defer></script>
   <script src="curriculum.js" defer></script>
-  <script src="lectures-beginner.js" defer></script>
+  <script src="figures.js" defer></script>
+  <script src="notes.js" defer></script>
+  <script src="notes-beginner-1.js" defer></script>
+  <script src="notes-beginner-2.js" defer></script>
+  <script src="notes-beginner-3.js" defer></script>
+  <script src="notes-beginner-4.js" defer></script>
   <script src="lectures-intermediate.js" defer></script>
   <script src="lectures-advanced.js" defer></script>
   <script src="day-guides.js" defer></script>
@@ -86,17 +92,17 @@
             <article class="idea" data-idea="0">
               <h3>Schrödinger’s cat</h3>
               <p>Until you look, it is awake and asleep at once.</p>
-              <a class="ref" href="#beginner/topic/23">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="ref" href="#beginner/topic/13">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
             </article>
             <article class="idea" data-idea="1">
               <h3>Quantum tunnelling</h3>
               <p>Throw a wave at a solid wall, and part of it turns up on the other side.</p>
-              <a class="ref" href="#beginner/topic/18">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="ref" href="#beginner/topic/23">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
             </article>
             <article class="idea" data-idea="2">
               <h3>The double slit</h3>
               <p>Send electrons at two gaps, one at a time. Together they still draw a wave’s stripes.</p>
-              <a class="ref" href="#beginner/topic/4">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="ref" href="#beginner/topic/10">Explained in the Beginner course<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
             </article>
           </div>
         </div>
@@ -168,7 +174,7 @@
   <main id="notes-view" class="shell chapter-view" hidden></main>
   <main id="login-view" class="shell chapter-view" hidden></main>
   <main id="cloud-view" class="shell chapter-view" hidden></main>
-  <main id="daily-view" class="player" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="player"></div></main>
+  <main id="daily-view" class="player" hidden><div class="player-side"><header id="day-head" class="day-head"></header><div class="player-stage" data-stage><div id="lecture-media" class="lecture-media"></div></div><div id="media-bar" class="media-bar"></div><nav id="day-aside" class="day-aside" aria-label="Today’s lectures"></nav></div><div class="player-panel" id="player"></div></main>
 
   <main id="lab-view" class="shell" hidden>
     <a class="back-link" href="#courses"><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg>All courses</a>

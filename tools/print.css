@@ -1,0 +1,80 @@
+/* A4 pages, dark ink on white. The course colour is copper, darkened so that it reads on paper. */
+@page { size: A4; margin: 19mm 19mm 20mm; }
+:root { --ink: #161616; --quiet: #5c5c58; --line: #d9d9d4; --wash: #f5f4f1; --level: #b04a1f; --warn: #a3261a; font: 400 10.6pt/1.55 'Helvetica Neue', Helvetica, Arial, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, p, ol, ul, figure { margin: 0; padding: 0; }
+h1, h2, h3 { font-weight: 600; line-height: 1.15; letter-spacing: -.02em; break-after: avoid; }
+p { orphans: 3; widows: 3; text-wrap: pretty; }
+.leads-on { break-after: avoid; }
+li { break-inside: avoid; }
+a { color: inherit; text-decoration: none; }
+.sr-only { display: none; }
+.lead { color: var(--level); font-size: 12pt; line-height: 1.4; }
+
+.day { break-before: page; }
+.day:first-child { break-before: auto; }
+.day-top { padding-bottom: 14pt; border-bottom: 1.5pt solid var(--ink); }
+.day-top > p, .lecture > header > p:first-child { color: var(--level); font-size: 9.5pt; font-weight: 500; }
+.day-top h1 { margin: 4pt 0 10pt; font-size: 27pt; letter-spacing: -.03em; }
+.day-top ol { display: grid; grid-template-columns: 1fr 1fr; gap: 2pt 20pt; padding-left: 14pt; color: var(--quiet); }
+
+.lecture { margin-top: 24pt; }
+.lecture + .lecture { padding-top: 20pt; border-top: .75pt solid var(--line); }
+.lecture > header { break-inside: avoid; break-after: avoid; margin-bottom: 11pt; }
+.lecture h2 { margin: 3pt 0 6pt; font-size: 18pt; }
+.notes > * + * { margin-top: 8.5pt; }
+.notes > ul, .note-box ul, .note-box ol, .answers ol { display: grid; gap: 3.5pt; padding-left: 15pt; }
+li::marker { color: var(--level); }
+.formula { padding: 8pt 13pt; border-left: 2.5pt solid var(--level); background: var(--wash); font-size: 13pt; white-space: pre-wrap; break-inside: avoid; }
+sub { font-size: .7em; line-height: 0; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; margin-inline: .12em; text-align: center; line-height: 1.25; font-size: .92em; }
+.frac > span:first-child { padding: 0 .3em .1em; border-bottom: .9pt solid currentColor; }
+.frac > span:last-child { padding: .1em .3em 0; }
+p:not(.formula) .frac, td .frac, li .frac { font-size: .82em; }
+table { width: 100%; border-collapse: collapse; font-size: 9.8pt; line-height: 1.4; }
+th, td { padding: 5pt 8pt; text-align: left; vertical-align: top; border-bottom: .75pt solid var(--line); }
+th { font-weight: 600; border-bottom-color: var(--ink); }
+tr { break-inside: avoid; }
+thead { display: table-header-group; }
+.note-table { break-inside: avoid; }
+
+.note-figure { padding: 9pt 0 4pt; break-inside: avoid; }
+.note-figure svg { display: block; width: 105mm; margin-inline: auto; }
+.note-figure figcaption { margin-top: 5pt; color: var(--quiet); font-size: 9pt; line-height: 1.4; text-align: center; }
+.note-figure path, .note-figure circle, .note-figure ellipse, .note-figure rect { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.note-figure .s { fill: none; stroke: var(--ink); }
+.note-figure .l { fill: none; stroke: var(--level); }
+.note-figure .q { fill: none; stroke: #9a9a95; }
+.note-figure .d { stroke-dasharray: 5 6; }
+.note-figure .fs { fill: var(--ink); }
+.note-figure .fl { fill: var(--level); }
+.note-figure .fq { fill: #b9b9b4; }
+.note-figure .wash { fill: var(--level); fill-opacity: .13; }
+.note-figure text { fill: var(--ink); font-size: 14.5px; }
+.note-figure text.small { fill: #4c4c49; font-size: 13px; }
+.note-figure text.big { font-size: 20px; }
+.note-figure text.dark { fill: #fff; font-weight: 600; }
+
+.note-box { padding: 9pt 13pt; border-radius: 5pt; background: var(--wash); break-inside: avoid; }
+.note-box h3 { margin-bottom: 3pt; color: var(--level); font-size: 9.5pt; letter-spacing: 0; }
+.note-mistake h3 { color: var(--warn); }
+.note-task, .note-check p { font-weight: 500; }
+.note-example ol { margin-top: 5pt; }
+.note-remember { border: 1pt solid var(--level); background: none; }
+.note-check { margin-top: 9pt; }
+.answers { margin-top: 26pt; padding-top: 14pt; border-top: 1.5pt solid var(--ink); break-inside: avoid; }
+.answers h2 { margin-bottom: 7pt; font-size: 13pt; }
+
+.cover { display: flex; flex-direction: column; justify-content: center; height: 250mm; }
+.cover > p:first-child { font-size: 13pt; font-weight: 500; }
+.cover h1 { margin: 10pt 0 14pt; font-size: 54pt; letter-spacing: -.04em; }
+.cover .lead { max-width: 115mm; font-size: 15pt; }
+.cover .by { margin-top: 40pt; color: var(--quiet); }
+.contents { break-before: page; }
+.contents h1 { margin-bottom: 16pt; font-size: 27pt; }
+.contents > div { columns: 2; column-gap: 12mm; }
+.contents section { margin-bottom: 14pt; break-inside: avoid; }
+.contents h3 { margin-bottom: 4pt; font-size: 11pt; }
+.contents ol { list-style: none; }
+.contents a { display: flex; gap: 8pt; padding-block: 1.5pt; }
+.contents span { flex: 0 0 40pt; color: var(--level); }
