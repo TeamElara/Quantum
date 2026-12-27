@@ -13,7 +13,7 @@ const WATCH_SHARE = 0.8;
 // in the video's own time, so double speed is no shortcut, skipped parts do not count, and
 // a part played twice counts once.
 const watchedKey = (learner, src) => `quantum-in-four:watched:${learner}:${src}`;
-const learnerId = () => (activeName ? 'profile:' + activeName.toLowerCase() : 'guest');
+const learnerId = () => (activeName ? 'profile:' + activeLearnerId() : 'guest');
 const sessionWatched = new Map();
 
 function mergeRanges(ranges) {
@@ -78,23 +78,33 @@ function stopReading() { endWatch?.disconnect(); endWatch = null; }
 function trackReading(end, done) {
   stopReading();
   const learner = learnerId();
-  endWatch = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
+  const observer = new IntersectionObserver((entries) => {
+    if (endWatch !== observer || !end.isConnected || !entries.some((entry) => entry.isIntersecting)) return;
     stopReading();
     if (learnerId() === learner) done();
   });
-  endWatch.observe(end);
+  endWatch = observer;
+  observer.observe(end);
 }
 
 /* ---------- Chapters: notes, videos and animations ---------- */
 const mediaKinds = [['videos', 'Video'], ['animations', 'Animation']];
 const mediaOf = (id, number, kind) => chapterMedia[`${id}/${number}`]?.[kind] ?? [];
 const mediaTask = (item) => `watched:${item.src}`;
-const notesDone = (id, number) => completed(id, number, 'notes-read');
+const topicNotesTask = (topic) => `topic-notes-${topic}-read`;
 const mediaDone = (id, number, kind) => mediaOf(id, number, kind).filter((item) => completed(id, number, mediaTask(item))).length;
 
+function topicNotesCount(id, chapter) {
+  const { progressId, topics } = chapter;
+  // Preserve completion already saved for this chapter before notes moved onto topic pages.
+  if (completed(id, progressId, 'notes-read') || completed(id, progressId, 'chapter-complete')) return topics.length;
+  return topics.filter((_, index) => completed(id, progressId, topicNotesTask(index + 1))).length;
+}
+
 function chapterDone(id, number) {
-  return notesDone(id, number) && mediaKinds.every(([kind]) => mediaDone(id, number, kind) === mediaOf(id, number, kind).length);
+  const chapter = chapterPlan[id][number - 1];
+  return topicNotesCount(id, chapter) === chapter.topics.length &&
+    mediaKinds.every(([kind]) => mediaDone(id, number, kind) === mediaOf(id, number, kind).length);
 }
 
 function chapterMediaMarkup(id, number) {
@@ -117,8 +127,15 @@ function followChapter(id, number) {
       done() { storeTask(id, number, mediaTask(item), true); refreshProgress(); },
     });
   }
-  const end = views.chapter.querySelector('#notes-end');
-  if (end && !notesDone(id, number)) trackReading(end, () => { storeTask(id, number, 'notes-read', true); refreshProgress(); });
+}
+
+function followTopicNotes(id, progressId, topic) {
+  const task = topicNotesTask(topic);
+  if (completed(id, progressId, task)) return;
+  trackReading(views.notes.querySelector('#notes-end'), () => {
+    storeTask(id, progressId, task, true);
+    refreshProgress();
+  });
 }
 
 function followReview(id, day) {
@@ -175,8 +192,10 @@ function checklistParts(course) {
     // A chapter that runs into the next week is listed once, in the week it starts
     const chapters = chapterPlan[id].map((chapter, i) => ({ ...chapter, number: i + 1 })).filter((chapter) => chapter.first >= from && chapter.first <= to);
     if (chapters.length) {
-      html += `<h3>Chapters</h3><ul class="check-chapters">${chapters.map(({ number, title }) => {
-        const read = notesDone(id, number);
+      html += `<h3>Chapters</h3><ul class="check-chapters">${chapters.map(chapter => {
+        const { number, title, topics } = chapter;
+        const readCount = topicNotesCount(id, chapter);
+        const read = readCount === topics.length;
         count(read);
         const media = mediaKinds.map(([kind, name]) => {
           const total = mediaOf(id, number, kind).length;
@@ -186,7 +205,7 @@ function checklistParts(course) {
           return `<span class="check-cell${seen === total ? ' is-done' : ''}">${checkBox(seen === total)}${name}${total > 1 ? ` ${seen}/${total}` : ''}${checkState(seen === total)}</span>`;
         }).join('');
         return `<li><a href="${chapterRoute(course, number)}"><strong><span>${number}</span>${escaped(title)}</strong>
-          <span class="check-cells"><span class="check-cell${read ? ' is-done' : ''}">${checkBox(read)}Notes${checkState(read)}</span>${media}</span></a></li>`;
+          <span class="check-cells"><span class="check-cell${read ? ' is-done' : ''}">${checkBox(read)}Notes ${readCount}/${topics.length}${checkState(read)}</span>${media}</span></a></li>`;
       }).join('')}</ul>`;
     }
 
@@ -223,7 +242,7 @@ function renderChecklist(course) {
   slot.innerHTML = `
     <div class="check-head">
       <h2 class="big" id="checklist-title">Your checklist</h2>
-      <p>${here ? 'It ticks itself. Read the notes to the end, watch at least 80% of a video, or answer a lecture’s question.' : `Everything in the ${course.level} course. Enroll, and it ticks itself as you learn.`}</p>
+      <p>${here ? 'It ticks itself. Finish every topic’s notes to complete a chapter’s reading. Videos and practice lectures also tick as you complete them.' : `Everything in the ${course.level} course. Enroll, and it ticks itself as you learn.`}</p>
       <p class="check-total"><strong>${done}</strong> of ${total} done</p>
       <progress max="${total}" value="${done}" aria-label="Course progress"></progress>
     </div>

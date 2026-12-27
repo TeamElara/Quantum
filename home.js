@@ -12,8 +12,10 @@
   const ALSO = { cat: 'superposition', schrodingers: 'schrodinger', laser: 'coherent light', atom: 'hydrogen', atoms: 'atomic', computer: 'qubits', computing: 'qubits', computers: 'qubits', qubit: 'qubits', led: 'light emitting', light: 'photon', tunnel: 'tunneling', entangled: 'entanglement', slits: 'slit', waves: 'wave', photons: 'photon' };
   const index = courses.flatMap((course) => dailyCourses[course.id].map((topic, i) => ({
     course, number: i + 1, title: topic.title.replace(/^Month-end/, 'Final'), name: plain(topic.title),
-    parts: topic.lectures.map((lecture, i) => ({ number: i + 1, title: lecture.title, text: lecture.reading, name: plain(lecture.title), body: plain(lecture.reading) })),
+    parts: topic.lectures.map((lecture, i) => ({ number: i + 1, title: lecture.title, text: lecture.reading, name: plain(lecture.title), body: plain(lecture.reading ?? '') })),
   })));
+  const notesIndex = courses.flatMap(course => chapterPlan[course.id].flatMap((chapter, i) =>
+    chapter.topics.map(({ title }, j) => ({ course, title, chapter: i + 1, topic: j + 1, name: plain(title) }))));
   // The questions people ask most, each sent to the lecture that answers it: course, topic, lecture
   const KNOWN = [
     [/\bcat\b|superposition/, 'beginner', 23, 3], [/double slit|two slit|youngs/, 'beginner', 4, 2], [/tunnel/, 'beginner', 18, 1],
@@ -61,12 +63,20 @@
   }
 
   function answer(text) {
+    const query = plain(text).trim();
+    const words = query.split(' ').filter(word => word.length > 1 && !SKIP.has(word));
+    const note = notesIndex.find(item => item.name === query) ??
+      (words.length > 1 && notesIndex.find(item => words.every(word => starts(item.name, word))));
+    if (note) {
+      const { course, title, chapter, topic } = note;
+      return `<p>${escaped(title)} · ${course.level}</p><a class="ref" href="${notesRoute(course, chapter, topic)}">Read topic notes${arrowIcon}</a>`;
+    }
     const [best] = search(text);
     if (!best) return '<p>That isn’t in the lectures yet. Try a single word, like “waves” or “energy”.</p>';
     const { topic, part } = best;
     const access = mayOpen(topic.course.id, topic.number, part.number);
     const label = access ? 'Open lecture' : activeName ? 'Enroll to view lecture' : 'Log in to view lecture';
-    return `<p>${escaped(access ? part.text : part.title)}</p><a class="ref" href="${dailyRoute(topic.course, topic.number, part.number)}">${label}${arrowIcon}</a>`;
+    return `<p>${escaped(access ? part.text ?? part.title : part.title)}</p><a class="ref" href="${dailyRoute(topic.course, topic.number, part.number)}">${label}${arrowIcon}</a>`;
   }
 
   function ask(text) {

@@ -27,11 +27,13 @@ const partName = (index) => index === PARTS.length - 1 ? 'Final review' : `Week 
 const enrolKey = (id) => `quantum-in-four:enrolled:${activeName.toLowerCase()}:${id}`;
 
 function isEnrolled(id) {
+  if (cloud) return cloud.isEnrolled(id);
   if (!activeName) return false;
   try { return Boolean(localStorage.getItem(enrolKey(id))); } catch { return false; }
 }
 
-function enrol(id) {
+async function enrol(id) {
+  if (cloud) return freeCourse(id) ? cloud.enrollBeginner() : false;
   if (!activeName) return false;
   try { localStorage.setItem(enrolKey(id), new Date().toISOString()); } catch { return false; }
   window.dispatchEvent(new Event('enrolchange'));

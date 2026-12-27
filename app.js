@@ -83,7 +83,7 @@ function renderProgress(complete) {
 }
 
 function loadProgress() {
-  progressKey = activeName ? guestKey + ':' + activeName.toLowerCase() : guestKey;
+  progressKey = activeName ? guestKey + ':' + activeLearnerId() : guestKey;
   try {
     renderProgress(localStorage.getItem(progressKey) === 'complete');
   } catch {
@@ -117,7 +117,9 @@ const views = {
   track: document.querySelector('#track-view'),
   schedule: document.querySelector('#schedule-view'),
   chapter: document.querySelector('#chapter-view'),
+  notes: document.querySelector('#notes-view'),
   login: document.querySelector('#login-view'),
+  cloud: document.querySelector('#cloud-view'),
   lesson: document.querySelector('#lesson-view'),
   daily: document.querySelector('#daily-view'),
   enrol: document.querySelector('#enrol-view'),
@@ -137,6 +139,7 @@ function taskKey(course, week, task) {
 }
 
 function completed(course, week, task) {
+  if (cloud) return cloud.completed(course, week, task);
   const key = taskKey(course, week, task);
   if (sessionProgress.has(key)) return sessionProgress.get(key);
   try { return localStorage.getItem(key) === 'complete'; }
@@ -144,6 +147,10 @@ function completed(course, week, task) {
 }
 
 function storeTask(course, week, task, done) {
+  if (cloud) {
+    if (done) cloud.markComplete(course, week, task);
+    return;
+  }
   const key = taskKey(course, week, task);
   try {
     if (done) localStorage.setItem(key, 'complete');
@@ -190,6 +197,11 @@ const chapterRoute = (course, number) => `#${course.id}/chapter/${number}`;
 const reviewRoute = (course) => `#${course.id}/review`;
 const roadmapRoute = (course, day) => `#${course.id}/roadmap/${PARTS.findIndex(([first, last]) => day >= first && day <= last) + 1}`;
 const fullRoadmapRoute = (course) => `#${course.id}/roadmap`;
+const notesRoute = (course, chapter, topic) => `#${course.id}/notes/${chapter}/${topic}`;
+
+function notesLink(course, chapter, topic, title) {
+  return `<a class="ref topic-notes-link" href="${notesRoute(course, chapter, topic)}" aria-label="Read notes for ${escaped(title)}">Read notes${arrowIcon}</a>`;
+}
 
 // The three courses, one under each step. The price is written on the step itself.
 function buildCards() {
@@ -274,7 +286,7 @@ function renderTrack(course, wanted = 0, part = -1) {
       </div>
       <div class="map-scene" data-steps>
         <div class="map-tabs" role="tablist" aria-label="Roadmap">
-          ${PARTS.map((_, index) => `<button type="button" role="tab" id="step-${index}" aria-controls="part-${index}"><span class="on-step">${partName(index)}</span><span class="step-hint" data-name="${index === PARTS.length - 1 ? 'final review' : partName(index)}"></span></button>`).join('')}
+          ${PARTS.map((_, index) => `<button type="button" role="tab" id="step-${index}" aria-controls="part-${index}"><span class="on-step">${partName(index)}</span><span class="step-hint" aria-hidden="true" data-name="${index === PARTS.length - 1 ? 'final review' : partName(index)}"></span></button>`).join('')}
         </div>
       </div>
       <div class="map-panel">
@@ -328,7 +340,7 @@ function renderSchedule(course) {
       <div>
         ${content}
         <details class="schedule-practice">
-          <summary>${lectures.length} practice lectures${plusIcon}</summary>
+          <summary>${lectures.length} supplementary practice lectures${plusIcon}</summary>
           <ol>${lectures.map(({ title }, index) => {
             const lecture = index + 1;
             if (!here && !isTrial(day, lecture)) return `<li>${escaped(title)}</li>`;
@@ -352,8 +364,9 @@ function renderSchedule(course) {
       </a></h3>
       <ol class="schedule-days" start="${first}">${Array.from({ length: last - first + 1 }, (_, offset) => {
         const day = first + offset;
-        const { titles } = topicsForDay(chapter, day);
-        return dayRow(day, `<ul class="schedule-topics">${titles.map(title => `<li>${escaped(title)}</li>`).join('')}</ul>`);
+        const { start, topics } = topicsForDay(chapter, day);
+        return dayRow(day, `<ul class="schedule-topics">${topics.map(({ title }, i) => `
+          <li><span>${escaped(title)}</span>${notesLink(course, number, start + i + 1, title)}</li>`).join('')}</ul>`);
       }).join('')}</ol>
     </div>`;
   }
@@ -364,7 +377,7 @@ function renderSchedule(course) {
       <a class="back-link" href="${courseRoute(course)}">${arrowIcon}Back to ${level}</a>
       <header class="schedule-heading">
         <h1 class="big" tabindex="-1">${level} roadmap</h1>
-        <p>${COURSE_DAYS} days · ${chapters.length} chapters · ${practiceCount} practice lectures</p>
+        <p>${COURSE_DAYS} days · ${chapters.length} chapters · ${chapters.reduce((total, chapter) => total + chapter.topics.length, 0)} topics · ${practiceCount} practice lectures</p>
       </header>
       <div class="schedule-layout">
         <nav class="schedule-index" aria-label="Jump within the roadmap">
@@ -401,22 +414,23 @@ function selfChecks(questions) {
     <li><details><summary>${escaped(question)}</summary><p>${escaped(answer)}</p></details></li>`).join('')}</ol>`;
 }
 
-function renderChapter(course, number) {
+function renderChapter(course, number, reading) {
   const { id, level } = course;
   const chapters = chapterPlan[id];
   const chapter = chapters[number - 1];
+  const details = reading ?? chapter;
   const here = isEnrolled(id);
   const previousLevel = number === 1 ? courses[courses.indexOf(course) - 1] : null;
   const days = chapter.last - chapter.first + 1;
   const schedule = Array.from({ length: days }, (_, offset) => {
     const day = chapter.first + offset;
-    const { start, titles } = topicsForDay(chapter, day);
+    const { start, topics } = topicsForDay(chapter, day);
     return `<section class="chapter-day">
       <h2>${topicName(day)}</h2>
-      ${titles.map((title, i) => `
+      ${topics.map(({ title }, i) => `
         <div class="chapter-topic">
           <h3><span>${number}.${start + i + 1}</span> ${escaped(title)}</h3>
-          ${here ? `<p>${escaped(chapter.topicNotes[start + i])}</p>` : ''}
+          ${notesLink(course, number, start + i + 1, title)}
         </div>`).join('')}
     </section>`;
   }).join('');
@@ -432,7 +446,7 @@ function renderChapter(course, number) {
       ${previousLevel ? `<section class="chapter-box">
         <h2>Readiness check</h2>
         <p>Answer each question before opening it to check your work. If you need a refresher, review the <a class="ref" href="${courseRoute(previousLevel)}">${previousLevel.level} course</a>.</p>
-        ${selfChecks(chapter.checks)}
+        ${selfChecks(chapter.readiness)}
       </section>` : ''}
       ${here ? '' : `<div class="chapter-box chapter-preview">
         <p>Enroll to read the lessons and worked examples in this chapter.</p>
@@ -441,11 +455,10 @@ function renderChapter(course, number) {
       ${here ? chapterMediaMarkup(id, number) : ''}
       ${schedule}
       ${here ? `<section class="chapter-box">
-        <h2>Worked example</h2><p>${escaped(chapter.example)}</p>
-        <h2>Common mistake</h2><p>${escaped(chapter.mistake)}</p>
-        ${previousLevel ? '' : `<h2>Check your understanding</h2>${selfChecks(chapter.checks)}`}
-      </section>
-      <p class="auto-note" id="notes-end" data-course="${id}" data-week="${number}" data-task="notes-read" data-done="Notes read. Ticked on your checklist.">You’re at the end of the notes.</p>` : ''}
+        <h2>Worked example</h2><p>${escaped(details.example)}</p>
+        <h2>Common mistake</h2><p>${escaped(details.mistake)}</p>
+        <h2>Check your understanding</h2>${selfChecks(details.checks)}
+      </section>` : ''}
       <nav class="chapter-nav" aria-label="Chapter navigation">
         <a class="btn btn-quiet" href="${number > 1 ? chapterRoute(course, number - 1) : roadmapRoute(course, chapter.first)}">${number > 1 ? `Chapter ${number - 1}` : 'Roadmap'}</a>
         <a class="btn btn-primary" href="${number < chapters.length ? chapterRoute(course, number + 1) : reviewRoute(course)}">${number < chapters.length ? `Chapter ${number + 1}` : 'Final review'}${arrowIcon}</a>
@@ -454,14 +467,42 @@ function renderChapter(course, number) {
   if (here) followChapter(id, number);
 }
 
-function renderReview(course) {
+function renderTopicNotes(course, chapter, chapterNumber, noteNumber, reading) {
+  const { id, level } = course;
+  const { title, pages } = chapter.topics[noteNumber - 1];
+  const body = reading?.body ?? chapter.topics[noteNumber - 1].body;
+  const [firstPage, lastPage] = pages;
+  const sourcePages = firstPage === lastPage ? `page ${firstPage}` : `pages ${firstPage}–${lastPage}`;
+  const previous = noteNumber > 1 ? notesRoute(course, chapterNumber, noteNumber - 1) : chapterRoute(course, chapterNumber);
+  const next = noteNumber < chapter.topics.length ? notesRoute(course, chapterNumber, noteNumber + 1) : chapterRoute(course, chapterNumber);
+  views.notes.className = `shell chapter-view ${id}`;
+  views.notes.innerHTML = `
+    <article class="chapter-reader">
+      <a class="back-link" href="${chapterRoute(course, chapterNumber)}">${arrowIcon}Back to Chapter ${chapterNumber}</a>
+      <header>
+        <p class="chapter-meta">${level} · Topic ${chapterNumber}.${noteNumber} · Text notes</p>
+        <h1 class="big" tabindex="-1">${escaped(title)}</h1>
+      </header>
+      <div class="topic-notes-content">${body.join('')}</div>
+      <p class="note-attribution">${level} course PDF · ${sourcePages}</p>
+      <p class="auto-note" id="notes-end" role="status" data-course="${id}" data-week="${chapter.progressId}" data-task="${topicNotesTask(noteNumber)}" data-done="Topic notes read.">End of topic notes.</p>
+      <nav class="chapter-nav" aria-label="Topic notes navigation">
+        <a class="btn btn-quiet" href="${previous}">${noteNumber > 1 ? 'Previous topic' : 'Chapter topics'}</a>
+        <a class="btn btn-primary" href="${next}">${noteNumber < chapter.topics.length ? 'Next topic' : 'Finish reading'}${arrowIcon}</a>
+      </nav>
+    </article>`;
+  followTopicNotes(id, chapter.progressId, noteNumber);
+}
+
+function renderReview(course, reading) {
   const { id, level } = course;
   const chapters = chapterPlan[id];
   const [from, to] = PARTS[PARTS.length - 1];
-  const questions = Array.from({ length: 6 }, (_, index) => {
+  const here = isEnrolled(id);
+  const questions = here ? reading?.questions ?? Array.from({ length: 6 }, (_, index) => {
     const chapter = chapters[Math.round(index * (chapters.length - 1) / 5)];
     return chapter.checks[index % chapter.checks.length];
-  });
+  }) : [];
   views.chapter.className = `shell chapter-view ${id}`;
   views.chapter.innerHTML = `
     <article class="chapter-reader">
@@ -479,7 +520,7 @@ function renderReview(course) {
       </section>
       <section class="chapter-box">
         <h2>${topicName(to)} · Final self-check</h2>
-        ${isEnrolled(id) ? `<p>Answer all six questions from memory, then open them to compare your answers.</p><div class="final-check">${selfChecks(questions)}</div>
+        ${here ? `<p>Answer all six questions from memory, then open them to compare your answers.</p><div class="final-check">${selfChecks(questions)}</div>
         <p class="auto-note" id="review-note" role="status"></p>`
       : `<p>Enroll to unlock the six questions and their answers.</p><div class="actions"><a class="btn btn-primary" href="${enrolRoute(course)}">Enroll in ${level}</a></div>`}
       </section>
@@ -488,7 +529,7 @@ function renderReview(course) {
         <a class="btn btn-primary" href="${roadmapRoute(course, from)}">Back to roadmap${arrowIcon}</a>
       </nav>
     </article>`;
-  if (isEnrolled(id)) followReview(id, to);
+  if (here) followReview(id, to);
 }
 
 function renderLoginGate(course, activity, title) {
@@ -498,14 +539,25 @@ function renderLoginGate(course, activity, title) {
       <a class="back-link" href="${courseRoute(course)}">${arrowIcon}Back to ${course.level}</a>
       <header>
         <p class="chapter-meta">${course.level} · ${activity}</p>
-        <h1 class="big" tabindex="-1">Log in to continue</h1>
+        <h1 class="big" tabindex="-1">Sign in to continue</h1>
         <p class="chapter-goal">${escaped(title)}</p>
       </header>
       <div class="actions">
-        <button type="button" class="btn btn-primary" data-account="old">Log in</button>
-        <button type="button" class="btn btn-quiet" data-account="new">Sign up</button>
+        <button type="button" class="btn btn-primary" data-account="old">Sign in</button>
+        ${cloud ? '' : '<button type="button" class="btn btn-quiet" data-account="new">Sign up</button>'}
       </div>
     </div>`;
+}
+
+function renderCloudStatus(course, title, message, retry) {
+  views.cloud.className = `shell chapter-view ${course.id}`;
+  views.cloud.innerHTML = `
+    <article class="chapter-reader">
+      <a class="back-link" href="${courseRoute(course)}">${arrowIcon}Back to ${course.level}</a>
+      <header><h1 class="big" tabindex="-1">${escaped(title)}</h1><p class="chapter-goal" role="status">${escaped(message)}</p></header>
+      ${retry ? '<button type="button" class="btn btn-primary">Try again</button>' : ''}
+    </article>`;
+  if (retry) views.cloud.querySelector('button').addEventListener('click', retry);
 }
 
 /* Enrolling: an account, then a price if there is one, then in. */
@@ -515,12 +567,15 @@ function renderEnrol(course, resume = false) {
   const done = isEnrolled(id);
   views.enrol.className = `player enrol-view ${id}`;
   const step = (state, title, body) => `<li class="${state}"><span class="dot" aria-hidden="true">${state === 'done' ? tickIcon : ''}</span><div><h2>${title}</h2>${body}</div></li>`;
-  const account = activeName
+  const accountStep = activeName
     ? step('done', 'Your account', `<p>Signed in as ${escaped(activeName)}.</p>`)
-    : step('now', 'Create your account', '<p>It keeps your progress and your streak.</p><div class="actions"><button type="button" class="btn btn-primary" data-account="new">Sign up</button><button type="button" class="btn btn-quiet" data-account="old">I have an account</button></div>');
+    : step('now', 'Your account', cloud
+      ? '<p>Sign in to save your enrollment and checklist progress.</p><div class="actions"><button type="button" class="btn btn-primary" data-account="old">Sign in</button></div>'
+      : '<p>It keeps your progress and your streak.</p><div class="actions"><button type="button" class="btn btn-primary" data-account="new">Sign up</button><button type="button" class="btn btn-quiet" data-account="old">I have an account</button></div>');
   const ways = [['upi', 'UPI'], ['card', 'Card'], ['bank', 'Net banking']];
   const pay = !paid
     ? step(activeName ? 'now' : 'later', 'Nothing to pay', '<p>The Beginner course is free, all 30 days of it.</p>')
+    : cloud ? step('later', 'Enrollment', '<p>Paid enrollment will be available when checkout opens.</p>')
     : step(activeName ? 'now' : 'later', `Pay ${priceOf(id)}`, `<fieldset class="ways" ${activeName ? '' : 'disabled'}><legend class="sr-only">How would you like to pay?</legend>${ways.map(([key, name], i) => `<label><input type="radio" name="way" value="${key}"${i ? '' : ' checked'}> ${name}</label>`).join('')}</fieldset>
       ${PAYMENTS_LIVE ? '' : '<p class="test-note">Payments aren’t switched on yet. This is a test checkout, so no card details are asked for and no money moves.</p>'}`);
   document.querySelector('#enrol').innerHTML = `
@@ -528,26 +583,37 @@ function renderEnrol(course, resume = false) {
     <div class="card">
       ${done
         ? `<h1 tabindex="-1">You’re in.</h1><p>${course.level} is open for you, ${escaped(activeName)}. Four lectures a day, starting whenever you like.</p>`
-        : `<h1 tabindex="-1">Enroll in ${course.level}</h1><p>${resume ? 'Enroll to open the activity you selected.' : `${COURSE_LENGTH}. ${COURSE_DAYS} days, four short lectures a day.`}</p><ol class="steps">${account}${pay}</ol>`}
+        : `<h1 tabindex="-1">Enroll in ${course.level}</h1><p>${resume ? 'Enroll to open the activity you selected.' : `${COURSE_LENGTH}. ${COURSE_DAYS} days, four short lectures a day.`}</p><ol class="steps">${accountStep}${pay}</ol><p id="enrollment-error" class="feedback" role="status"></p>`}
     </div>
     <div class="player-actions">${done
       ? `<a class="btn btn-primary" href="${chapterRoute(course, 1)}">Start Chapter 1</a><a class="btn btn-quiet" href="${courseRoute(course)}">See the roadmap</a>`
+      : cloud && paid ? `<a class="btn btn-quiet" href="${dailyRoute(course, 1)}">Try the first lecture</a>`
       : `<button type="button" class="btn btn-primary" id="enrol-go" ${activeName ? '' : 'disabled'}>${paid ? `Pay ${priceOf(id)}${PAYMENTS_LIVE ? '' : ' (test)'}` : 'Enroll for free'}</button>`}</div>`;
   for (const button of views.enrol.querySelectorAll('[data-account]')) button.addEventListener('click', () => openAccount(button.dataset.account === 'new'));
-  document.querySelector('#enrol-go')?.addEventListener('click', (event) => {
-    // A real provider's checkout opens here once PAYMENTS_LIVE is true.
-    const learner = activeName;
+  document.querySelector('#enrol-go')?.addEventListener('click', async (event) => {
+    const learner = activeLearnerId();
     const request = location.hash;
-    event.currentTarget.disabled = true;
-    event.currentTarget.textContent = paid ? 'Checking…' : 'Opening…';
-    setTimeout(() => {
-      if (activeName !== learner || location.hash !== request || !enrol(id)) return;
+    const button = event.currentTarget;
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = paid ? 'Checking…' : 'Opening…';
+    try {
+      if (!cloud) await new Promise(resolve => setTimeout(resolve, paid ? 900 : 350));
+      if (activeLearnerId() !== learner || location.hash !== request) return;
+      const enrolled = await enrol(id);
+      if (activeLearnerId() !== learner || location.hash !== request) return;
+      if (!enrolled) throw new Error('Could not save your enrollment. Please try again.');
       if (resume) showPage(true);
       else {
         renderEnrol(course);
         views.enrol.querySelector('h1').focus({ preventScroll: true });
       }
-    }, paid ? 900 : 350);
+    } catch (error) {
+      if (!button.isConnected || views.enrol.hidden) return;
+      button.disabled = false;
+      button.textContent = label;
+      views.enrol.querySelector('#enrollment-error').textContent = error.message;
+    }
   });
   // The galaxy opens a little more with every step
   Scene.shine(done ? 1 : activeName ? 0.6 : 0.25);
@@ -574,8 +640,8 @@ function lectureSteps(lectureNumber) {
   return steps;
 }
 
-function renderDaily(course, dayNumber, lectureNumber) {
-  Object.assign(play, { course, day: dayNumber, lecture: lectureNumber, steps: lectureSteps(lectureNumber), answered: false });
+function renderDaily(course, dayNumber, lectureNumber, reading) {
+  Object.assign(play, { course, day: dayNumber, lecture: lectureNumber, steps: lectureSteps(lectureNumber), answered: false, reading });
   // Going back should land where the previous lecture ended, not at its start
   play.step = landAtEnd ? play.steps.indexOf('question') : 0;
   landAtEnd = false;
@@ -604,11 +670,11 @@ function renderDaily(course, dayNumber, lectureNumber) {
 const trialOver = () => !isEnrolled(play.course.id);
 
 function renderStep() {
-  const { course, day, lecture, step, steps, answered } = play;
+  const { course, day, lecture, step, steps, answered, reading } = play;
   const today = dailyCourses[course.id][day - 1];
-  const current = today.lectures[lecture - 1];
-  const guide = monthlyGuides[course.id][day - 1];
-  const media = lectureMedia[`${course.id}/${day}/${lecture}`];
+  const current = reading?.lecture ?? today.lectures[lecture - 1];
+  const guide = reading?.guide ?? monthlyGuides[course.id][day - 1];
+  const media = reading?.media ?? lectureMedia[`${course.id}/${day}/${lecture}`];
   const kind = steps[step];
   const card = document.querySelector('#card');
   const title = `<h1 tabindex="-1">${escaped(current.title)}</h1>`;
@@ -696,8 +762,8 @@ document.addEventListener('keydown', (event) => {
   } else if (event.key === 'Escape' && !onControl) location.hash = courseRoute(play.course);
 });
 
-function renderLesson(course, week) {
-  const lesson = course.lessons[week - 1];
+function renderLesson(course, week, reading) {
+  const lesson = reading ?? course.lessons[week - 1];
   views.lesson.innerHTML = `
     <a class="back-link" href="${courseRoute(course)}">${arrowIcon}Course roadmap</a>
     <div class="lesson-layout">
@@ -774,6 +840,20 @@ function refreshProgress() {
   }
 }
 
+function renderCloudResource(course, resource) {
+  renderCloudStatus(course, 'Opening course material', 'Loading your course material…');
+  const route = location.hash;
+  const learner = activeLearnerId();
+  const stillHere = () => location.hash === route && activeLearnerId() === learner && !views.cloud.hidden;
+  cloud.loadContent(course.id, resource).then(() => {
+    if (stillHere()) showPage(true);
+  }).catch(error => {
+    if (!stillHere()) return;
+    renderCloudStatus(course, 'Could not open the material', error.message, () => showPage(true));
+    views.cloud.querySelector('h1').focus({ preventScroll: true });
+  });
+}
+
 function showPage(moveFocus = false) {
   const hash = location.hash.slice(1);
   const route = hash === 'foundations' || hash === 'roadmap' ? 'beginner' : hash;
@@ -785,17 +865,30 @@ function showPage(moveFocus = false) {
   const topic = rawWeek === 'topic' && /^([1-9]|[12][0-9]|30)$/.test(rawDay) ? Number(rawDay) : 0;
   const part = rawWeek === 'roadmap' && /^[1-5]$/.test(rawDay) ? Number(rawDay) - 1 : -1;
   const schedule = rawWeek === 'roadmap' && rawDay === undefined;
-  const chapterNumber = rawWeek === 'chapter' && /^[1-9][0-9]?$/.test(rawDay) ? Number(rawDay) : 0;
+  const chapterNumber = ['chapter', 'notes'].includes(rawWeek) && /^[1-9][0-9]?$/.test(rawDay) ? Number(rawDay) : 0;
   const chapter = course && chapterPlan[id][chapterNumber - 1];
+  const noteNumber = rawWeek === 'notes' && /^[1-9][0-9]?$/.test(rawLecture) ? Number(rawLecture) : 0;
+  const note = chapter?.topics[noteNumber - 1];
   const review = rawWeek === 'review';
-  const activity = course && (day || week);
+  const activity = course && (day || week || note);
   const loginRequired = activity && !activeName;
-  const enrollmentRequired = activity && (day ? !mayOpen(id, day, lecture) : !isEnrolled(id));
-  const activityTitle = activity && (day ? dailyCourses[id][day - 1].lectures[lecture - 1].title : course.lessons[week - 1].title);
-  const view = course
+  const enrollmentRequired = activity && (note ? !mayOpen(id, chapterNumber, noteNumber)
+    : day ? !mayOpen(id, day, lecture) : !isEnrolled(id));
+  const activityTitle = note?.title ?? (activity && (day ? dailyCourses[id][day - 1].lectures[lecture - 1].title : course.lessons[week - 1].title));
+  let view = course
     ? (loginRequired ? 'login' : enrollmentRequired || rawWeek === 'enroll' ? 'enrol'
-      : schedule ? 'schedule' : chapter || review ? 'chapter' : day ? 'daily' : week ? 'lesson' : 'track')
+      : note ? 'notes' : schedule ? 'schedule' : chapter || review ? 'chapter' : day ? 'daily' : week ? 'lesson' : 'track')
     : hash === 'lesson' ? 'lab' : 'home';
+  const resource = cloud && (
+    view === 'notes' ? `topic/${chapterNumber}/${noteNumber}`
+    : view === 'daily' ? `lecture/${day}/${lecture}`
+    : view === 'lesson' ? `weekly/${week}`
+    : view === 'chapter' && isEnrolled(id) ? (review ? 'review' : `chapter/${chapterNumber}`) : null
+  );
+  const reading = resource ? cloud.content(id, resource) : null;
+  const cloudAccountPending = cloud && course && (activity || resource || rawWeek === 'enroll')
+    && (cloud.loading || cloud.accountError);
+  if (cloudAccountPending || (resource && !reading)) view = 'cloud';
   if (!views.login.hidden && view !== 'login' && account.open) account.close();
   for (const [name, element] of Object.entries(views)) element.hidden = view !== name;
   document.body.dataset.view = view;
@@ -809,15 +902,22 @@ function showPage(moveFocus = false) {
   }
   if (view === 'schedule') renderSchedule(course);
   if (view === 'chapter') {
-    if (review) renderReview(course);
-    else renderChapter(course, chapterNumber);
+    if (review) renderReview(course, reading);
+    else renderChapter(course, chapterNumber, reading);
   }
-  if (view === 'login') renderLoginGate(course, day ? `${topicName(day)} · Lecture ${lecture}` : `Test ${week}`, activityTitle);
+  if (view === 'cloud') {
+    if (cloud.accountError) renderCloudStatus(course, 'Could not load your account', 'Check your connection and try again.', () => cloud.syncAccount());
+    else if (cloudAccountPending) renderCloudStatus(course, 'Opening your account', 'Loading your enrollment and progress…');
+    else renderCloudResource(course, resource);
+  }
+  if (view === 'notes') renderTopicNotes(course, chapter, chapterNumber, noteNumber, reading);
+  if (view === 'login') renderLoginGate(course, note ? `Topic ${chapterNumber}.${noteNumber} notes`
+    : day ? `${topicName(day)} · Lecture ${lecture}` : `Test ${week}`, activityTitle);
   if (view === 'enrol') renderEnrol(course, Boolean(activity));
-  if (view === 'lesson') renderLesson(course, week);
-  if (view === 'daily') renderDaily(course, day, lecture);
-  const title = view === 'daily' || view === 'lesson' ? activityTitle : view === 'enrol' ? `Enroll in ${course.level}`
-    : view === 'login' ? 'Log in to continue'
+  if (view === 'lesson') renderLesson(course, week, reading);
+  if (view === 'daily') renderDaily(course, day, lecture, reading);
+  const title = view === 'daily' || view === 'lesson' || view === 'notes' ? activityTitle : view === 'enrol' ? `Enroll in ${course.level}`
+    : view === 'login' ? 'Sign in to continue' : view === 'cloud' ? 'Loading your course'
     : view === 'chapter' ? chapter?.title ?? `${course.level} final review`
     : view === 'schedule' ? `${course.level} roadmap` : course?.title;
   document.title = title ? `${title} · ${pageName}` : `${pageName} · Learn quantum mechanics`;
@@ -838,7 +938,7 @@ views.lesson.addEventListener('submit', event => {
   event.preventDefault();
   const { course: id, week } = form.dataset;
   const course = courses.find(item => item.id === id);
-  const lesson = course.lessons[Number(week) - 1];
+  const lesson = cloud?.content(id, `weekly/${week}`) ?? course.lessons[Number(week) - 1];
   const choice = Number(new FormData(form).get('prediction'));
   const correct = choice === lesson.answer;
   const message = form.querySelector('.feedback');
@@ -872,12 +972,18 @@ document.querySelector('#resource-filters').addEventListener('click', event => {
 
 function redraw() {
   if (!activeName) {
+    play.reading = null;
     player.replaceChildren();
     views.lesson.replaceChildren();
+    views.notes.replaceChildren();
     if (views.chapter.hidden) views.chapter.replaceChildren();
   }
   const [id, mode, number] = location.hash.slice(1).split('/');
-  if (!views.login.hidden || !views.daily.hidden || !views.lesson.hidden || (!views.enrol.hidden && mode !== 'enroll')) {
+  if (cloud && (!views.cloud.hidden || !views.chapter.hidden)) {
+    showPage(true);
+    return;
+  }
+  if (!views.login.hidden || !views.daily.hidden || !views.lesson.hidden || !views.notes.hidden || (!views.enrol.hidden && mode !== 'enroll')) {
     showPage(true);
     return;
   }
@@ -892,6 +998,7 @@ function redraw() {
 }
 window.addEventListener('profilechange', redraw);
 window.addEventListener('enrolchange', refreshProgress);
+window.addEventListener('cloudprogress', refreshProgress);
 
 window.addEventListener('profilechange', () => {
   const lessonFeedback = views.lesson.querySelector('.feedback');

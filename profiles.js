@@ -7,10 +7,18 @@ const pin = document.querySelector('#pin');
 const accountError = document.querySelector('#account-error');
 const submitAccount = document.querySelector('#account-submit');
 const switchMode = document.querySelector('#switch-mode');
+const cloudSignIn = document.querySelector('#cloud-sign-in');
+const googleLogin = document.querySelector('#google-login');
+const emailForm = document.querySelector('#email-sign-in');
+const emailLogin = document.querySelector('#email-login');
+const emailAddress = document.querySelector('#sign-in-email');
+const accountStatus = document.querySelector('#account-status');
+const cloud = globalThis.QuantumCloud;
 const sessionKey = 'quantum-in-four:session';
 const profilePrefix = 'quantum-in-four:profile:';
 let activeName = '';
 let creatingProfile = false;
+const activeLearnerId = () => cloud ? cloud.user?.id : activeName.toLowerCase();
 
 function profileKey(name) {
   return profilePrefix + name.trim().toLowerCase();
@@ -33,6 +41,17 @@ function renderAccount() {
 }
 
 function openAccount(create) {
+  if (cloud) {
+    document.querySelector('#account-title').textContent = 'Sign in to Quantum in Four';
+    document.querySelector('#account-info').textContent = cloud.configured
+      ? 'Save your enrollment and progress across devices.'
+      : 'Sign-in is waiting for the Supabase project configuration.';
+    accountError.textContent = '';
+    accountStatus.textContent = '';
+    if (!account.open) account.showModal();
+    if (cloud.configured && !googleLogin.disabled) googleLogin.focus();
+    return;
+  }
   creatingProfile = create;
   document.querySelector('#account-title').textContent = create ? 'Create your account' : 'Log in to Quantum in Four';
   document.querySelector('#account-info').textContent = create
@@ -60,6 +79,7 @@ async function pinVerifier(code, salt) {
 
 profileForm.addEventListener('submit', async (event) => {
   event.preventDefault();
+  if (cloud) return;
   const name = nickname.value.trim();
   if (!name) {
     accountError.textContent = 'Enter a username.';
@@ -98,21 +118,76 @@ profileForm.addEventListener('submit', async (event) => {
   }
 });
 
-account.addEventListener('close', () => profileForm.reset());
+account.addEventListener('close', () => {
+  profileForm.reset();
+  emailForm.reset();
+});
 switchMode.addEventListener('click', () => openAccount(!creatingProfile));
 document.querySelector('#login').addEventListener('click', () => openAccount(false));
 document.querySelector('#signup').addEventListener('click', () => openAccount(true));
-document.querySelector('#logout').addEventListener('click', () => {
+document.querySelector('#logout').addEventListener('click', async () => {
+  if (cloud) {
+    try { await cloud.signOut(); } catch (error) { showCloudStatus(error.message); }
+    return;
+  }
   localStorage.removeItem(sessionKey);
   activeName = '';
   renderAccount();
   window.dispatchEvent(new Event('profilechange'));
 });
 
-restoreProfile();
+async function runCloudSignIn(action, successMessage = '') {
+  if (googleLogin.disabled || !cloud.configured) return;
+  googleLogin.disabled = emailLogin.disabled = true;
+  accountError.textContent = '';
+  accountStatus.textContent = '';
+  try {
+    await action();
+    accountStatus.textContent = successMessage;
+  } catch (error) {
+    accountError.textContent = error.message;
+  } finally {
+    googleLogin.disabled = emailLogin.disabled = false;
+  }
+}
+
+if (cloud) {
+  profileForm.hidden = switchMode.hidden = true;
+  cloudSignIn.hidden = !cloud.configured;
+  document.querySelector('#signup').hidden = true;
+  googleLogin.addEventListener('click', () => runCloudSignIn(cloud.signIn));
+  emailForm.addEventListener('submit', event => {
+    event.preventDefault();
+    const email = emailAddress.value.trim();
+    void runCloudSignIn(() => cloud.signInWithEmail(email), 'Check your inbox. Open the sign-in link in this browser.');
+  });
+  window.addEventListener('cloudaccount', () => {
+    const { user } = cloud;
+    const name = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email;
+    activeName = user ? (typeof name === 'string' && name.trim() ? name.slice(0, 80) : 'Learner') : '';
+    renderAccount();
+    if (activeName && !cloud.loading && account.open) account.close();
+    window.dispatchEvent(new Event('profilechange'));
+  });
+  window.addEventListener('cloudprogress', () => {
+    showCloudStatus(cloud.writeError ? 'Checklist changes are waiting to sync.' : '');
+  });
+  document.querySelector('#cloud-retry').addEventListener('click', () => cloud.syncAccount());
+  cloud.start();
+} else {
+  restoreProfile();
+}
 renderAccount();
 
+function showCloudStatus(message) {
+  const status = document.querySelector('#cloud-status');
+  status.querySelector('p').textContent = message;
+  status.hidden = !message;
+  status.querySelector('button').hidden = !cloud?.writeError;
+}
+
 window.addEventListener('storage', event => {
+  if (cloud) return;
   if (event.key !== null && event.key !== sessionKey && event.key !== profileKey(activeName)) return;
   const previousName = activeName;
   restoreProfile();

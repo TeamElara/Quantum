@@ -50,7 +50,7 @@
         </nav>
         <nav aria-label="Account">
           <div class="btn-container" id="signed-out">
-            <button type="button" id="login">Log In</button>
+            <button type="button" id="login">Sign in</button>
             <button type="button" id="signup">Sign Up</button>
           </div>
           <div class="btn-container" id="signed-in" hidden>
@@ -165,7 +165,9 @@
   <main id="enrol-view" class="player enrol-view" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="enrol"></div></main>
   <main id="lesson-view" class="shell lesson-view" hidden></main>
   <main id="chapter-view" class="shell chapter-view" hidden></main>
+  <main id="notes-view" class="shell chapter-view" hidden></main>
   <main id="login-view" class="shell chapter-view" hidden></main>
+  <main id="cloud-view" class="shell chapter-view" hidden></main>
   <main id="daily-view" class="player" hidden><div class="player-stage" data-stage></div><div class="player-panel" id="player"></div></main>
 
   <main id="lab-view" class="shell" hidden>
@@ -236,15 +238,29 @@
     <form method="dialog"><button class="close" aria-label="Close">×</button></form>
     <h2 id="account-title"></h2>
     <p id="account-info"></p>
+    <div id="cloud-sign-in" hidden>
+      <button type="button" class="btn btn-primary" id="google-login">Continue with Google</button>
+      <p class="account-divider">or</p>
+      <form id="email-sign-in" method="dialog">
+        <label for="sign-in-email">Email address</label>
+        <input id="sign-in-email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" required>
+        <button type="submit" class="btn btn-quiet" id="email-login">Send sign-in link</button>
+      </form>
+      <p role="status" id="account-status"></p>
+    </div>
     <form id="profile-form" method="dialog" autocomplete="off">
       <label for="nickname">Username</label>
       <input id="nickname" required maxlength="32" placeholder="Pick a name" autocapitalize="none" spellcheck="false">
       <label for="pin">PIN</label>
       <input id="pin" type="password" inputmode="numeric" minlength="4" maxlength="8" pattern="[0-9]{4,8}" required placeholder="4–8 digits" autocomplete="off">
-      <p role="alert" id="account-error"></p>
       <button class="btn btn-primary" id="account-submit"></button>
     </form>
     <button type="button" id="switch-mode"></button>
+    <p role="alert" id="account-error"></p>
   </dialog>
+  <aside id="cloud-status" class="cloud-status" hidden>
+    <p role="status"></p>
+    <button type="button" class="btn btn-quiet" id="cloud-retry">Retry sync</button>
+  </aside>
 </body>
 </html>

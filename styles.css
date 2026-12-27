@@ -409,6 +409,8 @@ input[type='radio']:checked { border: 6.5px solid var(--level); }
 .schedule-day + .schedule-day { border-top: 1px solid var(--line); }
 .schedule-day-label { color: var(--quiet); font-size: 15px; font-variant-numeric: tabular-nums; }
 .schedule-topics li + li { margin-top: 4px; }
+.schedule-topics li, .chapter-topic { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 14px; }
+.topic-notes-link { flex-shrink: 0; color: var(--level); font-size: 14px; white-space: nowrap; }
 .schedule-practice { margin-top: 6px; color: var(--quiet); font-size: 14px; }
 .schedule-practice summary { width: fit-content; min-height: 32px; gap: 8px; padding-block: 4px; font-size: inherit; letter-spacing: 0; cursor: pointer; }
 .schedule-practice .plus { flex-basis: 11px; }
@@ -448,13 +450,34 @@ input[type='radio']:checked { border: 6.5px solid var(--level); }
 .chapter-box { background: var(--raise); }
 .chapter-box > h2 { font-size: 24px; line-height: 1.2; }
 .chapter-box > h2:not(:first-child) { margin-top: 28px; }
-.chapter-box > p, .chapter-topic > p { margin-top: 8px; color: #d4d4ce; }
+.chapter-box > p { margin-top: 8px; color: #d4d4ce; }
 .chapter-box > p:first-child { margin-top: 0; }
 .chapter-box .actions { margin-top: 16px; }
 .chapter-topic { margin-top: 16px; }
 .chapter-topic + .chapter-topic { padding-top: 14px; border-top: 1px solid var(--line); }
 .chapter-topic h3 { font-size: 20px; text-wrap: pretty; }
 .chapter-topic h3 span { margin-right: 6px; color: var(--quiet); font-size: 16px; }
+.topic-notes-content { max-width: 42em; line-height: 1.65; }
+.topic-notes-content > * + * { margin-top: 1em; }
+.topic-notes-content ul { padding-left: 1.4em; list-style: disc; }
+.topic-notes-content li + li { margin-top: .42em; }
+.topic-notes-content sup, .topic-notes-content sub { line-height: 0; }
+.note-inline-math { display: inline-block; vertical-align: middle; }
+.note-inline-math > img { display: block; max-height: 2.36em; width: auto; height: auto; }
+.note-equation { margin-inline: 0; padding: 12px; border-radius: 9px; background: var(--raise); }
+.note-equation > img { display: block; max-width: 100%; margin-inline: auto; height: auto; border-radius: 3px; }
+.note-equations { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; }
+.note-equations > img { margin-inline: 0; }
+.note-formula { padding: 12px; color: var(--level); background: var(--raise); border-radius: 9px; }
+.note-diagram figcaption { margin-top: 8px; color: var(--quiet); font-size: 15px; }
+.note-symbols { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; }
+.note-symbols dt { color: var(--level); }
+.note-attribution { margin-top: 24px; color: var(--quiet); font-size: 15px; }
+@media (max-width: 520px) {
+  .schedule-topics li, .chapter-topic { grid-template-columns: 1fr; gap: 2px; }
+  .schedule-topics li + li { margin-top: 8px; }
+  .topic-notes-link { width: fit-content; min-height: 32px; }
+}
 .chapter-checks, .review-chapters { margin-top: 14px; }
 .chapter-checks li + li { border-top: 1px solid var(--line); }
 .chapter-checks summary { padding-block: 12px; cursor: pointer; }
@@ -542,10 +565,18 @@ dialog { width: min(440px, calc(100vw - 32px)); padding: 32px; border: 0; border
 dialog::backdrop { background: rgba(0, 0, 0, .72); }
 dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spacing: -.025em; }
 #account-info { margin-block: 10px 22px; color: var(--quiet); }
-#profile-form { display: grid; gap: 8px; }
-#profile-form input { height: 52px; margin-bottom: 8px; padding: 0 16px; border: 1.5px solid #555; border-radius: 10px; background: transparent; }
+#profile-form, #email-sign-in { display: grid; gap: 8px; }
+#profile-form input, #email-sign-in input { min-width: 0; height: 52px; margin-bottom: 8px; padding: 0 16px; border: 1.5px solid #555; border-radius: 10px; background: transparent; }
 #profile-form input::placeholder { color: #8b8b87; opacity: 1; }
+#cloud-sign-in .btn { width: 100%; }
+.account-divider { display: flex; align-items: center; gap: 12px; margin-block: 12px; color: var(--quiet); font-size: 14px; }
+.account-divider::before, .account-divider::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+#account-status { margin-top: 12px; color: var(--quiet); font-size: 16px; }
+#account-status:empty { margin-top: 0; }
+#account-error:not(:empty) { margin-top: 12px; }
 #account-error { min-height: 1.5em; color: var(--warn); font-size: 16px; }
+.cloud-status { position: fixed; z-index: 34; left: var(--edge); bottom: 18px; max-width: min(28rem, calc(100vw - 2 * var(--edge))); padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--raise); font-size: 16px; }
+.cloud-status .btn { margin-top: 8px; min-height: 38px; padding-inline: 12px; }
 .close { position: absolute; top: 22px; right: 22px; width: 44px; height: 44px; text-align: center; font-size: 26px; line-height: 1; }
 #switch-mode { margin-top: 18px; text-decoration: underline; text-underline-offset: 4px; }
 
