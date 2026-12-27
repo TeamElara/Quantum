@@ -5,6 +5,7 @@ const client = config?.url && config?.key
   ? createClient(config.url, config.key, { auth: { flowType: 'pkce', detectSessionInUrl: false } })
   : null;
 const contentCache = new Map();
+const captionUrls = new Map();
 const returnKey = 'quantum-in-four:after-google';
 let user = null;
 let loading = Boolean(client);
@@ -21,6 +22,22 @@ const activityKey = ({ course_id, position, task }) => JSON.stringify([course_id
 const contentKey = (course, resource) => `${course}/${resource}`;
 const queueKey = id => `quantum-in-four:pending:${config.url}:${id}`;
 const signal = name => window.dispatchEvent(new Event(name));
+
+function clearContent() {
+  contentCache.clear();
+  for (const [media, url] of captionUrls) {
+    URL.revokeObjectURL(url);
+    delete media.captions;
+  }
+  captionUrls.clear();
+}
+
+function setCaption(media, text) {
+  if (!media || typeof text !== 'string' || captionUrls.has(media)) return;
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+  captionUrls.set(media, url);
+  media.captions = url;
+}
 
 function getPending(id) {
   try {
@@ -91,7 +108,7 @@ async function syncAccount() {
     if (version !== generation || sequence !== request) return;
     const incoming = new Set(result.data.map(row => row.course_id));
     const changed = incoming.size !== enrollments.size || [...incoming].some(id => !enrollments.has(id));
-    if (changed) contentCache.clear();
+    if (changed) clearContent();
     enrollments = incoming;
     // Completed items are append-only. Keep any successful writes made during this fetch.
     progress = new Set([...progress, ...latest, ...pending.keys()]);
@@ -120,7 +137,7 @@ function receiveSession(session) {
   accountError = false;
   writeError = false;
   flushing = false;
-  contentCache.clear();
+  clearContent();
   enrollments = new Set();
   pending = user ? getPending(user.id) : new Map();
   progress = new Set(pending.keys());
@@ -210,6 +227,15 @@ async function loadContent(course, resource) {
   if (version !== generation) throw new Error('Your session changed. Please try again.');
   if (error) throw new Error('Could not load the course material. Please try again.');
   if (!data) throw new Error('This material is unavailable for your account.');
+  const [kind, dayOrChapter, lecture] = resource.split('/');
+  if (kind === 'lecture' || kind === 'lecture-written') {
+    setCaption(lectureMedia[`${course}/${dayOrChapter}/${lecture}`], data.payload.captions);
+  } else if (kind === 'chapter' && data.payload.captions) {
+    const media = chapterMedia[`${course}/${dayOrChapter}`];
+    for (const [section, captions] of Object.entries(data.payload.captions)) {
+      captions.forEach((text, index) => setCaption(media?.[section]?.[index], text));
+    }
+  }
   contentCache.set(key, data.payload);
   return data.payload;
 }
