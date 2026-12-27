@@ -348,7 +348,8 @@ function topicsForDay(chapter, day) {
   return { start, titles: chapter.topics.slice(start, end) };
 }
 
-function addChapterNotes(level, source) {
+// Courses with full written lectures leave out the one-line topic notes
+function addChapterNotes(level, source, withTopics = true) {
   const blocks = source.trim().split(/\r?\n\s*\r?\n/);
   const chapters = chapterPlan[level];
   if (blocks.length !== chapters.length) throw new Error(`Incorrect chapter count for ${level}`);
@@ -356,7 +357,7 @@ function addChapterNotes(level, source) {
     const chapter = chapters[index];
     const lines = block.split(/\r?\n/);
     const goal = lines.shift();
-    const topicNotes = lines.splice(0, chapter.topics.length);
+    const topicNotes = withTopics ? lines.splice(0, chapter.topics.length) : [];
     const [example, mistake, ...questions] = lines;
     const checks = questions.map(line => line.split(' ¦ '));
     if (!goal || !example || !mistake || checks.length !== 3 || checks.some(pair => pair.length !== 2 || pair.some(text => !text))) {

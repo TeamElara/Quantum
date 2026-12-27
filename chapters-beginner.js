@@ -1,103 +1,61 @@
 'use strict';
 
+// For each chapter: goal, worked example, common mistake and three questions.
+// The lectures themselves are in the notes-beginner files.
 addChapterNotes('beginner', `
-Build a common vocabulary for the scales, waves, and probabilities used throughout the course.
-A nanometre is 10⁻⁹ m. An electronvolt is about 1.60 × 10⁻¹⁹ J. Use powers of ten to compare an atomic radius with everyday distances.
-For slow particles, momentum is p = mv and kinetic energy is K = mv²/2. Momentum has direction, whereas kinetic energy is a nonnegative scalar.
-A wave repeats in space and time. Wavelength is a spatial period, frequency is cycles per second, amplitude measures size, and phase locates the wave within a cycle.
-In vacuum, c = fλ. Violet light has a shorter wavelength and higher frequency than red light.
-An atom consists of a tiny nucleus and electrons. Almost all its mass resides in the nucleus, while electron states determine most of its size and chemistry.
-Probabilities of exhaustive, exclusive outcomes sum to one. The expected value is a weighted average; the spread describes how far measurements tend to lie from it.
-The symbol ψ denotes a quantum state in the wavefunction representation. Δx is a spread, and ℏ = h/(2π). Read an equation by identifying the quantity on each side and its units.
-A 500 nm light wave has λ = 5 × 10⁻⁷ m. Dividing 3 × 10⁸ m/s by λ gives f = 6 × 10¹⁴ Hz.
-Use matching units before inserting numbers. The number 500 by itself is neither a wavelength in meters nor an energy.
-Which has higher frequency in vacuum, red or violet light? ¦ Violet, because c is fixed and its wavelength is shorter.
-If a ball’s speed doubles, what happens to its kinetic energy? ¦ It quadruples at fixed mass.
-A box contains three red balls and one blue ball. What is P(blue) for a uniform draw? ¦ 1/4.
+Learn the everyday physics and maths that the rest of this course uses. If you know nothing about quantum mechanics, start here.
+Green light has a wavelength of 500 nm. What is its frequency? f = c/λ = 3.00 × 10⁸ ÷ (500 × 10⁻⁹) = 6.0 × 10¹⁴ Hz. That is 600 million million cycles every second.
+Mixing units. Change nm to m, and eV to J, before using a formula in standard units.
+Which has the higher frequency, red light or violet light? ¦ Violet, because its wavelength is shorter.
+If the speed of a ball doubles, what happens to its kinetic energy? ¦ It becomes four times larger.
+A box holds 3 red balls and 1 blue ball. What is the probability of picking blue? ¦ ¼, or 0.25.
 
-Connect three historical experiments with the quantum ideas they motivated.
-Newtonian mechanics predicts trajectories from forces and initial conditions. Classical waves spread energy across a field. Both descriptions are useful within their domains.
-The classical blackbody spectrum predicts too much high-frequency radiation. Planck obtained the observed shape by assigning oscillator energies in steps hf.
-In the simple one-photon photoelectric model, Kmax = hf − Φ. The work function Φ sets a threshold frequency f₀ = Φ/h.
-Light transfers momentum. For a photon in vacuum, E = pc and p = h/λ. A beam can therefore exert pressure even though photons have no rest mass.
-Sharp atomic lines indicate energy gaps. The Bohr model reproduced the hydrogen energy pattern, but modern orbitals replace its assigned circular trajectories.
-A 400 nm photon carries approximately 1240/400 = 3.10 eV. For a surface with work function 2.28 eV, Kmax = 0.82 eV.
-Turning up the intensity of light below threshold does not increase the energy of each photon. In the one-photon model, changing frequency is what can cross the threshold.
-Why did classical equilibrium radiation disagree with experiments at high frequency? ¦ It gave too much energy to high-frequency modes and predicted a divergent total.
-What happens to photon momentum when wavelength halves? ¦ It doubles.
-What physical quantity sets a spectral line’s frequency? ¦ The energy difference between the levels involved, divided by h.
+See the experiments that classical physics could not explain, and the new idea each one forced.
+Light of wavelength 400 nm falls on sodium, whose work function is about 2.28 eV. Do electrons come out? The photon energy is 1240/400 = 3.10 eV. This is more than 2.28 eV, so electrons do come out, with a maximum energy of 3.10 − 2.28 = 0.82 eV. The longest wavelength that works is 1240/2.28 ≈ 544 nm.
+“Very bright red light will eventually release electrons, because the energy builds up.” In the ordinary photoelectric effect each electron absorbs one photon, so energy from many weak photons does not add up.
+What does doubling the brightness do to the maximum electron energy? ¦ Nothing. It doubles the number of electrons.
+Which has more energy, a red photon or a blue one? ¦ Blue, because its frequency is higher.
+What energy photon is emitted when hydrogen drops from n = 3 to n = 2? ¦ 13.6 × (1/4 − 1/9) = 1.89 eV, which is red light at 656 nm.
 
-Explain why traveling quantum amplitudes can create interference even when detections are localized.
-Waves superpose point by point. Two equal waves in phase reinforce; equal contributions with opposite phase cancel.
-A particle of momentum magnitude p has de Broglie wavelength λ = h/p. Diffraction is easier to resolve when that wavelength is comparable to features of the apparatus.
-In a coherent double-slit setup, the amplitudes for the two paths add before squaring. Individual arrivals are local, but their histogram has fringes.
-Reliable which-slit records correlate paths with distinguishable detector states. If those states are orthogonal, the interference term disappears when the records are ignored.
-Complementarity describes the trade between path knowledge and interference visibility when comparing appropriate experimental arrangements.
-An electron with p ≈ 6.6 × 10⁻²⁵ kg·m/s has λ ≈ 1 nm. A 0.16 kg ball at 30 m/s has λ ≈ 1.4 × 10⁻³⁴ m, far too small for a comparable everyday diffraction setup.
-Single detector spots do not show an electron splitting into two pieces. The alternatives contribute amplitudes to the probability of each full detection.
-What happens when equal amplitudes have opposite phase? ¦ They add to zero at that point.
-Does doubling a particle’s momentum increase its de Broglie wavelength? ¦ No, it halves it.
-Why may a perfect path record erase the fringes? ¦ The two alternatives leave orthogonal records, so their cross term vanishes in the screen statistics.
+Understand why neither “wave” nor “particle” fully describes light or matter.
+Compare the wavelength of an electron with that of a thrown ball. An electron accelerated through 100 volts has a wavelength of about 0.12 nm, similar to the spacing of atoms in a crystal, so crystals diffract it. A 0.16 kg ball at 40 m/s has λ = 6.63 × 10⁻³⁴ ÷ (0.16 × 40) ≈ 1.0 × 10⁻³⁴ m. This is far smaller than an atomic nucleus, so no experiment could show its interference.
+“The electron splits in half and goes through both slits.” No one ever detects half an electron. The probability wave goes through both slits, and each detection finds one whole electron.
+What happens to the de Broglie wavelength if the speed doubles? ¦ It halves.
+Why do we need many electrons to see the stripes? ¦ Each electron makes only one spot. The pattern appears in the statistics.
+Does the interference return if you switch on the detector but ignore its reading? ¦ No. The record exists whether or not anyone reads it.
 
-Use a state and a measurement basis to compute outcome probabilities.
-A state gives amplitudes that determine the outcome statistics for specified measurements. In position space it is represented by ψ(x).
-A superposition is a linear combination of states. Its relative phases can produce interference and distinguish it from a mixture.
-In an orthonormal basis, an outcome probability is the coefficient’s squared magnitude. A normalized state gives total probability one.
-Changing the sign of one coefficient can leave probabilities unchanged in one basis while changing them in another. Interference retains information about relative phase.
-In an ideal projective readout, the observed outcome selects its eigenspace. An immediate repeat of the same measurement returns that outcome if nothing evolves in between.
-An expectation value is a probability-weighted average over repeated preparations. It can lie between possible single-shot results.
-With amplitudes 0.6 and 0.8, the two probabilities are 0.36 and 0.64. For outcome values 10 and 20 the expectation is 3.6 + 12.8 = 16.4.
-A coherent combination is distinguishable from an unknown classical outcome once you measure in a basis that combines its branches.
-What probability goes with amplitude −0.6? ¦ 0.36.
-Do a common phase and a relative phase have the same observable effects? ¦ No. A common phase changes no prediction, while a relative phase can change interference.
-Could 16.4 be the expectation of a measurement whose only results are 10 and 20? ¦ Yes. It is an average, even though no individual shot returns 16.4.
+Learn the central rules: states, superposition, and how measurement outcomes get their probabilities.
+A system is in the state 0.6 |A⟩ + 0.8 |B⟩. Result A has the value 10 and result B has the value 20. The probabilities are 0.6² = 0.36 and 0.8² = 0.64, which add up to 1. The expectation value is 0.36 × 10 + 0.64 × 20 = 16.4.
+“Superposition just means we don’t know which state it is in.” If that were true, probabilities would simply add and there would be no interference.
+If a = −0.6, what is P(A)? ¦ 0.36. The sign does not change this probability, though it can affect interference.
+You measure and find A. What will you find if you measure the same thing again at once? ¦ A again.
+Can both amplitudes be 0.5 in a two-state system? ¦ No. The probabilities would add up to only 0.5.
 
-Connect localization, momentum spread, and the energy cost of confinement.
-Localizing a packet requires multiple wavelengths. For one plane-wave component p = ℏk, so broad wave-number content also means broad momentum content.
-For well-behaved position and momentum distributions, the standard deviations obey Δx Δp ≥ ℏ/2.
-The bound is about the spread of distributions in a prepared state, independent of ordinary instrument error.
-Confinement raises the kinetic energy scale. For an electron in an atom this competes with attraction to the nucleus and helps explain a finite ground-state size.
-A harmonic oscillator’s lowest energy is ℏω/2. It cannot have both sharp position and sharp momentum at the bottom of its potential.
-For Δx = 0.1 nm, the smallest allowed spread Δp is roughly 5.3 × 10⁻²⁵ kg·m/s. A sharper state in position would require a larger lower bound.
-The bound can be negligible on an everyday scale even though it applies to all relevant states.
-What happens to the lower bound on Δp if Δx halves? ¦ It doubles.
-Does a better position detector eliminate the state’s uncertainty product? ¦ No. Device precision and the quantum spreads are distinct.
-Can the oscillator ground state have both x and p exact? ¦ No. That would violate the uncertainty bound.
+Understand what Heisenberg’s principle says, and what it does not say.
+An electron is confined to a region with Δx = 0.1 nm, about the size of an atom. What is the smallest spread in its speed? Δp ≥ 1.055 × 10⁻³⁴ ÷ (2 × 10⁻¹⁰) = 5.3 × 10⁻²⁵ kg m/s. Dividing by the electron mass, 9.11 × 10⁻³¹ kg, gives Δv ≥ 5.8 × 10⁵ m/s, or about 580 km/s.
+“Uncertainty is important for everyday objects too.” The relation applies to them, but ℏ is so small that the limit is far below anything measurable for a ball or a car.
+If Δx is made ten times smaller, what happens to the minimum Δp? ¦ It becomes ten times larger.
+Would perfect instruments remove the uncertainty? ¦ No. It is a property of quantum states.
+Can an electron in an atom have exactly zero kinetic energy? ¦ No. Confinement requires a spread in momentum.
 
-Explain how confined waves and electron states lead to energy levels and atomic structure.
-An infinite well accepts standing waves with an integer number of half-wavelengths. For fixed mass and width, Eₙ = n²E₁.
-A transition that emits a photon releases the gap between initial and final energies. Absorption can supply the energy for a transition in the opposite direction.
-An orbital is a spatial state whose squared magnitude gives position density. Its lobes are not a picture of a moving particle’s trajectory.
-Hydrogenic states are labeled by principal, orbital angular-momentum, and projection quantum numbers. Electron spin supplies another two-state label.
-Fermion antisymmetry permits at most one electron in a complete one-electron state. Opposite spin states can share the same spatial orbital.
-If E₁ = 0.38 eV in a box, E₂ = 1.52 eV. A transition from n = 2 to n = 1 releases approximately 1.14 eV.
-A plotted p orbital’s two colors often show opposite amplitude signs. Neither lobe has negative position probability.
-What happens to E₁ when the box width doubles? ¦ It becomes one quarter as large.
-What does n = 3 imply for orbital ℓ in hydrogen? ¦ ℓ may be 0, 1, or 2.
-Why can two electrons occupy the same spatial orbital? ¦ Their different spin states allow an antisymmetric total state.
+See where energy levels come from, and how they explain atoms and the periodic table.
+An electron is trapped in a box 1 nm long. Find its lowest energy, and the photon needed to raise it to the next level. E₁ = h²/(8mL²) ≈ 0.376 eV. The next level is E₂ = 4E₁ ≈ 1.504 eV. The gap is about 1.13 eV, which matches a photon of wavelength 1240/1.13 ≈ 1100 nm, in the infrared.
+“Electrons orbit the nucleus like planets.” An electron in an energy level has no moving path. Its probability pattern stays the same over time.
+What happens to the energy levels if the box is made twice as long? ¦ They become four times lower.
+How many electrons can the n = 3 shell hold? ¦ 2 × 3² = 18.
+Is n = 2, ℓ = 2 allowed? ¦ No. The largest ℓ is n − 1 = 1.
 
-Compare experiments on spin, barriers, and pairs of correlated quantum systems.
-Spin is intrinsic angular momentum. A spin-½ particle yields one of two projections along any chosen axis, ±ℏ/2.
-A spin prepared up along Z is certain in another Z measurement, but an ideal X measurement gives two equally likely results.
-For an energy below a finite barrier, the wavefunction can decay inside and still support transmission into an allowed region on the far side.
-Alpha decay illustrates tunnelling out of a binding region. The barrier makes decay probabilities sensitive to energies and the forbidden-region width.
-An entangled pure state does not factor into one state per subsystem. A Bell state can have definite joint correlations with random individual outcomes.
-Bell experiments distinguish quantum joint predictions from a class of local hidden-variable models under the relevant assumptions. Local outcomes cannot be chosen to communicate a message.
-Prepare Z-up, measure X, then measure Z. Each X branch has probability 1/2 and gives Z-up with probability 1/2, so the total Z-up probability is 1/2.
-Correlation is not a signal. The pattern is visible when observers compare their paired data and settings.
-What are X-up and X-down probabilities for Z-up? ¦ 1/2 each.
-What usually happens below a fixed-height barrier when its width increases? ¦ Transmission decreases.
-Does agreement in one basis alone establish that two systems are entangled? ¦ No. A classical correlated mixture may give the same one-basis statistics.
+Meet three effects with no everyday counterpart.
+Atoms are prepared with spin “up” along the vertical axis. They pass through a horizontal measurement, and only those giving “right” are kept. These are then measured vertically. What fraction of the original atoms ends as “down”? Half pass the horizontal step. Half of those then give “down”. The answer is ½ × ½ = ¼. Without the middle step, the answer would have been zero.
+“Measuring one entangled particle sends a signal to the other.” The results are correlated, but nothing the first person does changes the statistics that the second person sees.
+How many results can a spin measurement on an electron give? ¦ Two, along any axis.
+Why don’t we see people tunnel through walls? ¦ The probability falls so steeply with mass and thickness that it is zero for all practical purposes.
+What did experiments on Bell’s limit rule out? ¦ Explanations in which each particle carries its own local, pre-set answers.
 
-Connect the course’s concepts to practical devices and learn to identify the physical mechanism behind each one.
-Lasers use stimulated emission and suitable gain or mode selection. LEDs make photons when injected carriers recombine, with the band gap setting the rough scale.
-Semiconductors have bands separated by a gap. A transistor uses a control signal to change charge transport and switch or amplify a current.
-MRI uses nuclear spin in a magnetic field. Radio-frequency excitation and spatially varying fields help turn spin signals into an image.
-A scanning tunnelling microscope senses a current that changes quickly with tip–surface separation, letting it map fine surface features.
-Quantum computing manipulates coherent states. Quantum sensing uses effects such as phase accumulation to estimate physical quantities.
-At 128 MHz, a radio photon has E = hf ≈ 8.5 × 10⁻²⁶ J. This energy scale is much smaller than a visible photon’s.
-Interference can enhance or suppress selected outcomes. A quantum computer does not hand you a readable list of every branch.
-Which emits shorter-wavelength light, a 3 eV or 2 eV transition? ¦ A 3 eV transition, since λ = hc/E.
-What changes most sharply with distance in a scanning tunnelling microscope? ¦ The tunnelling current.
-What physical property does MRI manipulate? ¦ Nuclear spin, using a magnetic field and radio-frequency pulses.
-`);
+Connect the ideas so far to devices you already use.
+Estimate the energy of the photons used in a 3 tesla MRI scanner, at 128 MHz. E = hf = 6.63 × 10⁻³⁴ × 1.28 × 10⁸ = 8.5 × 10⁻²⁶ J, or about 5.3 × 10⁻⁷ eV. Breaking a chemical bond takes a few eV, so these photons are millions of times too weak to do so.
+“A quantum computer tries every answer at once and picks the best.” Measuring gives only one result. A useful algorithm must arrange interference so that good answers become likely.
+What sets the colour of an LED? ¦ The size of the energy gap in its semiconductor.
+Which quantum effect does a scanning tunnelling microscope use? ¦ Tunnelling of electrons between the tip and the surface.
+What is a qubit? ¦ A two-state quantum system used to store information.
+`, false);

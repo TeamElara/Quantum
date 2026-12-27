@@ -48,12 +48,29 @@
     raf = requestAnimationFrame(run);
   }
 
+  // A list or a page of notes that scrolls by itself
+  function innerScroller(from) {
+    for (let item = from instanceof Element ? from : null; item && item !== document.body; item = item.parentElement) {
+      if (item.scrollHeight > item.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(item).overflowY)) return item;
+    }
+    return null;
+  }
+
   window.addEventListener('wheel', (event) => {
     if (still.matches || event.ctrlKey || event.shiftKey || event.defaultPrevented) return;
     if (document.querySelector('dialog[open], .menu-toggle[aria-expanded="true"]')) return;
     if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const inner = innerScroller(event.target);
+    if (inner) {
+      const { overscrollBehaviorY } = getComputedStyle(inner);
+      const atEnd = event.deltaY < 0 ? inner.scrollTop <= 0 : inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 1;
+      if (!atEnd || overscrollBehaviorY === 'contain') return;     // the browser scrolls it, as it does everywhere
+    }
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? window.innerHeight : 1;
+    // Beside a lecture the page itself does not move, so the wheel moves the notes from anywhere
+    const notes = document.querySelector('.player.has-notes:not([hidden]) .card');
+    if (notes) { notes.scrollTop += event.deltaY * unit; return; }
     glideTo((raf ? target : window.scrollY) + event.deltaY * unit);
   }, { passive: false });
   for (const type of ['keydown', 'pointerdown', 'touchstart']) window.addEventListener(type, stop, { passive: true });

@@ -15,6 +15,9 @@ const plans = {
 // Real payments also need a server: anything stored only in the browser can be changed by the visitor.
 const PAYMENTS_LIVE = false;
 
+// Nothing sends email yet. The tick on the enroll page only remembers what the learner chose.
+const MAIL_LIVE = false;
+
 const PARTS = [[1, 7], [8, 14], [15, 21], [22, 28], [29, 30]];  // the first four end with a test
 
 const priceOf = (id) => (plans[id].price ? CURRENCY + plans[id].price.toLocaleString('en-IN') : 'Free');
@@ -36,6 +39,22 @@ function enrol(id) {
   try { localStorage.setItem(enrolKey(id), new Date().toISOString()); } catch { return false; }
   window.dispatchEvent(new Event('enrolchange'));
   return true;
+}
+
+/* ---------- Email, only for learners who tick the box ---------- */
+const mailKey = () => `quantum-in-four:mail:${activeName.toLowerCase()}`;
+
+function mailChoice() {
+  if (!activeName) return '';
+  try { return localStorage.getItem(mailKey()) ?? ''; } catch { return ''; }
+}
+
+function saveMailChoice(address) {
+  if (!activeName) return;
+  try {
+    if (address) localStorage.setItem(mailKey(), address);
+    else localStorage.removeItem(mailKey());
+  } catch { /* Enrolling works without it. */ }
 }
 
 // Signed-in learners can try the first lecture before enrolling.

@@ -1,6 +1,6 @@
 # Quantum in Four
 
-Open `index.html` directly in a browser. For a local server, use one that allows many requests at once, because the page loads about twenty small files.
+Open `index.html` directly in a browser, or run `python3 serve.py` and open http://127.0.0.1:8080. Python’s own `http.server` is not enough: the page loads about thirty files at once, and videos cannot be skipped through.
 
 There are three courses. Beginner is free. Intermediate and Advanced are paid. Anyone can browse the roadmaps and prices. Log in to try the first lecture in a course, then enroll to open the rest.
 
@@ -12,15 +12,18 @@ There are three courses. Beginner is free. Intermediate and Advanced are paid. A
 
 Each course starts at Chapter 1. Its chapters are scheduled across Days 1–28. Day 29 is for revision, and Day 30 has a final self-check. Chapter pages have daily readings, a worked example, a common mistake and three self-check questions. Intermediate and Advanced open with a readiness check. The schedule and titles are in `chapter-plan.js`, and the readings are in the three `chapters-*.js` files.
 
-Each course also includes 120 short practice lectures, four per day, and four weekly tests. Prices and currency are in `plans.js`.
+**Beginner is fully written.** It has four lectures a day for 30 days, 120 in all, in the order of the Beginner course PDF. Each lecture has the explanation, formulas, tables, drawings, worked examples, a “Remember” box and a question at the end. The text is in `notes-beginner-1.js` to `notes-beginner-4.js`, one file per week. `notes.js` lists the simple marks used in them, and `figures.js` makes the drawings. Another course switches to this format by getting its own notes files.
+
+Intermediate and Advanced have short chapter readings and 120 short practice lectures. Every course has four weekly tests. Prices and currency are in `plans.js`.
 
 The **View full roadmap** button on each course opens a day-by-day outline at `#level/roadmap`, including chapter links, practice lectures and the final review.
 
-**Not real yet.** The checkout is a test. It asks for no card details and takes no money (`PAYMENTS_LIVE` in `plans.js`). Accounts, enrolment, progress and streaks are kept in the visitor's own browser, which means they do not follow them to another device and can be edited by them. Selling courses for real needs a payment provider and a server that checks who has paid.
+**Not real yet.** The checkout is a test. It asks for no card details and takes no money (`PAYMENTS_LIVE` in `plans.js`). The email tick on the enroll page sends nothing yet (`MAIL_LIVE` in `plans.js`); it only keeps the address in the browser. Accounts, enrolment, progress and streaks are kept in the visitor's own browser, which means they do not follow them to another device and can be edited by them. Selling courses for real needs a payment provider and a server that checks who has paid.
 
 **The checklist** sits under the roadmap on each course page and ticks itself (`checklist.js`). Nobody can tick it by hand.
 
-- Notes are ticked when the learner scrolls to the end of the chapter.
+- In Beginner, a lecture is ticked when the answer to its question is opened, and a chapter when all its lectures are.
+- In the other courses, notes are ticked when the learner scrolls to the end of the chapter.
 - Videos and animations are ticked once 80% of the video has been played (`WATCH_SHARE`). The count uses the video's own time: double speed still needs 80% of the content, skipped parts do not count, and replaying a part does not count twice. It carries on where the learner left off.
 - Practice lectures are ticked when the question is answered, and, if the lecture has a video, when 80% of that is watched too.
 - Tests are ticked when the quick check is answered correctly, and the final self-check when all six answers have been opened.
@@ -54,6 +57,23 @@ Visitors who prefer reduced motion get still pictures, and browsers without WebG
 
 ## Add videos and resources later
 
+**Beside a Beginner lecture** there is a 16:9 place for a video, an animation or both. Put the file in `media/` and add one line to `media.js`:
+
+```js
+const lectureMedia = {
+  'beginner/1/1': { video: 'media/what-is-quantum.mp4' },
+  'beginner/3/1': { video: 'media/waves.mp4', animation: 'media/wave-moving.mp4' },
+};
+```
+
+Video files, GIFs, web pages and YouTube links work. Until a lecture has one, the galaxy stands there with “Video coming soon”. Learners can hide this place, and the notes then take the room. It is visible by default, and the choice is remembered in the browser.
+
+### The PDF files
+
+Enrolled learners can download the notes: one PDF per day from each lecture and chapter page, and the whole Beginner course from the course page. The files are in `pdf/`. **After changing the notes, make them again** with `node tools/make-pdfs.mjs` (Node 22 and Google Chrome). `tools/print.css` holds the paper layout.
+
+### Videos on a chapter page
+
 For a chapter's videos and animations, add an entry to `chapterMedia` in `curriculum.js`, keyed by level and chapter number. They appear above the notes, and the checklist adds them by itself in place of "soon".
 
 ```js
@@ -65,9 +85,9 @@ const chapterMedia = {
 };
 ```
 
-Use video files such as MP4. The page cannot tell how much of an embedded YouTube video was watched. The host must support seeking (HTTP range requests), which most do. Python's built-in server does not.
+Use video files such as MP4. The page cannot tell how much of an embedded YouTube video was watched. The host must support seeking (HTTP range requests), which most do, and so does `serve.py`.
 
-Written content is in `lectures-beginner.js`, `lectures-intermediate.js`, and `lectures-advanced.js`. In `curriculum.js`, add an entry to `lectureMedia` keyed by `level/day/lecture`, such as `beginner/1/1`. Use an optional `video` path and a `resources` array of `{ title, url }` entries. The lecture displays these sections once they have content.
+Written content is in the `notes-beginner` files, `lectures-intermediate.js`, and `lectures-advanced.js`. An entry in `media.js` can also have a `resources` array of `{ title, url }` links, which appear under the lecture.
 
 ## Course references
 

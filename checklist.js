@@ -4,6 +4,7 @@
 //   notes       when the reader scrolls to the end of them
 //   videos      when 80% of the video itself has been played
 //   lectures    when the question is answered (and its video watched, if it has one)
+//               In a course with written lectures, a chapter is done when all its lectures are.
 //   tests       when the quick check is answered correctly
 //   the review  when all six answers have been opened
 const WATCH_SHARE = 0.8;
@@ -90,7 +91,18 @@ function trackReading(end, done) {
 const mediaKinds = [['videos', 'Video'], ['animations', 'Animation']];
 const mediaOf = (id, number, kind) => chapterMedia[`${id}/${number}`]?.[kind] ?? [];
 const mediaTask = (item) => `watched:${item.src}`;
-const notesDone = (id, number) => completed(id, number, 'notes-read');
+function chapterLectures(id, number) {
+  const { first, last } = chapterPlan[id][number - 1];
+  const course = courses.find((item) => item.id === id);
+  let done = 0;
+  for (let day = first; day <= last; day++) done += dayProgress(course, day);
+  return { done, total: (last - first + 1) * 4 };
+}
+function notesDone(id, number) {
+  if (!hasNotes(id)) return completed(id, number, 'notes-read');
+  const { done, total } = chapterLectures(id, number);
+  return done === total;
+}
 const mediaDone = (id, number, kind) => mediaOf(id, number, kind).filter((item) => completed(id, number, mediaTask(item))).length;
 
 function chapterDone(id, number) {
@@ -137,7 +149,18 @@ function followReview(id, day) {
 }
 
 /* ---------- Practice lectures ---------- */
-const lectureVideo = (id, day, lecture) => lectureMedia[`${id}/${day}/${lecture}`]?.video;
+// Only a video file can tell how much of it was watched
+function lectureVideo(id, day, lecture) {
+  const src = lectureMedia[`${id}/${day}/${lecture}`]?.video;
+  return isVideoFile(src) ? src : undefined;
+}
+// How many lectures of a chapter have a video, or an animation
+function chapterLectureMedia(id, { first, last }, kind) {
+  return Object.entries(lectureMedia).filter(([key, media]) => {
+    const [course, day] = key.split('/');
+    return course === id && Number(day) >= first && Number(day) <= last && media[kind];
+  }).length;
+}
 
 // Returns true once the lecture counts as done
 function finishLecture(id, day, lecture) {
@@ -175,23 +198,26 @@ function checklistParts(course) {
     // A chapter that runs into the next week is listed once, in the week it starts
     const chapters = chapterPlan[id].map((chapter, i) => ({ ...chapter, number: i + 1 })).filter((chapter) => chapter.first >= from && chapter.first <= to);
     if (chapters.length) {
-      html += `<h3>Chapters</h3><ul class="check-chapters">${chapters.map(({ number, title }) => {
+      html += `<h3>Chapters</h3><ul class="check-chapters">${chapters.map(({ number, title, first, last }) => {
         const read = notesDone(id, number);
-        count(read);
+        const written = hasNotes(id) && chapterLectures(id, number);
+        if (!written) count(read); // written lectures are counted one by one below
         const media = mediaKinds.map(([kind, name]) => {
           const total = mediaOf(id, number, kind).length;
           const seen = mediaDone(id, number, kind);
           count(seen, total);
+          const added = written && chapterLectureMedia(id, { first, last }, kind === 'videos' ? 'video' : 'animation');
+          if (!total && added) return `<span class="check-cell is-soon">${name} <small>in ${added} of ${written.total}</small></span>`;
           if (!total) return `<span class="check-cell is-soon">${name} <small>soon</small></span>`;
           return `<span class="check-cell${seen === total ? ' is-done' : ''}">${checkBox(seen === total)}${name}${total > 1 ? ` ${seen}/${total}` : ''}${checkState(seen === total)}</span>`;
         }).join('');
         return `<li><a href="${chapterRoute(course, number)}"><strong><span>${number}</span>${escaped(title)}</strong>
-          <span class="check-cells"><span class="check-cell${read ? ' is-done' : ''}">${checkBox(read)}Notes${checkState(read)}</span>${media}</span></a></li>`;
+          <span class="check-cells"><span class="check-cell${read ? ' is-done' : ''}">${checkBox(read)}${written ? `${written.done} of ${written.total} lectures` : 'Notes'}${checkState(read)}</span>${media}</span></a></li>`;
       }).join('')}</ul>`;
     }
 
     const topics = dailyCourses[id].slice(from - 1, to);
-    html += `<h3>Practice lectures</h3><ul class="check-days">${topics.map((topic, offset) => {
+    html += `<h3>${hasNotes(id) ? 'Lectures, four a day' : 'Practice lectures'}</h3><ul class="check-days">${topics.map((topic, offset) => {
       const day = from + offset;
       const seen = dayProgress(course, day);
       count(seen, topic.lectures.length);
@@ -223,7 +249,7 @@ function renderChecklist(course) {
   slot.innerHTML = `
     <div class="check-head">
       <h2 class="big" id="checklist-title">Your checklist</h2>
-      <p>${here ? 'It ticks itself. Read the notes to the end, watch at least 80% of a video, or answer a lecture’s question.' : `Everything in the ${course.level} course. Enroll, and it ticks itself as you learn.`}</p>
+      <p>${here ? hasNotes(course.id) ? 'It ticks itself. Read a lecture, then open the answer to its question at the end.' : 'It ticks itself. Read the notes to the end, watch at least 80% of a video, or answer a lecture’s question.' : `Everything in the ${course.level} course. Enroll, and it ticks itself as you learn.`}</p>
       <p class="check-total"><strong>${done}</strong> of ${total} done</p>
       <progress max="${total}" value="${done}" aria-label="Course progress"></progress>
     </div>
