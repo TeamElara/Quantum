@@ -146,7 +146,8 @@ const youtubeId = (src) => src.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\
 function mediaElement(src, media, kind, title) {
   const name = escaped(`${kind === 'video' ? 'Video' : 'Animation'}: ${title}`);
   if (isVideoFile(src)) {
-    const captions = kind === 'video' && media.captions ? `<track kind="captions" srclang="en" label="English" src="${escaped(media.captions)}" default>` : '';
+    // Off until the learner turns them on in the video's menu: in this small player they cover the picture
+    const captions = kind === 'video' && media.captions ? `<track kind="captions" srclang="en" label="English" src="${escaped(media.captions)}">` : '';
     return `<video controls playsinline preload="metadata" aria-label="${name}" src="${escaped(src)}"${kind === 'video' && media.poster ? ` poster="${escaped(media.poster)}"` : ''}${kind === 'animation' ? ' loop' : ''}>${captions}</video>`;
   }
   if (/\.(gif|png|jpe?g|webp|avif|svg)([?#].*)?$/i.test(src)) return `<img src="${escaped(src)}" alt="${name}">`;

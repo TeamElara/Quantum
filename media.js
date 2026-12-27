@@ -19,5 +19,8 @@
    Only video files can count how much was watched. With one, the lecture is ticked after 80% of it. */
 
 const lectureMedia = {
-
+  'beginner/1/1': { video: 'media/beginner-1-1.mp4', captions: 'media/beginner-1-1.vtt', poster: 'media/beginner-1-1.jpg' },
+  'beginner/1/2': { video: 'media/beginner-1-2.mp4', captions: 'media/beginner-1-2.vtt', poster: 'media/beginner-1-2.jpg' },
+  'beginner/1/3': { video: 'media/beginner-1-3.mp4', captions: 'media/beginner-1-3.vtt', poster: 'media/beginner-1-3.jpg' },
+  'beginner/1/4': { video: 'media/beginner-1-4.mp4', captions: 'media/beginner-1-4.vtt', poster: 'media/beginner-1-4.jpg' },
 };
