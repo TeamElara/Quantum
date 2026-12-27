@@ -7,7 +7,7 @@ Open `index.html` directly for the offline design preview. For Google Sign-In, r
 1. Run `npm ci` with Node.js 22.9 or later. Copy `.env.example` to `.env` and set the Supabase project URL and **publishable** key.
 2. In Google Auth Platform, create a **Web application** OAuth client. For local web development use `http://localhost:3000` as the JavaScript origin. Copy the Google callback URL shown in the Supabase Auth provider settings into Google's authorized redirect URIs. Enter the Google client ID and secret in the Supabase Google provider settings. The Google secret stays in that dashboard. [Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 3. Add `http://localhost:3000/auth-callback.html` to the development Supabase project's Auth redirect allowlist. For a hosted site, set its HTTPS site URL and allow the exact hosted `auth-callback.html` URL. [Redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls)
-4. Run `npm run build`, then apply `supabase/migrations/20261227000100_learning_backend.sql` and the generated `supabase/seed.sql` to the development project, in that order. With Supabase CLI v3 and a project already linked, use `supabase db push --remote --include-seed` for the initial import. For subsequent content updates, execute the generated seed SQL through a PostgreSQL connection. A push may update the hash of a previously imported seed without executing it again. [Supabase CLI database push](https://supabase.com/docs/reference/cli/supabase-db-push)
+4. Run `npm run build`, then apply the files in `supabase/migrations/` in order and the generated `supabase/seed.sql` to the development project, in that order. With Supabase CLI v3 and a project already linked, use `supabase db push --remote --include-seed` for the initial import. For subsequent content updates, execute the generated seed SQL through a PostgreSQL connection. A push may update the hash of a previously imported seed without executing it again. [Supabase CLI database push](https://supabase.com/docs/reference/cli/supabase-db-push)
 5. Run `npm run dev` and open [the local website](http://localhost:3000). Deploy the contents of `dist/` when hosting the site. Run `npm test` to check the enrollment, content, and progress database policies locally.
 
 The **Sign in** dialog offers Google and a passwordless email link through Supabase Auth. Open an email sign-in link in the browser that requested it. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before sending links to learners outside the Supabase project team.
@@ -22,13 +22,13 @@ There are three courses. Beginner is free. Intermediate and Advanced are paid. A
 
 | Course | Length | Price | Chapters | Topics |
 |---|---|---|---|---|
-| Beginner | 30 days | Free | 8 | 50 |
+| Beginner | 30 days | Free | 8 | 50, all inside the 120 lectures |
 | Intermediate | 30 days | Placeholder | 10 | 65 |
 | Advanced | 30 days | Placeholder | 8 | 52 |
 
-Each course starts at Chapter 1. The updated PDFs supply the numbered topics for Days 1–28. Day 29 is for revision, and Day 30 has a final self-check. The **Read notes** link on a roadmap or chapter opens detailed text and typeset equations for that topic. Each notes page shows the source PDF page range. Intermediate and Advanced also offer a readiness check. The three `chapters-*.js` files hold the curriculum and notes, and `chapter-plan.js` distributes topics across study days.
+Each course starts at Chapter 1. The updated PDFs supply the numbered topics for Days 1–28. Day 29 is for revision, and Day 30 has a final self-check. In Intermediate and Advanced, the **Read notes** link on a roadmap or chapter opens detailed text and typeset equations for that topic, with the page range in the source PDF. In Beginner the topics are inside the lectures. Intermediate and Advanced also offer a readiness check. The three `chapters-*.js` files hold the curriculum and notes, and `chapter-plan.js` distributes topics across study days.
 
-Beginner includes 120 full written lectures with examples, figures and end-of-lecture checks. The four `notes-beginner-*.js` files hold the lectures. Intermediate and Advanced each have 120 practice lectures. All levels also have four weekly tests.
+Beginner includes 120 full written lectures with examples, figures and end-of-lecture checks. The four `notes-beginner-*.js` files hold the lectures. Intermediate and Advanced each have 120 practice lectures. **Tests.** Beginner has four weekly tests of 12 questions and a final test of 25. 70% passes, and the order changes every time. The questions are in `quiz-beginner.js`, one per line, and `quiz.js` runs them. Each finished attempt sends a `testscore` event with `{ course, test, score, total }`. Passing everything and finishing the lectures opens the certificate (`certificate.js`), which the learner saves as a PDF. The browser decides who has finished, so a server has to confirm it before a certificate counts as proof. The other levels have four short checks and a final self-check.
 
 The **View full roadmap** button opens the day-by-day outline at `#level/roadmap`. Beginner also has daily PDFs and one combined download for enrolled learners. The email opt-in on the enrollment page records the choice in the current browser.
 
@@ -36,16 +36,39 @@ The Supabase build enables free Beginner enrollment and leaves paid enrollment c
 
 **The checklist** sits under the roadmap and ticks itself.
 
-- Topic notes are recorded when the learner reaches the end of the notes page. A chapter’s notes tick when all its topics are read.
+- In Beginner, a lecture is ticked when its last question is opened. In the other courses, topic notes are ticked when the learner reaches the end of the notes page, and a chapter’s notes when all its topics are read.
 - Videos and animations are ticked once 80% of the video has been played (`WATCH_SHARE`). The count uses the video's own time: double speed still needs 80% of the content, skipped parts do not count, and replaying a part does not count twice. It carries on where the learner left off.
 - Practice lectures are ticked when the question is answered, and, if the lecture has a video, when 80% of that is watched too.
-- Tests are ticked when the quick check is answered correctly, and the final self-check when all six answers have been opened.
+- In Beginner, tests are ticked when they are passed. In the other courses, the quick check is ticked when it is answered correctly, and the final self-check when all six answers have been opened.
 
-**Four questions a day** are in `daily.js`. Seven days of questions repeat until more rows are added. Finishing all four adds a day to the streak of anyone who is signed in.
+**Four questions a day** are in `daily.js`. There are 112 questions, so they repeat after four weeks. Finishing all four adds a day to the streak of anyone who is signed in.
 
-**Qubit**, the cat in the corner, answers two questions: which course to take, and what suits the thing you are preparing for. It follows a short script in `mascot.js`, so it costs nothing to run and sends nothing anywhere.
+**Qubit**, the cat in the corner, helps people pick a course by a short script, which costs nothing. Typed questions from signed-in learners are answered by Claude, from the Beginner lectures. See [Qubit’s answers](#qubits-answers).
 
 The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. The **Resources** section links to Team Elara’s full library in `resources.html`.
+
+## Qubit’s answers
+
+A typed question goes to the Supabase function `qubit`, which finds the lectures that fit, sends them to Claude with the question, and passes the answer on as it is written. Lectures have an **Ask Qubit** button, and Qubit knows which lecture is open.
+
+**The API key belongs on the server only.** Never put it in a file that is committed, in `cloud-config.js` or in a chat.
+
+To try it on this computer, with the offline preview:
+
+1. Put the key in `.env`, which git ignores: `ANTHROPIC_API_KEY=...`
+2. Run `npm run qubit` in one terminal and `python3 serve.py` in another.
+
+To put it on the hosted site:
+
+1. Apply `supabase/migrations/20261228000100_qubit_limits.sql`.
+2. In the Supabase dashboard, under Edge Functions, add the secrets `ANTHROPIC_API_KEY` and `QUBIT_ORIGINS` (the address of the site; several with commas between them).
+3. Run `npm run qubit:knowledge` and then `supabase functions deploy qubit`. Do both again after changing the Beginner notes.
+
+- **Limits.** 25 questions a day for each learner and 500 for the whole site, counted in the database. Change them with the secrets `QUBIT_PER_LEARNER` and `QUBIT_EVERYONE`. Set a monthly spend limit in the Claude Console as well.
+- **Model.** `claude-opus-5-6`, or the one in the secret `QUBIT_MODEL`. It requires 30-day data retention at Anthropic. If a safety check stops a harmless question, another Claude model answers it.
+- **Privacy.** The site does not store conversations, only how many questions were asked. The question, the earlier messages of that chat and the matching lectures go to Anthropic. No name or email is sent. The privacy page should say so.
+- **Paid courses.** Qubit has only their public descriptions, so it cannot give their lectures away.
+- **Files.** `supabase/functions/qubit/core.js` has the instructions and the search, `index.ts` the hosted function, `scripts/qubit-local.mjs` the local one, and `qubit.js` the part in the page. If the server cannot be reached, Qubit goes back to the script.
 
 ## Design
 

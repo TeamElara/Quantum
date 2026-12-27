@@ -110,7 +110,7 @@ addCourseNotes("beginner", [
   {
     "title": "Why classical physics was not enough",
     "first": 5,
-    "last": 8,
+    "last": 7,
     "progressId": 2,
     "goal": "See the experiments that classical physics could not explain, and the new idea each one forced.",
     "topics": [
@@ -221,8 +221,8 @@ addCourseNotes("beginner", [
   },
   {
     "title": "Waves and particles",
-    "first": 9,
-    "last": 12,
+    "first": 8,
+    "last": 11,
     "progressId": 3,
     "goal": "Understand why neither “wave” nor “particle” fully describes light or matter.",
     "topics": [
@@ -315,8 +315,8 @@ addCourseNotes("beginner", [
   },
   {
     "title": "Quantum states and probability",
-    "first": 13,
-    "last": 16,
+    "first": 12,
+    "last": 15,
     "progressId": 4,
     "goal": "Learn the central rules: states, superposition, and how measurement outcomes get their probabilities.",
     "topics": [
@@ -423,8 +423,8 @@ addCourseNotes("beginner", [
   },
   {
     "title": "The uncertainty principle",
-    "first": 17,
-    "last": 19,
+    "first": 16,
+    "last": 18,
     "progressId": 5,
     "goal": "Understand what Heisenberg’s principle says, and what it does not say.",
     "topics": [
@@ -500,8 +500,8 @@ addCourseNotes("beginner", [
   },
   {
     "title": "Energy levels and atoms",
-    "first": 20,
-    "last": 22,
+    "first": 19,
+    "last": 21,
     "progressId": 6,
     "goal": "See where energy levels come from, and how they explain atoms and the periodic table.",
     "topics": [
@@ -597,7 +597,7 @@ addCourseNotes("beginner", [
   },
   {
     "title": "Spin, tunnelling and entanglement",
-    "first": 23,
+    "first": 22,
     "last": 25,
     "progressId": 7,
     "goal": "Meet three effects with no everyday counterpart.",

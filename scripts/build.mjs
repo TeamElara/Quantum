@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { runInContext, createContext } from 'node:vm';
 import { build } from 'esbuild';
@@ -9,8 +9,9 @@ const levels = ['beginner', 'intermediate', 'advanced'];
 const sourceFiles = [
   ...levels.map(level => `chapters-${level}.js`), 'media.js', 'curriculum.js', 'notes.js',
   ...[1, 2, 3, 4].map(part => `notes-beginner-${part}.js`),
-  'lectures-intermediate.js', 'lectures-advanced.js', 'day-guides.js',
+  'lectures-intermediate.js', 'lectures-advanced.js', 'day-guides.js', 'quiz.js', 'quiz-beginner.js',
 ];
+const publicSources = ['notes.js', 'quiz.js'];  // code that the browser needs, without course material
 const browserStorage = { getItem: () => null };
 const context = createContext({ localStorage: browserStorage });
 
@@ -18,8 +19,8 @@ for (const name of ['chapter-plan.js', ...sourceFiles]) {
   runInContext(await readFile(new URL(name, root), 'utf8'), context, { filename: name });
 }
 
-const { chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia, hasNotes } =
-  runInContext('({ chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia, hasNotes })', context);
+const { chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia, hasNotes, quizzes } =
+  runInContext('({ chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia, hasNotes, quizzes })', context);
 
 const content = [];
 for (const course of courses) {
@@ -44,7 +45,10 @@ for (const course of courses) {
   add('review', { questions });
 
   const written = hasNotes(course.id);
-  for (const [i, lesson] of course.lessons.entries()) add(`${written ? 'weekly-written' : 'weekly'}/${i + 1}`, lesson);
+  for (const [i, lesson] of course.lessons.entries()) {
+    add(`${written ? 'weekly-written' : 'weekly'}/${i + 1}`, { ...lesson, quiz: quizzes[`${course.id}/${i + 1}`] });
+  }
+  if (quizzes[`${course.id}/final`]) add('final', { quiz: quizzes[`${course.id}/final`] });
   for (const [d, day] of dailyCourses[course.id].entries()) {
     for (const [i, lecture] of day.lectures.entries()) {
       const media = lectureMedia[`${course.id}/${d + 1}/${i + 1}`];
@@ -83,12 +87,13 @@ for (const level of levels) {
   meta.push(`addCourseNotes(${js(level)}, ${js(chapters)});`);
 }
 
+await rm(dist, { recursive: true, force: true });   // nothing from an older build stays behind
 await mkdir(dist, { recursive: true });
 const files = [
   'index.html', 'auth-callback.html', 'auth-callback.js', 'resources.html', 'course.html', 'quantum.html', 'styles.css',
-  'app.js', 'profiles.js', 'plans.js', 'chapter-plan.js', 'checklist.js', 'one-month-menu.js',
+  'app.js', 'profiles.js', 'plans.js', 'chapter-plan.js', 'checklist.js', 'menu.js',
   'resources-data.js', 'resources.js', 'sphere.js', 'writing.js', 'person.js', 'universe.js', 'scene.js',
-  'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'mascot.js', 'one-month-assets', 'figures.js', 'notes.js', 'media',
+  'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'mascot.js', 'figures.js', 'notes.js', 'quiz.js', 'certificate.js', 'qubit.js', 'media',
 ];
 const generatedFiles = ['catalog.js', 'cloud-config.js', 'cloud.js', 'cloud.js.LEGAL.txt'];
 const unexpected = (await readdir(dist)).filter(name => !files.includes(name) && !generatedFiles.includes(name));
@@ -97,7 +102,7 @@ for (const name of files.filter(name => name !== 'index.html')) {
   await cp(new URL(name, root), new URL(name, dist), { recursive: true });
 }
 let html = (await readFile(new URL('index.html', root), 'utf8')).replaceAll('\r\n', '\n');
-const privateScripts = sourceFiles.filter(name => name !== 'notes.js');
+const privateScripts = sourceFiles.filter(name => !publicSources.includes(name));
 for (const name of privateScripts) html = html.replace(`  <script src="${name}" defer></script>\n`, '');
 html = html.replace('  <script src="profiles.js" defer></script>', [
   '  <script src="cloud-config.js" defer></script>',

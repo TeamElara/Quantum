@@ -1,8 +1,8 @@
 'use strict';
 
 // Four basic questions a day, the same four for everyone, and a streak for people
-// with an account. Seven days of questions repeat for now. Add more rows to `QUESTIONS`,
-// four per day, and the cycle grows by itself.
+// with an account. The questions repeat after four weeks. Add more rows to `QUESTIONS` or to
+// the plain list under it, four per day, and the cycle grows by itself.
 // Each row: question, three options, the index of the right one, and why.
 const QUESTIONS = [
   ['Which light carries more energy per photon?', ['Red', 'Blue', 'They carry the same'], 1, 'Blue light has the higher frequency, and energy goes up with frequency.'],
@@ -40,6 +40,121 @@ const QUESTIONS = [
   ['You detect which slit each electron goes through. What happens to the stripes?', ['They get brighter', 'They disappear', 'They turn blue'], 1, 'Once the path is recorded, the two paths no longer interfere.'],
   ['An experiment with a 35% chance runs 200 times. About how many successes?', ['7', '35', '70'], 2, 'Multiply 200 by 0.35. The real count will wobble around 70.'],
 ];
+
+// More questions, one per line: question ¦ right answer ¦ wrong ¦ wrong ¦ why.
+// The place of the right answer is spread over the three buttons, the same way every time.
+QUESTIONS.push(...`
+How many atoms fit side by side across a human hair? ¦ About 800,000 ¦ About 800 ¦ About 8 ¦ An atom is about 0.1 nm wide, and a hair about 0.08 mm.
+What does 10⁻³ mean? ¦ One thousandth ¦ Minus one thousand ¦ One thousand ¦ A negative power tells you to divide by ten, here three times.
+Which energy unit suits a single electron? ¦ The electronvolt ¦ The joule ¦ The kilowatt-hour ¦ A joule is enormous for one electron.
+What is momentum? ¦ Mass times speed ¦ Mass divided by speed ¦ Half the mass times speed ¦ It tells you how hard a moving thing is to stop.
+
+A car goes three times as fast. How much more kinetic energy does it have? ¦ 9 times ¦ 3 times ¦ 6 times ¦ The speed is squared, and 3 × 3 = 9.
+A leaf floats on a pond while ripples pass. What does it do? ¦ Bobs up and down ¦ Travels with the ripples ¦ Sinks ¦ The pattern moves on. The water, and the leaf, stay.
+At a fixed speed, a shorter wavelength means what? ¦ A higher frequency ¦ A lower frequency ¦ The same frequency ¦ Speed is frequency times wavelength, so one goes up when the other goes down.
+Which of these needs no material to travel through? ¦ Light ¦ Sound ¦ A water wave ¦ Light crosses empty space from the Sun to us.
+
+What holds electrons near the nucleus? ¦ Opposite charges attract ¦ Gravity ¦ Glue-like particles between them ¦ The nucleus is positive and the electrons are negative.
+Two fair coins are tossed. What is the chance of two heads? ¦ One quarter ¦ One half ¦ One third ¦ The tosses are independent, so multiply: ½ × ½.
+What is the average roll of a normal dice? ¦ 3.5 ¦ 3 ¦ 6 ¦ An average may be a value you never actually roll.
+You toss five heads in a row. What is the chance of heads next? ¦ One half ¦ Almost zero ¦ Almost certain ¦ The coin has no memory.
+
+What did Planck say about energy? ¦ It is exchanged in whole packets ¦ It can never change ¦ It is always the same ¦ Each packet has the size hf.
+Which star is hotter? ¦ The blue one ¦ The red one ¦ They are the same ¦ Hotter things shine most at shorter wavelengths.
+What is a photon? ¦ A packet of light ¦ A kind of atom ¦ A camera part ¦ Each one carries energy hf.
+Brighter light of the same colour has what? ¦ More photons ¦ Stronger photons ¦ Faster photons ¦ Brightness is the number. Colour sets the energy of each.
+
+Light frees electrons from a metal. What is this called? ¦ The photoelectric effect ¦ The greenhouse effect ¦ Refraction ¦ Einstein explained it with photons in 1905.
+Does a photon have momentum? ¦ Yes, though it has no mass ¦ No ¦ Only in glass ¦ Its momentum is h divided by its wavelength.
+What can push a spacecraft with a solar sail? ¦ Sunlight ¦ Air ¦ Sound ¦ Photons carry momentum, and in space the tiny pushes add up.
+How can we tell which elements are in a star? ¦ By the lines in its light ¦ By its size ¦ By its distance ¦ Every element has its own set of colours.
+
+How much energy frees the electron from hydrogen’s lowest level? ¦ 13.6 eV ¦ 1 eV ¦ 1000 eV ¦ It has to climb from −13.6 eV to zero.
+Why can you hear around a corner? ¦ Sound waves spread at the doorway ¦ Sound is a particle ¦ Walls copy the sound ¦ The wavelength of sound is about as big as a door.
+Two crests meet. What do you get? ¦ A taller crest ¦ Flat water ¦ A hole ¦ Their heights add up.
+How do noise-cancelling headphones work? ¦ They add a wave that is out of step ¦ They block all air ¦ They slow the sound ¦ Crest meets trough, and the noise cancels.
+
+Does a thrown ball have a wavelength? ¦ Yes, but far too small to notice ¦ No ¦ Yes, about a metre ¦ It is about 10⁻³⁴ m.
+Why can an electron microscope see smaller things than a light microscope? ¦ Fast electrons have a shorter wavelength ¦ Electrons are brighter ¦ It has bigger lenses ¦ Details smaller than the wavelength stay hidden.
+What acted as the tiny slits that first showed electron waves? ¦ Rows of atoms in a crystal ¦ A spider’s web ¦ Two pinholes in paper ¦ The atoms are about one electron wavelength apart.
+What is the largest kind of thing seen to interfere so far? ¦ Molecules of about 2,000 atoms ¦ Single electrons only ¦ Grains of sand ¦ No sharp size limit has been found.
+
+Fire electrons at two slits one at a time. What builds up? ¦ Stripes ¦ Two heaps ¦ One spot ¦ Each electron interferes with itself.
+Make the slits closer together. What do the stripes do? ¦ Spread apart ¦ Squeeze together ¦ Vanish ¦ The distance between stripes is λD/d.
+Does a person have to look for the stripes to vanish? ¦ No, any record is enough ¦ Yes ¦ Only at night ¦ A machine that nobody reads has the same effect.
+Is an electron a wave or a particle? ¦ Neither, in the everyday sense ¦ Only a wave ¦ Only a particle ¦ It is a quantum object. The experiment decides which side you see.
+
+Can an amplitude be negative? ¦ Yes ¦ No ¦ Only for light ¦ That is why amplitudes can cancel.
+Can a probability be negative? ¦ No ¦ Yes ¦ Only in quantum mechanics ¦ It is a squared size, so it runs from 0 to 1.
+An amplitude is 0.8. What is the chance? ¦ 64% ¦ 80% ¦ 40% ¦ Square it: 0.8 × 0.8 = 0.64.
+How do you read the symbol |ψ⟩? ¦ Ket psi ¦ Bar p ¦ Psi squared ¦ A ket is just a neat way to name a state.
+
+What did Schrödinger’s cat story ask? ¦ Where the quantum world ends ¦ How cats sleep ¦ How to build a box ¦ No real cat was ever used.
+Why do we never see a cat in two states at once? ¦ Its surroundings record it at once ¦ Cats are too clever ¦ Boxes are never closed ¦ Any record destroys the interference.
+Quantum mechanics predicts single results. True? ¦ No, usually only the chances ¦ Yes, always ¦ Yes, for small atoms ¦ But it predicts the chances extremely well.
+A state can give 10 or 20, half and half. What is the average? ¦ 15 ¦ 10 ¦ 30 ¦ Multiply each value by its chance and add.
+
+What does Δx mean? ¦ The spread in position ¦ The speed ¦ The exact position ¦ It says how scattered many results are.
+Send electrons through a narrower slit. What does the beam do? ¦ Spreads out more ¦ Gets narrower ¦ Stops ¦ A sharper position means a wider spread in momentum.
+Does the uncertainty principle matter for a car? ¦ Not in any way you could measure ¦ Yes, a lot ¦ Only on motorways ¦ ℏ is far too small for that.
+Which can be known exactly at the same time as the other? ¦ An electron’s mass and its charge ¦ Its position and its momentum ¦ Its up–down and left–right spin ¦ Only some pairs fight each other.
+
+Why do atoms not collapse? ¦ Squeezing the electron costs too much energy ¦ The nucleus is empty ¦ Electrons are glued in place ¦ A smaller space means a larger momentum spread.
+What is special about liquid helium? ¦ It never freezes at normal pressure ¦ It is the hottest liquid ¦ It is a metal ¦ Its light atoms keep moving, even near absolute zero.
+Can zero-point energy run a machine? ¦ No, it is already the lowest energy ¦ Yes, easily ¦ Only in space ¦ There is no lower state to fall to.
+What does a guitar string teach us about atoms? ¦ Only patterns that fit are allowed ¦ Atoms make music ¦ Strings are made of light ¦ A wave held at both ends has a fixed set of shapes.
+
+A box has a lowest energy of 1 eV. What is the third level? ¦ 9 eV ¦ 3 eV ¦ 6 eV ¦ The energy grows with n², and 3² = 9.
+What do quantum dots change to get a new colour? ¦ Their size ¦ Their paint ¦ Their weight ¦ A smaller dot has a bigger gap, so its light is bluer.
+Why is glass clear? ¦ Visible photons fit none of its gaps ¦ It has no electrons ¦ It is a liquid ¦ A photon is absorbed only if its energy matches a gap.
+Where was helium first discovered? ¦ In sunlight ¦ In a balloon ¦ In the sea ¦ Its lines were seen in 1868, and it is named after the Sun.
+
+What shape is an s orbital? ¦ A ball ¦ A ring ¦ A dumbbell ¦ The electron is equally likely in every direction.
+How many electrons fit in one orbital? ¦ Two ¦ One ¦ Eight ¦ They need opposite spins.
+Which rule stops all electrons from sharing the lowest orbital? ¦ Pauli’s exclusion principle ¦ Newton’s first law ¦ The Born rule ¦ No two electrons in an atom share all four quantum numbers.
+Why does helium hardly react with anything? ¦ Its outer shell is full ¦ It is too light ¦ It has no electrons ¦ Atoms with full shells leave others alone.
+
+What did the Stern–Gerlach beam do? ¦ Split into two ¦ Spread into a smear ¦ Turn back ¦ Spin gives only two results.
+Is an electron really spinning like a ball? ¦ No ¦ Yes ¦ Only when hot ¦ Spin is a built-in property, like charge.
+Measure “up” twice in the same direction. What is the second result? ¦ Up ¦ Down ¦ Either, half and half ¦ The first result has set the state.
+What does measuring left–right do to a known up–down spin? ¦ Erases it ¦ Doubles it ¦ Nothing ¦ The two cannot both be definite.
+
+A particle tunnels through a barrier. What happens to its energy? ¦ It stays the same ¦ It is used up ¦ It doubles ¦ Only the chance of getting through is small.
+What tunnels out in alpha decay? ¦ Two protons and two neutrons ¦ One electron ¦ A photon ¦ The package leaves the nucleus without climbing its wall.
+Why can the Sun shine at “only” 15 million degrees? ¦ Protons tunnel through their repulsion ¦ It is on fire ¦ It reflects other stars ¦ Without tunnelling, fusion would be far too rare.
+Could you walk through a wall by tunnelling? ¦ The chance is zero for all practical purposes ¦ Yes, if you are quick ¦ Yes, with practice ¦ You are far too heavy, and the wall is far too thick.
+
+What did Einstein call “spooky action at a distance”? ¦ Entanglement ¦ Gravity ¦ Magnetism ¦ He hoped for a simpler explanation.
+Whose test showed that hidden local answers do not work? ¦ John Bell’s ¦ Isaac Newton’s ¦ Marie Curie’s ¦ Experiments break his limit, and the 2022 Nobel Prize honoured that work.
+Entangled spins are always opposite. One is up. The other is? ¦ Down ¦ Up ¦ Undecided ¦ Along the same direction, that is certain.
+What can entanglement help two people share? ¦ A secret key ¦ A faster-than-light call ¦ Their thoughts ¦ And they notice if someone listens in.
+
+What does the L in “laser” stand for? ¦ Light ¦ Long ¦ Line ¦ Light amplification by stimulated emission of radiation.
+What must be true in a laser? ¦ More atoms are up than down ¦ All atoms are at rest ¦ The gas is frozen ¦ Only then does the light grow instead of fading.
+Which LED colour needs the biggest gap? ¦ Blue ¦ Red ¦ Green ¦ Blue photons carry the most energy of the three.
+What is silicon? ¦ A semiconductor ¦ A metal like copper ¦ A gas ¦ Its small gap lets us switch it on and off.
+
+What is a transistor? ¦ A tiny switch ¦ A tiny battery ¦ A tiny lamp ¦ A small voltage turns a current on or off.
+What is a “hole” in a semiconductor? ¦ A missing electron ¦ A drilled gap ¦ A broken atom ¦ It moves like a positive charge.
+Which part of your body’s atoms does MRI use? ¦ The nuclei of hydrogen ¦ The electrons of iron ¦ The carbon bonds ¦ They have spin and act like small magnets.
+Does MRI use X-rays? ¦ No, radio waves ¦ Yes ¦ Only for bones ¦ Its photons are far too weak to break molecules.
+
+You read out a qubit. What do you get? ¦ 0 or 1 ¦ Both at once ¦ A colour ¦ A measurement gives one definite result.
+How many amplitudes describe 3 qubits? ¦ 8 ¦ 3 ¦ 6 ¦ Every new qubit doubles the number.
+Will quantum computers speed up everything? ¦ No, only certain problems ¦ Yes ¦ Only games ¦ Interference helps only when the problem has the right structure.
+Why are qubits so hard to build? ¦ Any contact leaves a record and spoils them ¦ They are too heavy ¦ They need sunlight ¦ That is why they are kept cold and well shielded.
+
+What makes atoms such good clocks? ¦ All atoms of one kind are identical ¦ They are heavy ¦ They tick loudly ¦ Every caesium atom absorbs exactly the same frequency.
+What does GPS depend on? ¦ Atomic clocks ¦ Compasses ¦ Telescopes ¦ An error of a millionth of a second means about 300 metres.
+Someone listens in on a quantum key. What gives them away? ¦ Mistakes in the key ¦ A loud noise ¦ A slower connection ¦ Measuring in the wrong direction disturbs the photons.
+Which constant appears in nearly every quantum formula? ¦ Planck’s constant, h ¦ The number π only ¦ The speed of sound ¦ It is tiny, which is why daily life looks smooth.
+`.trim().split('\n').filter(Boolean).map((line, i) => {
+  const [question, right, a, b, why] = line.split(' ¦ ');
+  const place = i % 3;
+  const options = [a, b];
+  options.splice(place, 0, right);
+  return [question, options, place, why];
+}));
 
 const Daily = (() => {
   const card = document.querySelector('#daily-card');

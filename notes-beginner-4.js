@@ -491,8 +491,8 @@ At the end you measure, and the right answer comes out with a high probability. 
 * It helps with certain problems, not with all.
 ? Why is it not enough to put all possible answers into a superposition? ¦ A measurement would give just one of them at random. Interference is needed to make the right answer likely.
 
-## 8.5 | Clocks and sensors
-~ Atomic clocks count the frequency of light or microwaves absorbed by atoms. They run the timing behind GPS.
+## 8.5 and 8.6 | Clocks, sensors and secret keys
+~ Atomic clocks run the timing behind GPS, and single photons can help two people agree on a secret key.
 Every clock needs something that repeats regularly. An old clock uses a pendulum. A wristwatch uses a small crystal. Both have a problem: no two are exactly alike, and they change with temperature and age.
 **Atoms** are different. Every caesium atom in the universe is exactly the same as every other one. It has the same levels and the same gap. So it absorbs exactly the same frequency:
 = f = {E_{upper} − E_{lower}|h}
@@ -501,9 +501,15 @@ The best atomic clocks would be wrong by less than one second in the whole age o
 Who needs such accuracy? You do. Your phone finds its place with **GPS**. Each satellite carries atomic clocks and sends the time. Your phone compares how long the signals took. Light travels 30 cm in a billionth of a second. So an error of only a millionth of a second would put you **300 metres** away from where you are.
 + How far does light travel in a millionth of a second? ¦ distance = speed × time ¦ (3 × 10⁸) × 10⁻⁶ = 300 m
 The same idea makes other **quantum sensors**. Atoms and spins react to tiny changes around them, so they can measure weak magnetic fields, such as those of the brain, or small changes in gravity.
+**Secret keys.** To send a secret message, two people first need a shared **key**, a long random list of 0s and 1s that nobody else knows. **Quantum key distribution** makes one with single photons. In the best-known method, called **BB84**, it works like this:
+- Alice sends photons. For each one she picks a bit, and one of two **directions** to write it in, at random.
+- Bob measures each photon in one of the same two directions, also at random.
+- They tell each other publicly **which directions** they used, but not the results. They keep only the cases where the directions were the same. There, the results agree.
+What if someone listens in? You know the answer from Day 22. Measuring in the wrong direction erases what was there. So a listener leaves **mistakes** behind. Alice and Bob compare a few of their bits, and if there are too many mistakes, they throw the key away. They must also make sure, in the ordinary way, that they are really talking to each other.
 That was the last new lecture. You started with powers of ten, and now you can explain lasers, MRI and qubits. Tomorrow we look back at everything.
 * Atoms of one kind are all identical, so they make perfect clocks.
 * GPS depends on atomic clocks.
+* Anyone who listens in on a quantum key leaves mistakes behind.
 ? Why are atoms better for a clock than a pendulum? ¦ All atoms of one kind are exactly the same and never wear out, so they always give the same frequency.
 
 # Revision

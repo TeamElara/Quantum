@@ -6,3 +6,4 @@ dist/
 supabase/.temp/
 supabase/seed.sql
 debug.log
+supabase/functions/qubit/knowledge.json

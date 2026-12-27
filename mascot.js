@@ -17,11 +17,12 @@
   host.setAttribute('aria-label', 'Qubit, course helper');
   host.innerHTML = `
     <section class="chat" id="chat" role="dialog" aria-label="Chat with Qubit" hidden>
-      <header><strong>Qubit</strong><span>Helps you pick a course</span><button type="button" class="chat-close" aria-label="Close chat"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg></button></header>
+      <header><strong>Qubit</strong><span id="chat-about">Helps you pick a course</span><button type="button" class="chat-close" aria-label="Close chat"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg></button></header>
       <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
-      <form class="chat-say" id="chat-say"><label class="sr-only" for="chat-text">Ask Qubit</label><input id="chat-text" autocomplete="off" maxlength="160" placeholder="Or type a question"><button type="submit" aria-label="Send"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.500 8 3l4.500 4.500"/></svg></button></form>
+      <form class="chat-say" id="chat-say"><label class="sr-only" for="chat-text">Ask Qubit</label><input id="chat-text" autocomplete="off" maxlength="600" placeholder="Or type a question"><button type="submit" aria-label="Send"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.500 8 3l4.500 4.500"/></svg></button></form>
+      <p class="chat-small" id="chat-small" hidden>Answers are written by an AI, Claude, and can be wrong.</p>
     </section>
-    <button type="button" class="cat" id="cat" aria-expanded="false" aria-controls="chat"><canvas width="400" height="400" aria-hidden="true"></canvas><span class="sr-only">Ask Qubit which course to take</span></button>
+    <button type="button" class="cat" id="cat" aria-expanded="false" aria-controls="chat"><canvas width="400" height="400" aria-hidden="true"></canvas><span class="sr-only">Ask Qubit</span></button>
     <p class="cat-hint" id="cat-hint" hidden>Not sure where to start?</p>`;
   document.body.append(host);
   const chat = host.querySelector('#chat');
@@ -208,6 +209,10 @@
   let whereV = 0;
   let away = 0;                 // tucked below the edge while it would cover the first buttons on a phone
   let perch = 0;                // on a course page Qubit sits on the edge of the open part, not over it
+  let inTheWay = false;
+  let lookAt = 0;
+  const PEEK = 0.74;            // how far down the cat goes then
+  const WORDS = 'a, button, h1, h2, h3, h4, p, li, td, th, input, dd, dt, summary, label, figcaption, svg, canvas:not(#universe), .box, .formula';
   let last = 0;
   let raf = 0;
   const CAT = 200;              // CSS size when sitting on the chat
@@ -251,10 +256,18 @@
     where += whereV * dt;
     s.peek = clamp((where - 0.45) / 0.4);
     // and while the question box is up, so that there is one thing to look at
-    const tuck = !open && (root.classList.contains('asking') || window.innerWidth < 820 && document.body.dataset.view === 'home' && document.querySelector('#how').getBoundingClientRect().top > window.innerHeight * 0.7);
-    away = near(away, tuck ? 1 : 0, 6, dt);
+    const tuck = !open && (inLecture() || root.classList.contains('asking') || window.innerWidth < 820 && document.body.dataset.view === 'home' && document.querySelector('#how').getBoundingClientRect().top > window.innerHeight * 0.7);
+    if (t > lookAt) { lookAt = t + 0.25; inTheWay = !open && perch < 0.5 && covers(); }
+    away = near(away, tuck ? 1 : inTheWay ? PEEK : 0, 6, dt);
     perch = near(perch, ledge() ? 1 : 0, 7, dt);
     settle();
+  }
+
+  // Is there something to read or press where Qubit sits? Then only the ears stay up.
+  function covers() {
+    const size = CAT * (window.innerWidth < 820 ? 0.46 : 0.62);
+    const spots = [0.2, 0.5, 0.8].flatMap((x) => [0.12, 0.35, 0.6, 0.85].map((y) => [window.innerWidth - 10 - size * x, window.innerHeight - size * y]));
+    return spots.some(([x, y]) => document.elementsFromPoint(x, y).some((el) => !host.contains(el) && el.matches(WORDS)));
   }
 
   function ledge() {
@@ -288,15 +301,16 @@
     last = now;
     step(dt);
     const moving = Math.abs(whereV) > 0.01 || where > 0.5;
-    paint?.(s, Math.round(CAT * Math.min(window.devicePixelRatio || 1, 2) * (moving ? 1.25 : 0.95)));
+    if (away < 0.98) paint?.(s, Math.round(CAT * Math.min(window.devicePixelRatio || 1, 2) * (moving ? 1.25 : 0.95)));
     raf = requestAnimationFrame(frame);
   }
   function run() { if (!raf && !calm.matches) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   // Without motion the cat holds one pose and simply changes places
-  function pose() { if (!calm.matches) return; s.lid = 0; where = open ? 1 : 0; perch = ledge() ? 1 : 0; s.peek = where; s.happy = mood === 'happy' ? 1 : 0; s.mix = pick ? 1 : 0; if (pick) s.iris = [...COLOURS[pick]]; settle(); paint?.(s, 400); }
+  function pose() { if (!calm.matches) return; s.lid = 0; where = open ? 1 : 0; perch = ledge() ? 1 : 0; away = open || perch ? 0 : inLecture() ? 1 : covers() ? PEEK : 0; s.peek = where; s.happy = mood === 'happy' ? 1 : 0; s.mix = pick ? 1 : 0; if (pick) s.iris = [...COLOURS[pick]]; settle(); paint?.(s, 400); }
 
   window.addEventListener('pointermove', (event) => { pointer = [event.clientX, event.clientY]; stirred = s.time; if (mood === 'sleep') { feel('idle'); jump(0.4); } }, { passive: true });
   window.addEventListener('resize', () => { settle(); pose(); });
+  window.addEventListener('scroll', () => { if (calm.matches) pose(); }, { passive: true });
   document.addEventListener('visibilitychange', run);
 
   /* ---------- Conversation ---------- */
@@ -369,7 +383,52 @@
     const { say: text, ask } = STEPS[to];
     if (await say(text)) offer(ask);
   }
-  // A few plain words are enough to point a typed question the right way
+  /* A typed question goes to Qubit's server, which looks it up in the lectures */
+  const talk = [];              // what was said, so that "why?" makes sense
+  let asking = null;
+  async function think(text) {
+    turn++;
+    const mine = turn;
+    asking?.abort();
+    asking = new AbortController();
+    for (const old of log.querySelectorAll('.choices')) old.remove();
+    feel('think');
+    const line = add('from-cat typing', '<i></i><i></i><i></i>');
+    const follow = () => log.scrollHeight - log.scrollTop - log.clientHeight < 90;
+    talk.push({ role: 'user', content: text });
+    try {
+      const { answer: said, left } = await Qubit.ask(talk.slice(-11), (soFar) => {
+        if (mine !== turn) return;
+        const stay = follow();
+        line.className = 'bubble from-cat said';
+        line.innerHTML = Qubit.markup(soFar);
+        if (stay) log.scrollTop = log.scrollHeight;
+      }, asking.signal);
+      if (mine !== turn) return;
+      talk.push({ role: 'assistant', content: said });
+      if (left !== undefined && left <= 5) add('chat-left', left ? `${left} ${left === 1 ? 'question' : 'questions'} left today` : 'That was the last question for today');
+      feel('idle');
+      jump(0.35);
+      pose();
+    } catch (error) {
+      talk.pop();
+      if (error.name === 'AbortError' || mine !== turn) { line.remove(); return; }
+      if (!error.known && line.classList.contains('typing')) { line.remove(); await answer(text); return; }
+      line.className = 'bubble from-cat';
+      line.innerHTML = `<p>${escaped(error.known ? error.message : 'I lost the connection. Please ask me again.')}</p>`;
+      feel('idle');
+      pose();
+    }
+  }
+  function introduce() {
+    const able = Qubit.ready();
+    host.querySelector('#chat-about').textContent = able ? 'Ask me anything about the course' : 'Helps you pick a course';
+    host.querySelector('#chat-text').placeholder = able ? 'Ask about any idea' : 'Or type a question';
+    host.querySelector('#chat-small').hidden = !able;
+  }
+  window.addEventListener('profilechange', () => { talk.length = 0; asking?.abort(); introduce(); });
+
+  // Without the server, a few plain words are enough to point a typed question the right way
   async function answer(text) {
     const q = text.toLowerCase();
     turn++;
@@ -386,7 +445,13 @@
     if (/matri|linear algebra|complex/.test(q)) return go('pick:intermediate:maths');
     if (/operator|spin|perturb/.test(q)) return go('pick:advanced:deep');
     if (/which|course|recommend|suggest|level|take/.test(q)) return go('level');
-    if (await say('I only know about picking a course, but I’m very good at that. Which of these is you?')) offer([['Which course should I take?', 'level'], ['I’m preparing for something', 'goal']]);
+    if (await say(cloud && !activeName ? 'Sign in, and I can answer questions about the lectures too. Until then I’m very good at picking a course. Which of these is you?' : 'Right now I can only help with picking a course, but I’m very good at that. Which of these is you?')) offer([['Which course should I take?', 'level'], ['I’m preparing for something', 'goal']]);
+  }
+
+  // Inside a lecture nobody needs help choosing a course
+  async function greet() {
+    turn++;
+    if (await say('Stuck on something in this lecture? Ask me in your own words.')) host.querySelector('#chat-text').focus({ preventScroll: true });
   }
 
   function toggle(to = !open) {
@@ -397,15 +462,16 @@
     try { sessionStorage.setItem('quantum-in-four:hint', 'seen'); } catch { /* It may show once more. */ }
     cat.setAttribute('aria-expanded', String(open));
     if (open) {
+      introduce();
       chat.hidden = false;
       requestAnimationFrame(() => chat.classList.add('on'));
       feel('idle');
-      if (!log.children.length) go('start');
+      if (!log.children.length) { if (document.body.dataset.view === 'daily') greet(); else go('start'); }
       else log.querySelector('.choices button')?.focus({ preventScroll: true });
     } else {
       chat.classList.remove('on');
       setTimeout(() => { if (!open) chat.hidden = true; }, calm.matches ? 0 : 420);
-      cat.focus({ preventScroll: true });
+      (inLecture() ? document.querySelector('#ask-qubit') : cat)?.focus({ preventScroll: true });
     }
     pose();
     run();
@@ -425,13 +491,17 @@
     if (!text) return;
     field.value = '';
     add('from-me', escaped(text));
-    answer(text);
+    if (Qubit.ready()) think(text); else answer(text);
   });
   host.addEventListener('keydown', (event) => { if (event.key === 'Escape' && open) { event.stopPropagation(); toggle(false); } });
 
-  // Qubit stays out of the way while someone is in a lecture or paying
+  // Qubit stays out of the way while someone is paying or doing a practice lecture. Beside a
+  // written lecture the cat hides, and the button "Ask Qubit" there calls it.
+  const inLecture = () => document.body.dataset.view === 'daily';
+  document.addEventListener('click', (event) => { if (event.target.closest('#ask-qubit')) toggle(true); });
   function place() {
-    const busy = ['daily', 'enrol'].includes(document.body.dataset.view);
+    const busy = document.body.dataset.view === 'enrol' || (inLecture() && !document.querySelector('#ask-qubit'));
+    cat.tabIndex = inLecture() ? -1 : 0;
     if (busy && open) toggle(false);
     host.hidden = busy;
     if (!busy) { settle(); run(); pose(); }
@@ -442,6 +512,7 @@
   try { shown = sessionStorage.getItem('quantum-in-four:hint') === 'seen'; } catch { /* Show it. */ }
   // The hint waits for a spot where it covers nothing: never over words or buttons
   const clear = () => {
+    if (inLecture()) return false;
     if (document.body.dataset.view === 'track' && ledge()) return false;
     if (root.classList.contains('in-film') && !(window.innerWidth >= 820 && window.scrollY < window.innerHeight * 0.4 && document.body.dataset.view === 'home')) return false;
     // nothing to read or press may be underneath

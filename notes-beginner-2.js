@@ -245,24 +245,27 @@ You will meet this kind of trade again in Chapter 5, where it becomes one of the
 * The set-up of the experiment decides which side you see.
 ? Can one experiment show the full path of every electron and the full interference pattern? ¦ No. The two are complementary. More of one always means less of the other.
 
-## 3.5 | Putting it together
-~ “Wave” and “particle” are two everyday pictures. Quantum theory gives the correct prediction for every experiment.
-Let us take a breath and look back at this chapter. It is the first really quantum one, and it is normal if it feels strange.
-| Idea | What you learned
-| Interference | Waves add with their signs, so they can cancel
-| Matter waves | λ = h/p, for everything
-| Double slit | Single dots build up a wave pattern
-| Which slit | Any record of the path removes the stripes
-| Complementarity | Path and stripes cannot both be complete
-People sometimes say, “An electron is a wave **and** a particle.” Others say, “It is sometimes a wave and sometimes a particle.” Both are fine as quick descriptions, but both can mislead you. The electron does not change from one thing to another. It is always the same quantum object. What changes is the **question that the experiment asks**.
-Here is a good way to say it:
-- While it travels undisturbed, use a **wave** to work out the chances.
-- When it is detected, you find **one whole particle** at one place.
-The best thing about quantum theory is that you do not have to choose the picture by feeling. The theory gives rules, and the rules give the correct prediction for **every** arrangement. From tomorrow, you will learn them.
-+ A classmate says, “Electrons in the double slit act like waves, so we should see a smooth glow on the screen from one electron.” What is wrong? ¦ One electron gives only one dot ¦ The wave gives the probability of where the dot appears ¦ The smooth stripes appear only after many dots
-* A quantum object is neither a wave nor a particle in the everyday sense.
-* Wave for the chances, particle for the detection.
-? Finish the sentence: one electron makes one … , and many electrons make … ¦ One electron makes one dot, and many electrons make an interference pattern.
+## 3.6 | Where the stripes fall
+~ Bright stripes appear where the two paths differ by a whole number of wavelengths, so you can calculate exactly where they are.
+You know **why** there are stripes. Now you can work out **where** they are. We need three lengths:
+- d, the distance between the two slits
+- D, the distance from the slits to the screen
+- λ, the wavelength
+The rule comes from Day 8. A point is bright if one path is longer than the other by 0, 1, 2, 3, … whole wavelengths. In the middle both paths are equal, so there is always a bright stripe there. Move to the side, and one path gets longer. When the difference reaches one full wavelength, you meet the next bright stripe.
+@ doubleslit
+If the screen is far away compared with the distance between the slits, this gives a very simple result:
+= distance between stripes = {λ D|d}
+Read it slowly, because every part makes sense:
+- A **longer wavelength** puts the stripes further apart. Red light makes wider stripes than blue.
+- A **screen further away** gives the pattern more room to spread.
+- **Slits closer together** put the stripes further apart. This one surprises people.
++ Light of 500 nm falls on two slits 0.1 mm apart. The screen is 2 m away. How far apart are the stripes? ¦ Change the units: λ = 5 × 10⁻⁷ m, and d = 1 × 10⁻⁴ m ¦ λ D ÷ d = (5 × 10⁻⁷ × 2) ÷ (1 × 10⁻⁴) ¦ = 0.01 m, or 1 cm. You can see that with your own eyes
+The formula also works backwards. Measure the stripes, and you can calculate the wavelength. This is how the wavelength of electrons was checked. For crystals there is a very similar rule, called **Bragg’s law**. It uses the distance between the layers of atoms.
+**Chapter 3 in short:** waves can cancel, everything has a wavelength λ = h/p, single dots build up a wave pattern, and any record of the path removes the stripes. An electron is neither a small ball nor a water wave. Use a wave to work out the chances, and expect one whole particle when it is detected.
+! Thinking that slits further apart give wider stripes. It is the other way round, because d is at the bottom.
+* Stripe distance = λD/d.
+* Longer wavelength or closer slits: wider stripes.
+? You replace red light by blue light in the same double-slit experiment. What happens to the stripes? ¦ They move closer together, because blue light has a shorter wavelength.
 
 # The quantum state
 ## 4.1 | What a state is

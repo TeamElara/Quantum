@@ -14,14 +14,14 @@
     course, number: i + 1, title: topic.title.replace(/^Month-end/, 'Final'), name: plain(topic.title),
     parts: topic.lectures.map((lecture, i) => ({ number: i + 1, title: lecture.title, text: lecture.reading, name: plain(lecture.title), body: plain(lecture.text ?? lecture.reading ?? '') })),
   })));
-  const notesIndex = courses.flatMap(course => chapterPlan[course.id].flatMap((chapter, i) =>
+  const notesIndex = courses.filter(course => !hasNotes(course.id)).flatMap(course => chapterPlan[course.id].flatMap((chapter, i) =>
     chapter.topics.map(({ title }, j) => ({ course, title, chapter: i + 1, topic: j + 1, name: plain(title) }))));
   // The questions people ask most, each sent to the lecture that answers it: course, topic, lecture
   const KNOWN = [
     [/\bcat\b/, 'beginner', 13, 4], [/superposition/, 'beginner', 13, 1], [/double slit|two slit|youngs/, 'beginner', 10, 2], [/tunnel/, 'beginner', 23, 1],
     [/stern|gerlach/, 'beginner', 22, 1], [/^spin$|electrons? spin/, 'beginner', 22, 2], [/spooky|\bepr\b/, 'beginner', 25, 1], [/\bbells?\b/, 'beginner', 25, 3], [/entangle/, 'beginner', 24, 3],
     [/quantum comput/, 'beginner', 28, 3], [/qubit/, 'beginner', 28, 2], [/uncertainty|heisenbergs?$/, 'beginner', 16, 3], [/photoelectric/, 'beginner', 6, 1],
-    [/duality|wave particle/, 'beginner', 11, 4], [/broglie|matter wave/, 'beginner', 9, 1], [/^photons?$/, 'beginner', 6, 2], [/^light$/, 'beginner', 3, 4],
+    [/duality|wave particle/, 'beginner', 11, 3], [/broglie|matter wave/, 'beginner', 9, 1], [/^photons?$/, 'beginner', 6, 2], [/^light$/, 'beginner', 3, 4],
     [/schrodingers? (wave )?equation|^schrodingers?$/, 'intermediate', 10, 1], [/wave ?function|^psi$|^ψ$/, 'beginner', 12, 2], [/born rule/, 'beginner', 14, 1],
     [/^atoms?$/, 'beginner', 4, 1], [/hydrogen|bohr/, 'beginner', 7, 4], [/energy levels?/, 'beginner', 19, 3], [/orbital/, 'beginner', 20, 4], [/collapse|^measurements?$/, 'beginner', 15, 2], [/observer/, 'beginner', 11, 2],
     [/^perturbation/, 'advanced', 10, 1], [/exclusion|pauli/, 'beginner', 21, 3], [/decoherence/, 'advanced', 9, 1], [/laser/, 'beginner', 26, 2], [/\bleds?\b/, 'beginner', 26, 3],

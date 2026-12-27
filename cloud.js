@@ -214,6 +214,18 @@ async function loadContent(course, resource) {
   return data.payload;
 }
 
+// Qubit's server checks who is asking, so the learner's session goes with the question
+async function askQubit(body, signal) {
+  const { data } = await client.auth.getSession();
+  if (!data.session) throw new Error('Sign in to ask Qubit.');
+  return fetch(new URL('/functions/v1/qubit', config.url), {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${data.session.access_token}`, apikey: config.key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+}
+
 function markComplete(course, position, task) {
   if (!user) return;
   const row = { user_id: user.id, course_id: course, position: Number(position), task };
@@ -231,7 +243,7 @@ globalThis.QuantumCloud = {
   get loading() { return loading; },
   get accountError() { return accountError; },
   get writeError() { return writeError; },
-  start, signIn, signInWithEmail, completeSignIn, signOut, enrollBeginner, syncAccount, loadContent, markComplete,
+  start, signIn, signInWithEmail, completeSignIn, signOut, enrollBeginner, syncAccount, loadContent, markComplete, askQubit,
   isEnrolled: course => enrollments.has(course),
   completed: (course, position, task) => progress.has(activityKey({ course_id: course, position: Number(position), task })),
   content: (course, resource) => contentCache.get(contentKey(course, resource)),

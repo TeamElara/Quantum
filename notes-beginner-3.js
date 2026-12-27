@@ -3,25 +3,26 @@
 // Beginner notes, Days 15 to 21. The marks used here are explained in notes.js.
 addNotes('beginner', String.raw`
 # Measurement
-## 4.4 | The stripes, explained with amplitudes
-~ Bright stripes are places where the two amplitudes add. Dark stripes are places where they cancel.
-You now have every tool to explain the double-slit experiment with numbers. Pick one spot on the screen. An electron can reach it in two ways:
-- through the left slit, with amplitude a₁
-- through the right slit, with amplitude a₂
-Nothing records which way it went, so we add first and then square: P = |a₁ + a₂|².
-**The middle of the screen.** Both paths are equally long. The two parts of the wave arrive in phase, so both amplitudes have the same sign. They add up, and the probability is high. There is a **bright stripe**.
-**A little to the side.** One path is now half a wavelength longer. The two parts arrive out of phase, so one amplitude is positive and the other is negative. They cancel, and the probability is zero. There is a **dark stripe**.
-**A little further.** Now the difference is one whole wavelength. They are in phase again, and there is another bright stripe. And so on.
-| Place | Amplitudes | Sum | Relative chance
-| Middle | +0.5 and +0.5 | 1 | 1
-| First dark stripe | +0.5 and −0.5 | 0 | 0
-| Next bright stripe | +0.5 and +0.5 | 1 | 1
-(These chances compare one place with another. They are not the chance of landing at one exact point.)
-Now put a detector at the slits. A record exists, so we square first and add afterwards: 0.25 + 0.25 = 0.5, **everywhere**. No bright, no dark. The stripes are gone.
-Look at what just happened. One rule, “add amplitudes if nothing records the way”, explained the whole of Chapter 3.
-* Same sign: bright. Opposite sign: dark.
-* With a record, the chance is the same everywhere: no stripes.
-? At a dark stripe, do the electrons through the left and right slit crash into each other? ¦ No. Even single electrons avoid it. The two amplitudes for the same electron cancel.
+## 4.7 | Drawing amplitudes as arrows
+~ Draw an amplitude as an arrow. To add two amplitudes, put the arrows head to tail. To get the probability, square the length of the result.
+Plus and minus are only the two extreme cases: exactly in step, and exactly out of step. But two waves can also be a **little** out of step. How do we add amplitudes then? With a very simple picture.
+Draw each amplitude as an **arrow**:
+- The **length** of the arrow is the size of the amplitude.
+- The **direction** of the arrow is its phase, like the hand of a clock.
+To add two amplitudes, put the second arrow where the first one ends. Draw a new arrow from the start to the end. Its length, squared, gives the probability.
+@ arrows
+Take two arrows of the same length a, and turn one of them:
+| Difference in direction | What happens | Length squared
+| 0° | They point the same way and add fully | 4a²
+| 90° | They meet at a right angle | 2a²
+| 180° | They point against each other and cancel | 0
+Now you can explain the whole double-slit pattern. Pick a spot on the screen. An electron can reach it through the left slit, with one arrow, or through the right slit, with the other. In the middle, both paths are equally long, so both arrows point the same way: a **bright stripe**. Move a little to the side. One path becomes longer, so its arrow has turned a bit further, and the sum gets shorter. When the paths differ by half a wavelength, the arrows are opposite: a **dark stripe**. At one full wavelength the arrow has gone once around, and it is bright again. So the stripes fade smoothly into each other, just as in the real experiment.
+And with a detector at the slits? Then a record exists, and we may not join the arrows. We square each one by itself and add: a² + a² = 2a², **everywhere**. No bright, no dark. The stripes are gone.
++ Two arrows have length 0.5 and a difference of 90°. What is the probability? ¦ Squares at a right angle add up: 0.5² + 0.5² = 0.25 + 0.25 ¦ The probability is 0.5, between the bright value 1 and the dark value 0
+* Arrow length = size. Arrow direction = phase.
+* Head to tail, then square the length.
+* With a record, square each arrow first: no stripes.
+? At a dark stripe, do the electrons from the left and right slit crash into each other? ¦ No. Even single electrons avoid it. The two arrows for the same electron point in opposite directions and cancel.
 
 ## 4.5 | What a measurement does
 ~ A measurement gives one definite result, and afterwards the state matches that result.
@@ -69,7 +70,7 @@ Why must you use many copies, and not measure the same system many times? Becaus
 | A state is a superposition | |ψ⟩ = a |A⟩ + b |B⟩
 | Probability is amplitude squared | P(A) = |a|²
 | Something must happen | |a|² + |b|² = 1
-| Two ways, no record | P = |a₁ + a₂|²
+| Two ways, no record | P = |a₁ + a₂|², or arrows head to tail
 | After result A | the state is |A⟩
 These few rules are the core of quantum mechanics. The rest of the course applies them.
 * Expectation value = value × probability, added up.
@@ -499,7 +500,7 @@ Is there a force that pushes the electrons apart? They do repel each other elect
 * One shell: at most 2n² electrons.
 ? How many electrons can the n = 3 shell hold? ¦ 2 × 3² = 18.
 
-## 6.5 | Why the periodic table looks as it does
+## 6.5 and 6.6 | Why the periodic table looks as it does
 ~ Elements in the same column have similar outer electrons, so they behave alike.
 Hang on any classroom wall, and there it is: the periodic table. Chemists put it together in the 1800s by noticing that certain properties repeat. They did not know why. Quantum mechanics gives the reason in two sentences:
 - Electrons fill the orbitals from the lowest energy upwards, with two in each.
@@ -512,8 +513,13 @@ Compare some neighbours:
 | Sodium | 11 | One lone electron | Reacts very easily
 Helium and neon are in the same column. Their outer shells are full, so they are “content” and leave other atoms alone. Lithium and sodium have a single electron outside a full shell. It is easy to lose, so they react strongly. The same pattern of outer electrons gives the same chemistry.
 Now imagine a world **without** the Pauli principle. All the electrons of every atom would drop into 1s. There would be no outer electrons, no different elements with different behaviour, no molecules like the ones we know, and nobody to ask about it.
+**How do we know the right order?** For a long time the table was sorted by weight, and a few elements seemed to sit in the wrong place. In 1913 Henry Moseley settled it with X-rays. When a fast electron knocks out an **inner** electron of a heavy atom, an outer one drops into the gap, and the atom gives off an X-ray photon. It is the same jump as in hydrogen, only much bigger. For a drop from n = 2 to n = 1, Moseley found:
+= E ≈ 10.2 eV × (Z − 1)²
+Z is the number of protons. The −1 is there because the one electron left in the inner shell hides one unit of the charge. Each element fits the formula with its own whole number Z. So the place in the table is not just a label. It counts the protons.
++ Which X-ray energy do you expect for copper, with Z = 29? ¦ Z − 1 = 28, and 28² = 784 ¦ 10.2 × 784 ≈ 8000 eV ¦ The measured value is about 8050 eV
 **Chapter 6 in short:** a confined wave has fixed levels, jumps between levels make light, orbitals replace orbits, and Pauli’s rule builds the periodic table.
 * The outermost electrons decide the chemistry.
 * Same column: similar outer electrons, similar behaviour.
+* X-rays show that the order in the table counts the protons.
 ? Why do lithium and sodium behave alike? ¦ Both have a single electron in their outermost shell.
 `);

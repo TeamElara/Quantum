@@ -308,7 +308,7 @@ In the rest of this chapter we take the puzzles one by one. Each forced scientis
 * Three puzzles: hot objects, light on metals, and atoms.
 ? What did the three failures of classical physics have in common? ¦ They all involved very small energies or very small sizes.
 
-## 2.2 | Why hot things glow
+## 2.2 and 2.6 | Why hot things glow
 ~ Every warm object gives off light, and its colours depend on its temperature.
 Heat a piece of metal. At first it looks the same, though you can feel the heat. Then it glows dull red, then orange, then almost white. Every warm object gives off radiation like this. Your own body does too, but in infrared, which eyes cannot see and thermal cameras can.
 To study this, physicists imagined an ideal object that absorbs all light falling on it and gives off light only because of its temperature. It is called a **blackbody**. A small hole in a hot oven behaves almost like one.
@@ -316,11 +316,17 @@ The measurements showed two clear facts:
 - Hotter objects give off much more light.
 - Hotter objects peak at **shorter wavelengths**. That is why the colour moves from red towards blue. The surface of the Sun, at about 5770 K, peaks near 500 nm.
 (K stands for kelvin, a temperature scale that starts at absolute zero, the coldest possible temperature. 0 °C is about 273 K.)
+Each fact has its own simple law. **Wien’s law** gives the wavelength where the light is strongest. **The Stefan–Boltzmann law** gives the total power from each square metre:
+= λ_{peak} (in nm) = {2,898,000|T (in K)}
+= power ∝ T⁴
+The sign ∝ means “grows in step with”. T⁴ is T × T × T × T, so the power rises extremely fast. Make an object twice as hot, and it gives off 2 × 2 × 2 × 2 = 16 times as much, at half the peak wavelength.
 @ blackbody
++ At which wavelength does the Sun’s surface, at 5770 K, shine most strongly? ¦ λ = 2,898,000 ÷ 5770 ¦ λ ≈ 502 nm, in the green part of visible light
+(Real surfaces give off a little less than an ideal blackbody. The fraction they manage is called their **emissivity**.)
 Now the problem. When classical physics was used to calculate the curve, it matched at long wavelengths. But at short wavelengths it predicted more and more light, **without any limit**. According to the theory, an ordinary warm oven should pour out endless ultraviolet light and X-rays.
 That is clearly nonsense. This failure was later named the **ultraviolet catastrophe**. The theory was not slightly wrong. It was wrong by an infinite amount.
 * All warm objects give off radiation.
-* Hotter means brighter and shorter peak wavelength.
+* Wien: twice as hot, half the peak wavelength. Stefan–Boltzmann: twice as hot, 16 times the power.
 * Classical physics predicted endless ultraviolet light.
 ? Two stars look red and blue. Which one is hotter? ¦ The blue one, because hotter objects peak at shorter wavelengths.
 
@@ -462,7 +468,7 @@ So the lines are a message. If an atom gives off only certain colours, it gives 
 * Classical physics said atoms should collapse.
 ? What do sharp spectral lines suggest about the energy of an electron in an atom? ¦ That it can have only certain values, not any value.
 
-## 2.5 | The Bohr model
+## 2.5 and 2.7 | The Bohr model
 ~ Bohr proposed that the electron in hydrogen has only certain energies, and gives off a photon when it drops between them.
 In 1913 the Danish physicist Niels Bohr made a bold guess. The electron in a hydrogen atom can have **only certain energies**, given by a simple formula:
 = E_{n} = −{13.6 eV|n²},   n = 1, 2, 3, …
@@ -476,8 +482,9 @@ The number n labels the level. Put in some values:
 @ bohr
 When the electron drops from a higher level to a lower one, the atom gives off one photon. The photon carries away exactly the **difference** between the two levels. Only certain differences exist, so only certain colours exist. That is the barcode.
 + What light comes out when hydrogen drops from n = 3 to n = 2? ¦ Energy difference: −1.51 − (−3.40) = 1.89 eV ¦ Wavelength: 1240 ÷ 1.89 ≈ 656 nm ¦ That is red light, and it is exactly the red line seen in hydrogen
+**Can we see the levels without looking at light?** Yes. In 1914 James Franck and Gustav Hertz sent electrons through mercury vapour and slowly raised the voltage that pushed them. The current rose, but at about every 4.9 volts it suddenly dropped. Below 4.9 eV, an electron just bounces off a mercury atom and keeps its energy. At 4.9 eV it can lift the atom to its first higher level, and it is left with almost nothing. The atoms then gave off ultraviolet light of about 254 nm, and 1240 ÷ 254 is indeed 4.9 eV. The atom refuses any smaller amount.
 The model was a great success, but part of it is wrong. Bohr imagined electrons moving on fixed circular tracks. They do not. The energies are right and the tracks are not, and Chapter 6 replaces them with something better.
-* Only certain energies are allowed in an atom.
+* Only certain energies are allowed in an atom. Franck and Hertz showed it with electrons instead of light.
 * Photon energy = higher level − lower level.
 ? How much energy is needed to pull the electron out of hydrogen from its lowest level? ¦ 13.6 eV, to go from −13.6 eV up to zero.
 `);

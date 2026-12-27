@@ -247,7 +247,7 @@ function glance(course) {
     [glanceIcon('<path d="M4.6 18.5a9 9 0 1 1 14.8 0zM12 14l4.2-5"/>'), ...NEEDED[course.id]],
     [glanceIcon('<circle cx="12" cy="7.6" r="3.8"/><path d="M4.5 20.2c.5-4 3.5-6 7.5-6s7 2 7.5 6z"/>'), 'Self-paced', 'Progress at your own speed'],
     [glanceIcon('<circle cx="12" cy="12" r="8.8"/><path d="M12 6.8V12l3.6 2.3"/>'), COURSE_LENGTH, 'Four short lectures a day'],
-    [glanceIcon('<path d="M5.5 3.5h13v17h-13zM8.6 9.2l1.4 1.4 2.4-2.7M8.6 15.2l1.4 1.4 2.4-2.7M14.6 9.8h1M14.6 15.8h1"/>'), 'Weekly tests', 'Four tests and a final self-check'],
+    [glanceIcon('<path d="M5.5 3.5h13v17h-13zM8.6 9.2l1.4 1.4 2.4-2.7M8.6 15.2l1.4 1.4 2.4-2.7M14.6 9.8h1M14.6 15.8h1"/>'), ...(hasQuiz(course.id) ? ['Earn a certificate', 'Pass four tests and a final test'] : ['Weekly tests', 'Four tests and a final self-check'])],
   ];
   return `<section class="shell glance" aria-label="This course at a glance"><ul>${facts.map(([icon, title, line]) => `
     <li>${icon}<div><strong>${title}</strong><p>${line}</p></div></li>`).join('')}</ul></section>`;
@@ -315,7 +315,8 @@ function renderTrack(course, wanted = 0, part = -1) {
         ${PARTS.map(([from, to], index) => `<section class="map-part" role="tabpanel" id="part-${index}" aria-labelledby="step-${index}"${index !== 0 ? ' hidden' : ''}>
           <h2>${partName(index)}<span>${dayRange(from, to)}</span></h2>
           ${index === PARTS.length - 1
-            ? `<ul class="chapter-links"><li><a href="${reviewRoute(course)}"><span><strong>Revision and final self-check</strong></span>${arrowIcon}</a></li></ul>`
+            ? `<ul class="chapter-links"><li><a href="${reviewRoute(course)}"><span><strong>${hasQuiz(id) ? 'Revision' : 'Revision and final self-check'}</strong></span>${arrowIcon}</a></li>
+              ${hasQuiz(id) ? `<li><a href="${finalRoute(course)}"><span><strong>Final test</strong></span>${here ? arrowIcon : lockIcon}</a></li><li><a href="${certificateRoute(course)}"><span><strong>Your certificate</strong></span>${here ? arrowIcon : lockIcon}</a></li>` : ''}</ul>`
             : `<ul class="chapter-links">${chapterRows(from, to)}</ul>`}
           <details class="practice-plan"${wanted >= from && wanted <= to ? ' open' : ''}>
             <summary>${written ? 'Day by day' : 'Daily practice lectures'}</summary>
@@ -336,7 +337,7 @@ function renderTrack(course, wanted = 0, part = -1) {
       <dl class="facts" data-rise style="--n: 1">
         <div><dt>Length</dt><dd>${COURSE_DAYS} days per level</dd></div>
         <div><dt>Chapters</dt><dd>${chapters.length} chapters and four ${written ? '' : 'practice '}lectures a day</dd></div>
-        <div><dt>Tests</dt><dd>Four weekly tests and a final self-check</dd></div>
+        <div><dt>Tests</dt><dd>${hasQuiz(id) ? 'Four weekly tests, a final test and a certificate' : 'Four weekly tests and a final self-check'}</dd></div>
         <div><dt>You need</dt><dd>${course.prerequisites}</dd></div>
         <div><dt>You’ll be able to</dt><dd>${course.outcome}</dd></div>
       </dl>
@@ -361,7 +362,6 @@ function renderSchedule(course) {
     if (hasNotes(id)) return `<li class="schedule-day">
       <p class="schedule-day-label">${topicName(day)}</p>
       <div>
-        ${content}
         <p class="schedule-review-title">${escaped(dayTitle)}</p>
         ${lectureList(course, day)}
       </div>
@@ -408,7 +408,7 @@ function renderSchedule(course) {
       <a class="back-link" href="${courseRoute(course)}">${arrowIcon}Back to ${level}</a>
       <header class="schedule-heading">
         <h1 class="big" tabindex="-1">${level} roadmap</h1>
-        <p>${COURSE_DAYS} days · ${chapters.length} chapters · ${chapters.reduce((total, chapter) => total + chapter.topics.length, 0)} topics · ${practiceCount} ${hasNotes(id) ? '' : 'practice '}lectures</p>
+        <p>${COURSE_DAYS} days · ${chapters.length} chapters · ${hasNotes(id) ? '' : `${chapters.reduce((total, chapter) => total + chapter.topics.length, 0)} topics · `}${practiceCount} ${hasNotes(id) ? '' : 'practice '}lectures</p>
       </header>
       <div class="schedule-layout">
         <nav class="schedule-index" aria-label="Jump within the roadmap">
@@ -432,7 +432,7 @@ function renderSchedule(course) {
                   <ol class="schedule-days" start="${from}">${reviewDays.map(({ title, summary }, day) =>
                     dayRow(from + day, `<p class="schedule-review-title">${title}</p><p>${summary}</p>`)).join('')}</ol>
                 </div>
-                <div class="schedule-test"><a class="ref" href="${reviewRoute(course)}">Open final review${arrowIcon}</a></div>`}
+                <div class="schedule-test"><a class="ref" href="${reviewRoute(course)}">Open final review${arrowIcon}</a>${hasQuiz(id) ? `<a class="ref" href="${finalRoute(course)}">Final test${arrowIcon}</a>` : ''}</div>`}
             </section>`;
           }).join('')}
         </div>
@@ -470,7 +470,7 @@ function renderChapter(course, number, reading) {
     const { start, topics } = topicsForDay(chapter, day);
     return `<section class="chapter-day">
       <div class="note-top"><h2>${topicName(day)}</h2>${written ? pdfLink(id, day) : ''}</div>
-      ${topics.map(({ title }, i) => `
+      ${written ? '' : topics.map(({ title }, i) => `
         <div class="chapter-topic">
           <h3><span>${number}.${start + i + 1}</span> ${escaped(title)}</h3>
           ${notesLink(course, number, start + i + 1, title)}
@@ -559,12 +559,16 @@ function renderReview(course, reading) {
       <section class="chapter-box">
         <h2>${topicName(from)} · Revision</h2>
         <p>Write a brief summary of each chapter from memory. Rework the examples you found hardest, then compare your answers to the chapter solutions.</p>
+        ${hasNotes(id) ? lectureList(course, from) : ''}
         <ul class="review-chapters">${chapters.map((chapter, index) => `
           <li><a class="ref" href="${chapterRoute(course, index + 1)}">Chapter ${index + 1} · ${escaped(chapter.title)}</a></li>`).join('')}</ul>
       </section>
       <section class="chapter-box">
-        <h2>${topicName(to)} · Final self-check</h2>
-        ${here ? `<p>Answer all six questions from memory, then open them to compare your answers.</p><div class="final-check">${selfChecks(questions)}</div>
+        <h2>${topicName(to)} · ${hasQuiz(id) ? 'Final test' : 'Final self-check'}</h2>
+        ${hasNotes(id) ? lectureList(course, to) : ''}
+        ${hasQuiz(id) ? `<p>One test on the whole course. Pass it, the four weekly tests and all the lectures, and you earn a certificate with your name on it.</p>
+        <div class="actions"><a class="btn btn-primary" href="${here ? finalRoute(course) : enrolRoute(course)}">${here ? 'Open the final test' : `Enroll in ${level}`}</a><a class="btn btn-quiet" href="${certificateRoute(course)}">Your certificate</a></div>`
+        : here ? `<p>Answer all six questions from memory, then open them to compare your answers.</p><div class="final-check">${selfChecks(questions)}</div>
         <p class="auto-note" id="review-note" role="status"></p>`
       : `<p>Enroll to unlock the six questions and their answers.</p><div class="actions"><a class="btn btn-primary" href="${enrolRoute(course)}">Enroll in ${level}</a></div>`}
       </section>
@@ -573,7 +577,7 @@ function renderReview(course, reading) {
         <a class="btn btn-primary" href="${roadmapRoute(course, from)}">Back to roadmap${arrowIcon}</a>
       </nav>
     </article>`;
-  if (here) followReview(id, to);
+  if (here && !hasQuiz(id)) followReview(id, to);
 }
 
 function renderLoginGate(course, activity, title) {
@@ -731,7 +735,7 @@ function renderDaily(course, dayNumber, lectureNumber, reading) {
     <div class="player-actions">
       <button type="button" class="btn btn-quiet" id="player-back">Back</button>
       <button type="button" class="btn btn-primary" id="player-next"></button>
-      ${written ? '' : '<span class="key-hint" aria-hidden="true">or press space</span>'}
+      ${written ? '<button type="button" class="btn btn-quiet ask-qubit" id="ask-qubit" aria-label="Ask Qubit about this lecture"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 11V4.5l4.3 2.9h6.4l4.3-2.9V11a7.5 7.5 0 0 1-15 0Z"/><path d="M9 11.2v.6M15 11.2v.6"/></svg><span>Ask Qubit</span></button>' : '<span class="key-hint" aria-hidden="true">or press space</span>'}
     </div>`;
   document.querySelector('#media-toggle')?.addEventListener('click', () => toggleMedia(course.id, dayNumber, lectureNumber));
   if (written) showMediaChoice();
@@ -871,6 +875,8 @@ document.addEventListener('keydown', (event) => {
 });
 
 function renderLesson(course, week, reading) {
+  if (hasQuiz(course.id)) { renderQuiz(course, String(week), reading); return; }
+  views.lesson.className = 'shell lesson-view';
   const lesson = reading ?? course.lessons[week - 1];
   views.lesson.innerHTML = `
     <a class="back-link" href="${courseRoute(course)}">${arrowIcon}Course roadmap</a>
@@ -977,20 +983,24 @@ function showPage(moveFocus = false) {
   const chapter = course && chapterPlan[id][chapterNumber - 1];
   const noteNumber = rawWeek === 'notes' && /^[1-9][0-9]?$/.test(rawLecture) ? Number(rawLecture) : 0;
   const note = chapter?.topics[noteNumber - 1];
+  // The short notes of a topic are part of its written lectures, so old links lead to the chapter
+  if (note && hasNotes(id)) { location.replace(chapterRoute(course, chapterNumber)); return; }
   const review = rawWeek === 'review';
-  const activity = course && (day || week || note);
+  const final = Boolean(course) && hasQuiz(id) && rawWeek === FINAL_TEST;
+  const certificate = Boolean(course) && hasQuiz(id) && rawWeek === 'certificate';
+  const activity = course && (day || week || note || final || certificate);
   const loginRequired = activity && !activeName;
   const enrollmentRequired = activity && (note ? !mayOpen(id, chapterNumber, noteNumber)
     : day ? !mayOpen(id, day, lecture) : !isEnrolled(id));
-  const activityTitle = note?.title ?? (activity && (day ? dailyCourses[id][day - 1].lectures[lecture - 1].title : course.lessons[week - 1].title));
+  const activityTitle = note?.title ?? (activity && (day ? dailyCourses[id][day - 1].lectures[lecture - 1].title : final ? 'Final test' : certificate ? 'Your certificate' : course.lessons[week - 1].title));
   let view = course
     ? (loginRequired ? 'login' : enrollmentRequired || rawWeek === 'enroll' ? 'enrol'
-      : note ? 'notes' : schedule ? 'schedule' : chapter || review ? 'chapter' : day ? 'daily' : week ? 'lesson' : 'track')
+      : note ? 'notes' : schedule ? 'schedule' : chapter || review ? 'chapter' : day ? 'daily' : week || final || certificate ? 'lesson' : 'track')
     : hash === 'lesson' ? 'lab' : 'home';
   const resource = cloud && (
     view === 'notes' ? `topic/${chapterNumber}/${noteNumber}`
     : view === 'daily' ? `${hasNotes(id) ? 'lecture-written' : 'lecture'}/${day}/${lecture}`
-    : view === 'lesson' ? `${hasNotes(id) ? 'weekly-written' : 'weekly'}/${week}`
+    : view === 'lesson' ? certificate ? null : final ? 'final' : `${hasNotes(id) ? 'weekly-written' : 'weekly'}/${week}`
     : view === 'chapter' && isEnrolled(id) ? (review ? 'review' : `chapter/${chapterNumber}`) : null
   );
   const reading = resource ? cloud.content(id, resource) : null;
@@ -1021,9 +1031,13 @@ function showPage(moveFocus = false) {
   }
   if (view === 'notes') renderTopicNotes(course, chapter, chapterNumber, noteNumber, reading);
   if (view === 'login') renderLoginGate(course, note ? `Topic ${chapterNumber}.${noteNumber} notes`
-    : day ? `${topicName(day)} · Lecture ${lecture}` : `Test ${week}`, activityTitle);
+    : day ? `${topicName(day)} · Lecture ${lecture}` : final || certificate ? 'After the last lecture' : `Test ${week}`, activityTitle);
   if (view === 'enrol') renderEnrol(course, Boolean(activity));
-  if (view === 'lesson') renderLesson(course, week, reading);
+  if (view === 'lesson') {
+    if (certificate) renderCertificate(course);
+    else if (final) renderQuiz(course, FINAL_TEST, reading);
+    else renderLesson(course, week, reading);
+  }
   if (view === 'daily') renderDaily(course, day, lecture, reading);
   const title = view === 'daily' || view === 'lesson' || view === 'notes' ? activityTitle : view === 'enrol' ? `Enroll in ${course.level}`
     : view === 'login' ? 'Sign in to continue' : view === 'cloud' ? 'Loading your course'
@@ -1113,7 +1127,7 @@ window.addEventListener('profilechange', () => {
   const lessonFeedback = views.lesson.querySelector('.feedback');
   if (lessonFeedback) {
     lessonFeedback.textContent = '';
-    views.lesson.querySelector('form').reset();
+    views.lesson.querySelector('.lesson-quiz')?.reset();
   }
   refreshProgress();
 });

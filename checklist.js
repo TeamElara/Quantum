@@ -102,9 +102,21 @@ function topicNotesCount(id, chapter) {
   return topics.filter((_, index) => completed(id, progressId, topicNotesTask(index + 1))).length;
 }
 
+// Written lectures are the notes of a chapter, so there the lectures count
+function chapterLectures(id, { first, last }) {
+  const course = courses.find((item) => item.id === id);
+  let done = 0;
+  for (let day = first; day <= last; day++) done += dayProgress(course, day);
+  return { done, total: (last - first + 1) * 4 };
+}
+function chapterReading(id, chapter) {
+  return hasNotes(id) ? chapterLectures(id, chapter) : { done: topicNotesCount(id, chapter), total: chapter.topics.length };
+}
+
 function chapterDone(id, number) {
   const chapter = chapterPlan[id][number - 1];
-  return topicNotesCount(id, chapter) === chapter.topics.length &&
+  const reading = chapterReading(id, chapter);
+  return reading.done === reading.total &&
     mediaKinds.every(([kind]) => mediaDone(id, number, kind) === mediaOf(id, number, kind).length);
 }
 
@@ -205,10 +217,10 @@ function checklistParts(course) {
     const chapters = chapterPlan[id].map((chapter, i) => ({ ...chapter, number: i + 1 })).filter((chapter) => chapter.first >= from && chapter.first <= to);
     if (chapters.length) {
       html += `<h3>Chapters</h3><ul class="check-chapters">${chapters.map(chapter => {
-        const { number, title, topics, first, last } = chapter;
-        const readCount = topicNotesCount(id, chapter);
-        const read = readCount === topics.length;
-        count(read);
+        const { number, title, first, last } = chapter;
+        const reading = chapterReading(id, chapter);
+        const read = reading.done === reading.total;
+        if (!hasNotes(id)) count(read);   // written lectures are counted one by one below
         const media = mediaKinds.map(([kind, name]) => {
           const total = mediaOf(id, number, kind).length;
           const seen = mediaDone(id, number, kind);
@@ -219,7 +231,7 @@ function checklistParts(course) {
           return `<span class="check-cell${seen === total ? ' is-done' : ''}">${checkBox(seen === total)}${name}${total > 1 ? ` ${seen}/${total}` : ''}${checkState(seen === total)}</span>`;
         }).join('');
         return `<li><a href="${chapterRoute(course, number)}"><strong><span>${number}</span>${escaped(title)}</strong>
-          <span class="check-cells"><span class="check-cell${read ? ' is-done' : ''}">${checkBox(read)}Notes ${readCount}/${topics.length}${checkState(read)}</span>${media}</span></a></li>`;
+          <span class="check-cells"><span class="check-cell${read ? ' is-done' : ''}">${checkBox(read)}${hasNotes(id) ? `${reading.done} of ${reading.total} lectures` : `Notes ${reading.done}/${reading.total}`}${checkState(read)}</span>${media}</span></a></li>`;
       }).join('')}</ul>`;
     }
 
@@ -237,7 +249,7 @@ function checklistParts(course) {
 
     const passed = last ? completed(id, to, 'final-review-complete') : completed(id, index + 1, 'quiz');
     count(passed);
-    html += `<a class="check-test" href="${last ? reviewRoute(course) : courseRoute(course, index + 1)}">${checkBox(passed)}<span>${last ? 'Final self-check' : `Test ${index + 1}: ${escaped(course.lessons[index].title)}`}${checkState(passed)}</span></a>`;
+    html += `<a class="check-test" href="${last ? hasQuiz(id) ? finalRoute(course) : reviewRoute(course) : courseRoute(course, index + 1)}">${checkBox(passed)}<span>${last ? hasQuiz(id) ? 'Final test' : 'Final self-check' : `Test ${index + 1}: ${escaped(course.lessons[index].title)}`}${checkState(passed)}</span></a>`;
     return { html, done: tally[0], total: tally[1] };
   });
 }
@@ -256,7 +268,7 @@ function renderChecklist(course) {
   slot.innerHTML = `
     <div class="check-head">
       <h2 class="big" id="checklist-title">Your checklist</h2>
-      <p>${here ? 'It ticks itself. Finish every topic’s notes to complete a chapter’s reading. Videos and practice lectures also tick as you complete them.' : `Everything in the ${course.level} course. Enroll, and it ticks itself as you learn.`}</p>
+      <p>${here ? hasNotes(course.id) ? 'It ticks itself. Read a lecture, then open the answer to its question at the end. Tests tick when you pass them.' : 'It ticks itself. Finish every topic’s notes to complete a chapter’s reading. Videos and practice lectures also tick as you complete them.' : `Everything in the ${course.level} course. Enroll, and it ticks itself as you learn.`}</p>
       <p class="check-total"><strong>${done}</strong> of ${total} done</p>
       <progress max="${total}" value="${done}" aria-label="Course progress"></progress>
     </div>
