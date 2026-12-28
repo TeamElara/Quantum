@@ -13,6 +13,7 @@
   const DROPS = 12;
   const SPEED = 118;          // how fast a ring spreads, in pixels a second
   const LIFE = 6;             // seconds until a ring has faded
+  const GAP = 0.042;          // a thin dark line between the letters and their reflection, as a share of their height
   const drops = Array.from({ length: DROPS }, () => ({ x: 0, z: 0, at: -99, size: 0 }));
   let next = 0;
   let gl = null;
@@ -32,7 +33,7 @@
   void main(){ vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0., 1.); }`;
   const WATER = `#version 300 es
   precision highp float;
-  uniform vec2 size; uniform float ratio, time, tall, sunk, finer; uniform vec4 drops[${DROPS}]; uniform sampler2D name;
+  uniform vec2 size; uniform float ratio, time, tall, sunk, gap, finer; uniform vec4 drops[${DROPS}]; uniform sampler2D name;
   out vec4 color;
   // The surface seen from low above it: the far side, by the letters, is squeezed flat
   vec2 plane(vec2 p){ float s = finer / (.3 + .7 * p.y / size.y); return vec2((p.x - size.x * .5) * s, 420. * s); }
@@ -49,7 +50,7 @@
     return n;
   }
   float letters(vec2 p, float soft){
-    vec2 q = vec2(p.x / size.x, (p.y + sunk) / tall);
+    vec2 q = vec2(p.x / size.x, (p.y - gap + sunk) / tall);
     return q.y > 1. || q.y < 0. ? 0. : textureLod(name, q, soft).r;
   }
   float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -86,7 +87,7 @@
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return false;
     gl.useProgram(program);
-    at = Object.fromEntries(['size', 'ratio', 'time', 'tall', 'sunk', 'finer', 'drops'].map((key) => [key, gl.getUniformLocation(program, key)]));
+    at = Object.fromEntries(['size', 'ratio', 'time', 'tall', 'sunk', 'gap', 'finer', 'drops'].map((key) => [key, gl.getUniformLocation(program, key)]));
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, value);
     return true;
@@ -130,6 +131,7 @@
     gl.uniform2f(at.size, width, height);
     gl.uniform1f(at.ratio, ratio);
     gl.uniform1f(at.tall, tall);
+    gl.uniform1f(at.gap, Math.max(5, tall * GAP));
     finer = Math.min(1.9, Math.max(1, 1000 / width));
     gl.uniform1f(at.finer, finer);
     if (!raf) draw();
