@@ -212,7 +212,7 @@
   let inTheWay = false;
   let lookAt = 0;
   const PEEK = 0.74;            // how far down the cat goes then
-  const WORDS = 'a, button, h1, h2, h3, h4, p, li, td, th, input, dd, dt, summary, label, figcaption, svg, canvas:not(#universe, .foot-sea canvas), .box, .formula';
+  const WORDS = 'a, button, h1, h2, h3, h4, p, li, td, th, input, dd, dt, summary, label, figcaption, svg, canvas:not(#universe), .box, .formula';
   let last = 0;
   let raf = 0;
   const CAT = 200;              // CSS size when sitting on the chat
@@ -256,7 +256,7 @@
     where += whereV * dt;
     s.peek = clamp((where - 0.45) / 0.4);
     // and while the question box is up, so that there is one thing to look at
-    const tuck = !open && (inLecture() || root.classList.contains('asking') || window.innerWidth < 820 && document.body.dataset.view === 'home' && document.querySelector('#how').getBoundingClientRect().top > window.innerHeight * 0.7);
+    const tuck = !open && (inLecture() || overFooter() || root.classList.contains('asking') || window.innerWidth < 820 && document.body.dataset.view === 'home' && document.querySelector('#how').getBoundingClientRect().top > window.innerHeight * 0.7);
     if (t > lookAt) { lookAt = t + 0.25; inTheWay = !open && perch < 0.5 && covers(); }
     away = near(away, tuck ? 1 : inTheWay ? PEEK : 0, 6, dt);
     perch = near(perch, ledge() ? 1 : 0, 7, dt);
@@ -268,6 +268,13 @@
     const size = CAT * (window.innerWidth < 820 ? 0.46 : 0.62);
     const spots = [0.2, 0.5, 0.8].flatMap((x) => [0.12, 0.35, 0.6, 0.85].map((y) => [window.innerWidth - 10 - size * x, window.innerHeight - size * y]));
     return spots.some(([x, y]) => document.elementsFromPoint(x, y).some((el) => !host.contains(el) && el.matches(WORDS)));
+  }
+
+  // The footer stays plain: Qubit leaves before it gets there.
+  const footer = document.querySelector('.footer');
+  function overFooter() {
+    const box = footer.getBoundingClientRect();
+    return box.height > 0 && box.top < window.innerHeight - 20 && !cat.matches(':focus-visible');
   }
 
   function ledge() {
@@ -514,7 +521,7 @@
   try { shown = sessionStorage.getItem('quantum-in-four:hint') === 'seen'; } catch { /* Show it. */ }
   // The hint waits for a spot where it covers nothing: never over words or buttons
   const clear = () => {
-    if (inLecture()) return false;
+    if (inLecture() || overFooter()) return false;
     if (document.body.dataset.view === 'track' && ledge()) return false;
     if (root.classList.contains('in-film') && !(window.innerWidth >= 820 && window.scrollY < window.innerHeight * 0.4 && document.body.dataset.view === 'home')) return false;
     // nothing to read or press may be underneath
