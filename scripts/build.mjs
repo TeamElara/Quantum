@@ -131,12 +131,14 @@ const files = [
   'resources-data.js', 'resources.js', 'sphere.js', 'writing.js', 'person.js', 'universe.js', 'scene.js',
   'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'mascot.js', 'one-month-assets', 'figures.js', 'notes.js',
 ];
-const generatedFiles = ['catalog.js', 'cloud-config.js', 'cloud.js', 'cloud.js.LEGAL.txt', 'media'];
+const hostedFiles = ['admin.html', 'admin.css', 'admin.js', 'watch-analytics.js'];
+const generatedFiles = ['catalog.js', 'cloud-config.js', 'cloud.js', 'cloud.js.LEGAL.txt', 'media', ...hostedFiles];
 const unexpected = (await readdir(dist)).filter(name => !files.includes(name) && !generatedFiles.includes(name));
 if (unexpected.length) throw new Error(`Unexpected files in dist/: ${unexpected.join(', ')}`);
 for (const name of files.filter(name => name !== 'index.html')) {
   await cp(new URL(name, root), new URL(name, dist), { recursive: true });
 }
+for (const name of hostedFiles) await cp(new URL(name, import.meta.url), new URL(name, dist));
 const mediaOutput = new URL('media/', dist);
 await mkdir(mediaOutput, { recursive: true });
 for (const entry of await readdir(mediaOutput, { withFileTypes: true })) {
@@ -155,6 +157,10 @@ html = html.replace('  <script src="profiles.js" defer></script>', [
 html = html.replace('  <script src="chapter-plan.js" defer></script>', [
   '  <script src="chapter-plan.js" defer></script>',
   '  <script src="catalog.js" defer></script>',
+].join('\n'));
+html = html.replace('  <script src="app.js" defer></script>', [
+  '  <script src="app.js" defer></script>',
+  '  <script src="watch-analytics.js" defer></script>',
 ].join('\n'));
 if (privateScripts.some(name => html.includes(`src="${name}"`))) throw new Error('A private content script is still referenced');
 
