@@ -1,0 +1,160 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.097
+Welcome back! We know about probability now.
+
+00:00:03.517 --> 00:00:08.057
+In this video, we learn two numbers that describe many results at once: the
+
+00:00:08.057 --> 00:00:09.510
+average, and the spread.
+
+00:00:11.030 --> 00:00:14.072
+Roll a dice many times, and write down every number.
+
+00:00:14.492 --> 00:00:15.571
+What is the average?
+
+00:00:15.991 --> 00:00:19.683
+You could add up all the results, and divide by the number of rolls.
+
+00:00:20.103 --> 00:00:22.930
+But there is a shortcut, if you know the probabilities.
+
+00:00:24.450 --> 00:00:28.950
+Here is how it works. Take each value, and multiply it by its probability.
+
+00:00:29.370 --> 00:00:32.668
+For a dice, every number has a probability of one sixth.
+
+00:00:33.088 --> 00:00:34.839
+Then, add everything together.
+
+00:00:35.259 --> 00:00:38.358
+We get twenty one sixths. And that is three point five.
+
+00:00:39.878 --> 00:00:42.907
+Now, look at this. The average is three point five.
+
+00:00:43.327 --> 00:00:45.602
+But no dice can ever show three point five!
+
+00:00:46.022 --> 00:00:50.842
+That is fine. An average describes all the results together. It does not
+
+00:00:50.842 --> 00:00:52.649
+describe one single result.
+
+00:00:53.069 --> 00:00:55.404
+The same thing happens in quantum mechanics.
+
+00:00:56.924 --> 00:00:59.259
+But the average does not tell us everything.
+
+00:00:59.679 --> 00:01:03.833
+In group A, three students score forty nine, fifty, and fifty one.
+
+00:01:04.253 --> 00:01:07.281
+In group B, they score zero, fifty, and one hundred.
+
+00:01:07.701 --> 00:01:09.185
+Both averages are fifty!
+
+00:01:09.605 --> 00:01:12.564
+But look at the points. Group B is much more scattered.
+
+00:01:14.084 --> 00:01:18.155
+So, we need a second number. It is called the spread, or the standard
+
+00:01:18.155 --> 00:01:18.745
+deviation.
+
+00:01:19.165 --> 00:01:22.739
+It tells us how far the results typically are from the average.
+
+00:01:23.159 --> 00:01:26.552
+Group A has a small spread. Group B has a large spread.
+
+00:01:28.072 --> 00:01:31.819
+We write the spread with the Greek letter delta. It looks like a small
+
+00:01:31.819 --> 00:01:32.301
+triangle.
+
+00:01:32.721 --> 00:01:35.137
+So delta x means: the spread in x.
+
+00:01:35.557 --> 00:01:39.717
+Remember this symbol! In week three, you will meet the famous uncertainty
+
+00:01:39.717 --> 00:01:40.287
+principle.
+
+00:01:40.707 --> 00:01:42.326
+It is a rule about two spreads.
+
+00:01:43.846 --> 00:01:48.636
+In a game, you win ten points with probability zero point two, and zero points
+
+00:01:48.636 --> 00:01:50.724
+with probability zero point eight.
+
+00:01:51.144 --> 00:01:52.223
+What is the average?
+
+00:01:52.643 --> 00:01:57.255
+Ten times zero point two is two. Zero times zero point eight is zero.
+
+00:01:57.675 --> 00:02:01.332
+Two plus zero is two. So the average is two points per game.
+
+00:02:02.852 --> 00:02:06.767
+In one game, you never get two points! You get ten, or you get zero.
+
+00:02:07.187 --> 00:02:10.443
+But if you play one hundred games, you win about twenty times.
+
+00:02:10.863 --> 00:02:15.178
+That gives about two hundred points. And two hundred points in one hundred
+
+00:02:15.178 --> 00:02:16.927
+games, is two points per game.
+
+00:02:18.447 --> 00:02:22.896
+Here is a common mistake. People think that the average is the result they
+
+00:02:22.896 --> 00:02:23.737
+will get next.
+
+00:02:24.157 --> 00:02:27.582
+But in our game, the average is two, and you can never get two.
+
+00:02:28.002 --> 00:02:31.824
+The average is for many results. It does not tell you the next one.
+
+00:02:33.344 --> 00:02:34.704
+Let's remember two things.
+
+00:02:35.124 --> 00:02:39.784
+One. The average is value times probability, added over all values.
+
+00:02:40.204 --> 00:02:44.739
+Two. The spread tells us how scattered the results are. Its symbol is delta.
+
+00:02:46.259 --> 00:02:49.895
+Your turn! Can the average be a value that you never actually get?
+
+00:02:50.315 --> 00:02:51.670
+Pause the video and think.
+
+00:02:56.090 --> 00:03:00.847
+Yes! The average of a dice is three point five, and no side shows three point
+
+00:03:00.847 --> 00:03:01.156
+five.
+
+00:03:01.576 --> 00:03:05.914
+Excellent! In the next video, we learn to read the symbols of physics. See you
+
+00:03:05.914 --> 00:03:06.248
+there!
