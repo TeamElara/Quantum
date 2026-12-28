@@ -407,7 +407,7 @@ Every video you watch and every message you send goes through billions of these 
 ~ Hydrogen nuclei in your body have spin and act like small magnets. In a strong field, up and down have slightly different energies.
 More than half of your body is water, and every water molecule has two hydrogen atoms. The nucleus of a hydrogen atom is a single proton. And a proton has **spin**, just like an electron. So your body is full of tiny magnets, more than 10²⁷ of them.
 Usually they point in all directions and nothing happens. In a hospital there is a machine that puts them to work: the **MRI scanner**. MRI stands for magnetic resonance imaging.
-The first step is a very strong magnet. A typical one has a field of 3 tesla, about 60,000 times as strong as the field of the Earth. In this field, the two spin states of a proton no longer have the same energy:
+The first step is a very strong magnet. A common type has a field of 3 tesla, about 60,000 times as strong as the field of the Earth. In this field, the two spin states of a proton no longer have the same energy:
 - Along the field: slightly **lower** energy.
 - Against the field: slightly **higher** energy.
 @ mri
@@ -415,7 +415,7 @@ So now there is a gap between two levels. You know what comes next. A photon wit
 = h f = E_{upper} − E_{lower}
 For protons in a field of 3 tesla, the matching frequency is about **128 MHz**. That is a radio wave, a little above the frequencies of FM radio.
 Only the right frequency works. This is called **resonance**. It is like pushing a child on a swing. If you push at the right rhythm, the swing goes higher. If you push at the wrong rhythm, nothing much happens.
-The difference in energy is so small that heat mixes up almost all the spins. Only a few in every million more are in the lower state than in the upper one. But because there are so many protons, this tiny difference is enough to give a clear signal.
+The difference in energy is so small that heat mixes up almost all the spins. Out of every million protons, only about ten more are in the lower state than in the upper one. But because there are so many protons, this tiny difference is enough to give a clear signal.
 * Protons have spin and act like magnets.
 * In a strong field there are two levels, and radio waves match the gap.
 ? Which particles in your body does an MRI scanner mainly use? ¦ The nuclei of hydrogen atoms, which are protons, mostly in water and fat.
@@ -673,7 +673,7 @@ If one of them was difficult, that is useful information. Go back to its lecture
 ## Whole course | Where to go next
 ~ You have finished the Beginner course. Here is what you can do now, and what comes next.
 Think back to Day 1. You learned to write 0.001 as 10⁻³. Today you can explain why atoms are stable, how a laser works, and why entanglement cannot send messages. That is a real achievement.
-**Test yourself.** Take the final self-check. It has six questions from the whole course. Answer them on paper before you open the answers.
+**Test yourself.** Take the final test. It has 25 questions from the whole course, and 70% is enough to pass. If you have also passed the four weekly tests and finished all the lectures, you get a certificate with your name on it.
 **Try the Circuit lab.** Build a circuit with an H gate, which makes an equal superposition. Measure it 100 times and look at the counts. Then add a second H gate and see how the amplitudes interfere, so that you always get the same result.
 **Explain it to someone.** Choose one topic, such as the double slit or tunnelling, and explain it to a friend without formulas. If you can do that, you have really understood it. If you get stuck, you know what to read again.
 **What this course did not cover.** We used pictures and simple algebra. There is much more:
@@ -684,6 +684,6 @@ Think back to Day 1. You learned to write 0.001 as 10⁻³. Today you can explai
 The Intermediate course begins with exactly these things. Before you start it, it helps to be comfortable with basic calculus, simple matrices and complex numbers.
 Quantum mechanics has been tested for about a hundred years, and no experiment has contradicted it so far. And still, people discuss what it tells us about the world. You now know enough to join the conversation.
 * You have finished 120 lectures. Well done.
-* Next: the final self-check, then the Circuit lab.
+* Next: the final test, then the Circuit lab.
 ? What is the one idea that you would tell a friend about this course? ¦ There is no single right answer. A good one is: small things are described by amplitudes, which can cancel, and the squares of the amplitudes give the chances.
 `);

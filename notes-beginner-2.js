@@ -105,7 +105,7 @@ To test de Broglie’s idea you need a slit about 0.1 nm wide. Nobody could make
 In 1927 Clinton Davisson and Lester Germer in the United States fired electrons at a crystal of nickel and measured where they bounced. If electrons were just tiny balls, they would scatter smoothly in all directions. Instead, many electrons came off at **certain angles**, and very few in between. That is an interference pattern. When they used the angles to calculate the wavelength, it matched h/p.
 In the same year, and separately, George Paget Thomson sent electrons through a very thin metal film and saw rings on a photographic plate. X-rays, which are certainly waves, give the same kind of rings.
 @ rings
-There is a lovely twist in the story. George’s father, J. J. Thomson, won a Nobel Prize for discovering the electron as a **particle**. The son won a Nobel Prize for showing that it is a **wave**. Both were right.
+There is a lovely twist in the story. George’s father, J. J. Thomson, had shown that the electron is a **particle**. The son showed that it behaves like a **wave**. Each of them won a Nobel Prize for his experiments, and both were right.
 This is not only a curiosity. Because fast electrons have wavelengths far shorter than light, an **electron microscope** can show details much smaller than any light microscope can.
 * Rows of atoms in a crystal act as very narrow slits.
 * Electrons scattered from crystals make an interference pattern.
@@ -113,7 +113,7 @@ This is not only a curiosity. Because fast electrons have wavelengths far shorte
 ? Why did the experiment use a crystal and not an ordinary slit? ¦ The spacing of atoms in a crystal is about the same as the wavelength of the electrons, so the wave effects show up clearly.
 
 ## 3.2 | How large can it get?
-~ Wave behaviour has been seen in neutrons, atoms and even molecules of about 2,000 atoms.
+~ Wave behaviour has been seen in neutrons, atoms, molecules and even clumps of more than 7,000 atoms.
 Electrons are special in some ways. They are very light, and as far as we know they have no smaller parts. Perhaps only the simplest particles behave like waves?
 Experiments say no. Over the years, interference has been seen with bigger and bigger things:
 | Object | Made of
@@ -122,11 +122,12 @@ Experiments say no. Over the years, interference has been seen with bigger and b
 | Whole atoms | Nucleus and electrons
 | “Buckyballs” | 60 carbon atoms in the shape of a football
 | Large molecules | Up to about 2,000 atoms
-Each molecule goes through the experiment as one whole thing, with one wavelength set by its **total** momentum.
+| Tiny clumps of sodium metal (2026) | More than 7,000 atoms
+Each molecule or clump goes through the experiment as one whole thing, with one wavelength set by its **total** momentum.
 So where is the line between the quantum world and the everyday world? As far as anyone has found, **there is no sharp line**. The rules do not suddenly change at some size. It just becomes harder and harder to see the wave effects, for two reasons:
 - Heavier things have shorter wavelengths, so the stripes get closer together.
 - Bigger things are constantly hit by air and light, and this ruins the pattern. You will see why on Day 11.
-Such experiments are done in a very good vacuum, with slow molecules, so that nothing disturbs them on the way.
+Such experiments are done in a very good vacuum, with slow particles, so that nothing disturbs them on the way.
 ! “Quantum mechanics is only true for tiny things.” As far as we know it is true for everything. We only **notice** it for tiny things.
 * No size limit for wave behaviour has been found.
 * For large objects the effects become too small or too easily disturbed.

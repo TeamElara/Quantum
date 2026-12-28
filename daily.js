@@ -77,7 +77,7 @@ How do noise-cancelling headphones work? ¦ They add a wave that is out of step 
 Does a thrown ball have a wavelength? ¦ Yes, but far too small to notice ¦ No ¦ Yes, about a metre ¦ It is about 10⁻³⁴ m.
 Why can an electron microscope see smaller things than a light microscope? ¦ Fast electrons have a shorter wavelength ¦ Electrons are brighter ¦ It has bigger lenses ¦ Details smaller than the wavelength stay hidden.
 What acted as the tiny slits that first showed electron waves? ¦ Rows of atoms in a crystal ¦ A spider’s web ¦ Two pinholes in paper ¦ The atoms are about one electron wavelength apart.
-What is the largest kind of thing seen to interfere so far? ¦ Molecules of about 2,000 atoms ¦ Single electrons only ¦ Grains of sand ¦ No sharp size limit has been found.
+Which is the biggest of these that has been seen to interfere? ¦ A clump of 7,000 atoms ¦ A single electron ¦ A grain of sand ¦ It was done with sodium in 2026. No sharp size limit has been found.
 
 Fire electrons at two slits one at a time. What builds up? ¦ Stripes ¦ Two heaps ¦ One spot ¦ Each electron interferes with itself.
 Make the slits closer together. What do the stripes do? ¦ Spread apart ¦ Squeeze together ¦ Vanish ¦ The distance between stripes is λD/d.

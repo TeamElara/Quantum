@@ -518,7 +518,7 @@
     if (document.body.dataset.view === 'track' && ledge()) return false;
     if (root.classList.contains('in-film') && !(window.innerWidth >= 820 && window.scrollY < window.innerHeight * 0.4 && document.body.dataset.view === 'home')) return false;
     // nothing to read or press may be underneath
-    return [330, 240, 150, 60].every((right) => [118, 92, 60].every((bottom) => !document.elementsFromPoint(window.innerWidth - right, window.innerHeight - bottom).some((el) => el.matches('a, button, h1, h2, h3, p, input, dd, summary') && !host.contains(el))));
+    return [330, 240, 150, 60].every((right) => [118, 92, 60].every((bottom) => !document.elementsFromPoint(window.innerWidth - right, window.innerHeight - bottom).some((el) => el.matches('a, button, h1, h2, h3, p, input, dd, summary, #daily-card, .footer span') && !host.contains(el))));
   };
   if (!shown) {
     const watch = setInterval(() => {
@@ -528,9 +528,10 @@
       clearInterval(watch);
       hint.hidden = false;
       jump(0.8);
-      const leave = () => { hint.hidden = true; window.removeEventListener('scroll', check); };
+      const leave = () => { hint.hidden = true; window.removeEventListener('scroll', check); window.removeEventListener('click', leave); };
       const check = () => { if (!clear()) leave(); };
       window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('click', leave);      // a click can move things under it, or open a dialog
       setTimeout(leave, 9000);
     }, 800);
   }
