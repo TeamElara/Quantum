@@ -661,31 +661,34 @@ select { height: 46px; padding: 0 12px; border: 1.5px solid #4a4a48; border-radi
 /* Footer */
 .footer { margin-top: clamp(80px, 9vw, 130px); }
 body[data-view='home'] .footer { margin-top: clamp(120px, 15vw, 230px); }
-/* The big ending belongs to the homepage. Other pages get the links only. */
-body:not([data-view='home']) :is(.foot-lead, .foot-doors), body[data-view='home'] .foot-courses { display: none; }
-.foot-lead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 40px; padding-bottom: clamp(48px, 6vw, 90px); }
+/* The big ending belongs to the homepage. Other pages start at the links. */
+body:not([data-view='home']) .foot-lead { display: none; }
+.foot-lead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 40px; padding-bottom: clamp(64px, 8vw, 120px); }
 .foot-lead h2 { font-size: clamp(38px, 5.6vw, 88px); line-height: 1; letter-spacing: -.04em; }
-.foot-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: var(--edge); }
-.foot-doors a { position: relative; display: grid; gap: 4px; padding: 30px 20px 54px 0; border-top: 3px solid var(--level); background: linear-gradient(color-mix(in srgb, var(--level) 17%, transparent), transparent 72%); }
-.foot-doors a + a { padding-left: 24px; }
-.foot-doors a:first-child { padding-left: 24px; }
-.foot-doors strong { font-size: clamp(24px, 2.4vw, 36px); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; transition: translate .5s var(--land); }
-.foot-doors span { color: #c4c4c0; }
-.foot-info { display: flex; flex-wrap: wrap; gap: 40px clamp(40px, 7vw, 120px); padding-block: clamp(40px, 4vw, 60px); }
-body:not([data-view='home']) .foot-info { border-top: 1px solid var(--line); }
-.foot-about { flex: 1 1 260px; }
-.foot-about p { max-width: 25em; text-wrap: balance; margin-top: 12px; color: var(--quiet); font-size: 16px; }
-.foot-about address { margin-top: 32px; font-style: normal; }
-.foot-about address p { margin-top: 0; }
-.foot-about address a { display: inline-block; padding-block: 8px; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-decoration-thickness: 1px; text-underline-offset: 5px; overflow-wrap: anywhere; }
-.foot-info nav { display: grid; align-content: start; justify-items: start; gap: 2px; }
+.foot-info { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); gap: 40px clamp(36px, 6vw, 100px); }
 .foot-info h2 { margin-bottom: 8px; color: var(--quiet); font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 1.4; }
+.foot-info address { font-style: normal; }
+.foot-info address a { display: inline-block; font-size: clamp(22px, 2.5vw, 38px); font-weight: 500; letter-spacing: -.03em; line-height: 1.3; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .3); text-decoration-thickness: 1px; text-underline-offset: .22em; overflow-wrap: anywhere; }
+.foot-info address p { margin-top: 18px; color: var(--quiet); font-size: 16px; }
+.foot-info nav { display: grid; align-content: start; justify-items: start; gap: 2px; }
 .foot-info nav a { padding-block: 6px; }
 .foot-courses a { color: var(--level); }
-.footer-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 40px; padding-block: 28px 38px; }
-.footer-row { position: relative; }
-.footer-row::before { content: ''; position: absolute; inset: 0 var(--edge) auto; border-top: 1px solid var(--line); }
-.footer-row .quiet { font-size: 16px; }
+@media (max-width: 1000px) {
+  .foot-info { grid-template-columns: repeat(3, auto); justify-content: space-between; }
+  .foot-info address { grid-column: 1 / -1; }
+}
+/* The name at the edge of the water. footer.js draws the water and lets the name rise out of it. */
+.foot-sea { position: relative; margin-top: clamp(72px, 9vw, 140px); touch-action: pan-y; }
+.footer .foot-name { display: block; margin-inline: var(--edge); clip-path: inset(-10% -5% 0); }
+.footer .foot-name:hover { opacity: 1; }
+.foot-name svg { display: block; width: 100%; height: auto; overflow: visible; fill: var(--ink); font-weight: 500; }
+.foot-name .two-lines { display: none; }
+.foot-sea canvas { display: none; width: 100%; height: clamp(230px, 21vw, 340px); }
+.has-sea .foot-name svg { translate: 0 var(--sunk, 0); }
+.has-sea .foot-sea canvas { display: block; }
+.footer-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; padding-block: 28px 30px; }
+.has-sea .footer-row { position: absolute; inset: auto 0 0; padding-top: 0; }
+.footer-row .quiet { font-size: 16px; text-wrap: balance; }
 .has-cat .footer-row { padding-right: calc(var(--edge) + 130px); }
 dialog { width: min(440px, calc(100vw - 32px)); padding: 32px; border: 0; border-radius: 16px; background: #1c1c1c; color: var(--ink); }
 dialog::backdrop { background: rgba(0, 0, 0, .72); }
@@ -719,7 +722,6 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .check-chapters a:hover, .check-test:hover, .check-four a:hover { background: var(--raise); }
   .map-tabs button:hover > .step-hint { background: var(--ink); color: #000; }
   .picks button:hover:not(:disabled) { background: #333331; translate: 4px 0; }
-  .foot-doors a:hover strong { translate: 6px 0; }
   .choices button:hover { background: var(--ink); color: #000; }
   .nav-container a:hover, .nav-container button:hover, .footer a:hover, .nav-static a:hover { opacity: .65; }
   .lesson-nav a:hover { color: var(--ink); }
@@ -915,12 +917,12 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .streak ol { gap: 7px; }
   .streak li i { width: 38px; height: 38px; }
   .enrol-view { grid-template-rows: minmax(0, 24svh) minmax(0, 1fr); }
-  .foot-doors { grid-template-columns: 1fr; }
-  .foot-doors a, .foot-doors a + a, .foot-doors a:first-child { padding: 18px 4px 26px; }
   .enrol-view .player-actions .btn { min-width: 0; padding-inline: 14px; }
   .has-cat .footer-row { padding-right: 120px; }
-  .foot-info { padding-bottom: 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
-  .foot-about { grid-column: 1 / -1; }
+  .foot-info { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+  .foot-name .one-line { display: none; }
+  .foot-sea canvas { height: max(330px, 82vw); max-height: 480px; }
+  .foot-name .two-lines { display: block; }
   .foot-courses { grid-row: span 2; }
   .foot-info nav a { padding-block: 10px; }
   .chat { right: 8px; left: 8px; bottom: 8px; width: auto; height: min(560px, calc(100dvh - 170px)); }

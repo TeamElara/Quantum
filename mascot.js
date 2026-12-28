@@ -212,7 +212,7 @@
   let inTheWay = false;
   let lookAt = 0;
   const PEEK = 0.74;            // how far down the cat goes then
-  const WORDS = 'a, button, h1, h2, h3, h4, p, li, td, th, input, dd, dt, summary, label, figcaption, svg, canvas:not(#universe), .box, .formula';
+  const WORDS = 'a, button, h1, h2, h3, h4, p, li, td, th, input, dd, dt, summary, label, figcaption, svg, canvas:not(#universe, .foot-sea canvas), .box, .formula';
   let last = 0;
   let raf = 0;
   const CAT = 200;              // CSS size when sitting on the chat

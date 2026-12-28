@@ -1142,6 +1142,5 @@ window.addEventListener('hashchange', () => {
 });
 
 buildCards();
-for (const spot of document.querySelectorAll('[data-price]')) spot.textContent = `${priceOf(spot.dataset.price)}, ${COURSE_LENGTH}`;
 buildResources('All');
 showPage();
