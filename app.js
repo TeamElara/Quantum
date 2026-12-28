@@ -875,7 +875,8 @@ document.addEventListener('keydown', (event) => {
 });
 
 function renderLesson(course, week, reading) {
-  if (hasQuiz(course.id)) { renderQuiz(course, String(week), reading); return; }
+  // Until the database has the new questions, the hosted site keeps the short check
+  if (hasQuiz(course.id) && (reading?.quiz || quizzes[`${course.id}/${week}`])) { renderQuiz(course, String(week), reading); return; }
   views.lesson.className = 'shell lesson-view';
   const lesson = reading ?? course.lessons[week - 1];
   views.lesson.innerHTML = `

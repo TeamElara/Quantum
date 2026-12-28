@@ -18,7 +18,7 @@ test('daily limits hold for a learner and for the whole site, and learners canno
   try {
     await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth;
       create table auth.users (id uuid primary key); insert into auth.users values ('${first}'), ('${second}'), ('${third}');`);
-    await db.exec(await readFile(new URL('../supabase/migrations/20261228000100_qubit_limits.sql', import.meta.url), 'utf8'));
+    await db.exec(await readFile(new URL('../supabase/migrations/20261228120000_qubit_limits.sql', import.meta.url), 'utf8'));
     const take = async (id, each = 2, all = 5) => (await db.query('select public.take_qubit_question($1, $2, $3) as left', [id, each, all])).rows[0].left;
     await db.exec('set role service_role');
     assert.deepEqual([await take(first), await take(first), await take(first)], [1, 0, -1]);

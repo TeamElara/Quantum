@@ -463,6 +463,7 @@
     cat.setAttribute('aria-expanded', String(open));
     if (open) {
       introduce();
+      if (!Qubit.ready()) Qubit.look();
       chat.hidden = false;
       requestAnimationFrame(() => chat.classList.add('on'));
       feel('idle');
@@ -500,7 +501,7 @@
   const inLecture = () => document.body.dataset.view === 'daily';
   document.addEventListener('click', (event) => { if (event.target.closest('#ask-qubit')) toggle(true); });
   function place() {
-    const busy = document.body.dataset.view === 'enrol' || (inLecture() && !document.querySelector('#ask-qubit'));
+    const busy = document.body.dataset.view === 'enrol' || (inLecture() && !(Qubit.ready() && document.querySelector('#ask-qubit')));
     cat.tabIndex = inLecture() ? -1 : 0;
     if (busy && open) toggle(false);
     host.hidden = busy;
@@ -508,6 +509,7 @@
   }
   document.addEventListener('viewchange', place);
   place();
+  window.addEventListener('qubitchange', () => { place(); introduce(); });
   let shown = false;
   try { shown = sessionStorage.getItem('quantum-in-four:hint') === 'seen'; } catch { /* Show it. */ }
   // The hint waits for a spot where it covers nothing: never over words or buttons

@@ -8,7 +8,7 @@ Open `index.html` directly for the offline design preview. For Google Sign-In, r
 2. In Google Auth Platform, create a **Web application** OAuth client. For local web development use `http://localhost:3000` as the JavaScript origin. Copy the Google callback URL shown in the Supabase Auth provider settings into Google's authorized redirect URIs. Enter the Google client ID and secret in the Supabase Google provider settings. The Google secret stays in that dashboard. [Google provider setup](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 3. Add `http://localhost:3000/auth-callback.html` to the development Supabase project's Auth redirect allowlist. For a hosted site, set its HTTPS site URL and allow the exact hosted `auth-callback.html` URL. [Redirect configuration](https://supabase.com/docs/guides/auth/redirect-urls)
 4. Run `npm run build`, then apply the files in `supabase/migrations/` in order and the generated `supabase/seed.sql` to the development project, in that order. With Supabase CLI v3 and a project already linked, use `supabase db push --remote --include-seed` for the initial import. For subsequent content updates, execute the generated seed SQL through a PostgreSQL connection. A push may update the hash of a previously imported seed without executing it again. [Supabase CLI database push](https://supabase.com/docs/reference/cli/supabase-db-push)
-5. Run `npm run dev` and open [the local website](http://localhost:3000). Deploy the contents of `dist/` when hosting the site. Run `npm test` to check the enrollment, content, and progress database policies locally.
+5. Run `npm run dev` and open [the local website](http://localhost:3000). Every push to `codex/quantum-prototype` builds and publishes [the live site](https://quantum-in-four-mentor-demo.vercel.app) on Vercel. It does not change the database: after changing notes, tests or videos, run the new `supabase/seed.sql` there too. Run `npm test` to check the enrollment, content, and progress database policies locally.
 
 The **Sign in** dialog offers Google and a passwordless email link through Supabase Auth. Open an email sign-in link in the browser that requested it. Configure [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) before sending links to learners outside the Supabase project team.
 
@@ -60,7 +60,7 @@ To try it on this computer, with the offline preview:
 
 To put it on the hosted site:
 
-1. Apply `supabase/migrations/20261228000100_qubit_limits.sql`.
+1. Apply `supabase/migrations/20261228120000_qubit_limits.sql`.
 2. In the Supabase dashboard, under Edge Functions, add the secrets `ANTHROPIC_API_KEY` and `QUBIT_ORIGINS` (the address of the site; several with commas between them).
 3. Run `npm run qubit:knowledge` and then `supabase functions deploy qubit`. Do both again after changing the Beginner notes.
 
@@ -68,7 +68,7 @@ To put it on the hosted site:
 - **Model.** `claude-opus-5-6`, or the one in the secret `QUBIT_MODEL`. It requires 30-day data retention at Anthropic. If a safety check stops a harmless question, another Claude model answers it.
 - **Privacy.** The site does not store conversations, only how many questions were asked. The question, the earlier messages of that chat and the matching lectures go to Anthropic. No name or email is sent. The privacy page should say so.
 - **Paid courses.** Qubit has only their public descriptions, so it cannot give their lectures away.
-- **Files.** `supabase/functions/qubit/core.js` has the instructions and the search, `index.ts` the hosted function, `scripts/qubit-local.mjs` the local one, and `qubit.js` the part in the page. If the server cannot be reached, Qubit goes back to the script.
+- **Files.** `supabase/functions/qubit/core.js` has the instructions and the search, `index.ts` the hosted function, `scripts/qubit-local.mjs` the local one, and `qubit.js` the part in the page. Until the server answers, lectures have no **Ask Qubit** button and Qubit keeps to the script.
 
 ## Design
 

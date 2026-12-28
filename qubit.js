@@ -7,8 +7,16 @@ const Qubit = (() => {
   const LOCAL = 'http://127.0.0.1:8791/qubit';
   const local = !cloud && ['127.0.0.1', 'localhost'].includes(location.hostname);
 
-  // Can a typed question go to the server?
-  const ready = () => (cloud ? Boolean(cloud.user) && !cloud.loading : local);
+  // Can a typed question go to the server? Until it answers, Qubit keeps to its script
+  // and lectures have no "Ask Qubit" button.
+  let up = false;
+  const ready = () => up && (cloud ? Boolean(cloud.user) && !cloud.loading : local);
+  async function look() {
+    const signedIn = cloud ? Boolean(cloud.user) && !cloud.loading : local;
+    if (signedIn && !up) up = await (cloud ? cloud.qubitAnswers() : fetch(LOCAL).then((response) => response.status === 405, () => false));
+    document.documentElement.classList.toggle('qubit-on', ready());
+    window.dispatchEvent(new Event('qubitchange'));
+  }
 
   // The lecture the learner has open, such as beginner/6/3
   function here() {
@@ -68,5 +76,8 @@ const Qubit = (() => {
     }).join('');
   }
 
-  return { ready, ask, markup };
+  window.addEventListener(cloud ? 'cloudaccount' : 'load', look);
+  if (cloud?.user) look();
+
+  return { ready, look, ask, markup };
 })();

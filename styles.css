@@ -973,6 +973,7 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
 
 /* Qubit's answers */
 .ask-qubit { margin-left: auto; gap: 10px; }
+html:not(.qubit-on) .ask-qubit { display: none; }
 .ask-qubit svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .said { max-width: 94%; }
 .said > * + * { margin-top: 9px; }

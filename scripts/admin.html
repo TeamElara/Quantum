@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Learner activity · Quantum in Four</title>
+  <link rel="stylesheet" href="admin.css">
+  <script src="cloud-config.js" defer></script>
+  <script src="cloud.js" defer></script>
+  <script src="admin.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">Quantum in Four</a>
+    <button type="button" class="button quiet" id="admin-logout" hidden>Sign out</button>
+  </header>
+  <main>
+    <section class="gate panel" id="admin-gate" aria-labelledby="gate-title">
+      <h1 id="gate-title">Sign in</h1>
+      <p id="gate-message" role="status">Checking your session…</p>
+      <button id="admin-login" class="button primary" type="button" hidden>Continue with Google</button>
+    </section>
+    <div id="admin-dashboard" hidden>
+      <header class="heading">
+        <div><h1>Learner activity</h1><p>Sign-ins, course enrollments, and progress.</p></div>
+        <button type="button" class="button quiet" id="admin-refresh">Refresh</button>
+      </header>
+      <dl class="summary" aria-label="Activity overview">
+        <div class="panel"><dt>Learner accounts</dt><dd id="metric-accounts">0</dd></div>
+        <div class="panel"><dt>Enrolled learners</dt><dd id="metric-enrolled">0</dd></div>
+        <div class="panel"><dt>Video progress records</dt><dd id="metric-videos">0</dd></div>
+      </dl>
+      <div class="workspace">
+        <section class="panel learner-panel" aria-labelledby="learner-title">
+          <div class="section-heading"><h2 id="learner-title">Learners</h2><span id="learner-count"></span></div>
+          <form class="search" id="learner-search" role="search">
+            <label for="learner-query">Find by name or email</label>
+            <div><input id="learner-query" type="search" maxlength="120" autocomplete="off"><button type="submit" class="button quiet">Search</button></div>
+          </form>
+          <p id="learner-empty" class="muted" role="status"></p>
+          <ul class="learners" id="learner-list"></ul>
+          <nav class="pagination" id="learner-pagination" aria-label="Learner pages" hidden>
+            <button type="button" class="button quiet" id="learner-prev">Previous</button>
+            <span id="learner-page"></span>
+            <button type="button" class="button quiet" id="learner-next">Next</button>
+          </nav>
+        </section>
+        <section class="panel detail" aria-labelledby="detail-title" id="learner-detail">
+          <h2 id="detail-title" tabindex="-1">Learner details</h2>
+          <p id="detail-status" class="muted" role="status">Select a learner to see their activity.</p>
+          <div id="detail-body" hidden>
+            <p class="muted" id="detail-email"></p>
+            <div class="identity-times">
+              <div><span>Account created</span><strong id="detail-joined"></strong></div>
+              <div><span>Last sign-in</span><strong id="detail-login"></strong></div>
+            </div>
+            <section class="activity-group"><h3>Recent sign-ins</h3><ul id="activity-logins" class="activity-list"></ul></section>
+            <section class="activity-group"><h3>Enrollments</h3><ul id="activity-enrollments" class="activity-list"></ul></section>
+            <section class="activity-group"><h3>Video progress</h3><ul id="activity-videos" class="activity-list"></ul></section>
+            <section class="activity-group"><h3>Lectures checked off</h3><ul id="activity-lectures" class="activity-list"></ul></section>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

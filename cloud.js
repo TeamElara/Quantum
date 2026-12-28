@@ -5,7 +5,9 @@ const client = config?.url && config?.key
   ? createClient(config.url, config.key, { auth: { flowType: 'pkce', detectSessionInUrl: false } })
   : null;
 const contentCache = new Map();
+const captionUrls = new Map();
 const returnKey = 'quantum-in-four:after-google';
+const returnPageKey = 'quantum-in-four:sign-in-page';
 let user = null;
 let loading = Boolean(client);
 let accountError = false;
@@ -21,6 +23,22 @@ const activityKey = ({ course_id, position, task }) => JSON.stringify([course_id
 const contentKey = (course, resource) => `${course}/${resource}`;
 const queueKey = id => `quantum-in-four:pending:${config.url}:${id}`;
 const signal = name => window.dispatchEvent(new Event(name));
+
+function clearContent() {
+  contentCache.clear();
+  for (const [media, url] of captionUrls) {
+    URL.revokeObjectURL(url);
+    delete media.captions;
+  }
+  captionUrls.clear();
+}
+
+function setCaption(media, text) {
+  if (!media || typeof text !== 'string' || captionUrls.has(media)) return;
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/vtt' }));
+  captionUrls.set(media, url);
+  media.captions = url;
+}
 
 function getPending(id) {
   try {
@@ -91,7 +109,7 @@ async function syncAccount() {
     if (version !== generation || sequence !== request) return;
     const incoming = new Set(result.data.map(row => row.course_id));
     const changed = incoming.size !== enrollments.size || [...incoming].some(id => !enrollments.has(id));
-    if (changed) contentCache.clear();
+    if (changed) clearContent();
     enrollments = incoming;
     // Completed items are append-only. Keep any successful writes made during this fetch.
     progress = new Set([...progress, ...latest, ...pending.keys()]);
@@ -120,7 +138,7 @@ function receiveSession(session) {
   accountError = false;
   writeError = false;
   flushing = false;
-  contentCache.clear();
+  clearContent();
   enrollments = new Set();
   pending = user ? getPending(user.id) : new Map();
   progress = new Set(pending.keys());
@@ -144,7 +162,10 @@ function start() {
 
 function signInRedirect() {
   if (!client) throw new Error('Sign-in is waiting for the Supabase project configuration.');
-  try { sessionStorage.setItem(returnKey, location.hash); } catch { /* Return to the courses if storage is unavailable. */ }
+  try {
+    sessionStorage.setItem(returnKey, location.hash);
+    sessionStorage.setItem(returnPageKey, location.pathname.endsWith('/admin.html') ? 'admin.html' : 'index.html');
+  } catch { /* Return to the courses if storage is unavailable. */ }
   return new URL('auth-callback.html', location.href).href;
 }
 
@@ -172,12 +193,15 @@ async function completeSignIn() {
   const { error } = await client.auth.exchangeCodeForSession(code);
   if (error) throw new Error('This sign-in link could not be completed. Return to the site and sign in again.');
   let hash = '';
+  let page = 'index.html';
   try {
     hash = sessionStorage.getItem(returnKey) ?? '';
+    if (sessionStorage.getItem(returnPageKey) === 'admin.html') page = 'admin.html';
     sessionStorage.removeItem(returnKey);
+    sessionStorage.removeItem(returnPageKey);
   } catch { /* A fresh session can safely go to the course list. */ }
-  const target = new URL('index.html', address);
-  target.hash = /^#[a-z0-9/_-]+$/i.test(hash) ? hash : '#courses';
+  const target = new URL(page, address);
+  if (page === 'index.html') target.hash = /^#[a-z0-9/_-]+$/i.test(hash) ? hash : '#courses';
   location.replace(target.href);
 }
 
@@ -185,6 +209,21 @@ async function signOut() {
   const { error } = await client.auth.signOut({ scope: 'local' });
   if (error) throw new Error('Could not sign out. Please try again.');
   receiveSession(null);
+}
+
+async function recordVideoProgress(details) {
+  if (user?.id !== details.p_user_id) return;
+  const { error } = await client.rpc('save_video_progress', details);
+  if (error) throw error;
+}
+
+async function adminRequest(operation, args) {
+  if (!user) throw new Error('Sign in to view the learner dashboard.');
+  const version = generation;
+  const { data, error } = await client.rpc(operation, args);
+  if (version !== generation) throw new Error('Your session changed.');
+  if (error) throw error;
+  return data;
 }
 
 async function enrollBeginner() {
@@ -210,9 +249,21 @@ async function loadContent(course, resource) {
   if (version !== generation) throw new Error('Your session changed. Please try again.');
   if (error) throw new Error('Could not load the course material. Please try again.');
   if (!data) throw new Error('This material is unavailable for your account.');
+  const [kind, dayOrChapter, lecture] = resource.split('/');
+  if (kind === 'lecture' || kind === 'lecture-written') {
+    setCaption(lectureMedia[`${course}/${dayOrChapter}/${lecture}`], data.payload.captions);
+  } else if (kind === 'chapter' && data.payload.captions) {
+    const media = chapterMedia[`${course}/${dayOrChapter}`];
+    for (const [section, captions] of Object.entries(data.payload.captions)) {
+      captions.forEach((text, index) => setCaption(media?.[section]?.[index], text));
+    }
+  }
   contentCache.set(key, data.payload);
   return data.payload;
 }
+
+// Is Qubit's server there? It turns this request down, but only if it exists.
+const qubitAnswers = () => fetch(new URL('/functions/v1/qubit', config.url)).then((response) => response.status === 405, () => false);
 
 // Qubit's server checks who is asking, so the learner's session goes with the question
 async function askQubit(body, signal) {
@@ -243,7 +294,10 @@ globalThis.QuantumCloud = {
   get loading() { return loading; },
   get accountError() { return accountError; },
   get writeError() { return writeError; },
-  start, signIn, signInWithEmail, completeSignIn, signOut, enrollBeginner, syncAccount, loadContent, markComplete, askQubit,
+  start, signIn, signInWithEmail, completeSignIn, signOut, enrollBeginner, syncAccount, loadContent, markComplete, askQubit, qubitAnswers,
+  recordVideoProgress,
+  adminLearners: (search, offset) => adminRequest('admin_learners', { p_search: search, p_offset: offset }),
+  adminLearnerActivity: id => adminRequest('admin_learner_activity', { p_user_id: id }),
   isEnrolled: course => enrollments.has(course),
   completed: (course, position, task) => progress.has(activityKey({ course_id: course, position: Number(position), task })),
   content: (course, resource) => contentCache.get(contentKey(course, resource)),
