@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { runInContext, createContext } from 'node:vm';
 import { build } from 'esbuild';
@@ -21,6 +21,29 @@ for (const name of ['chapter-plan.js', ...sourceFiles]) {
 const { chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia, hasNotes } =
   runInContext('({ chapterPlan, courses, dailyCourses, monthlyGuides, learningResources, chapterMedia, lectureMedia, hasNotes })', context);
 
+const publicMedia = new Set();
+const withoutCaptions = ({ captions, ...item }) => item;
+
+function trackMediaAssets(course, item) {
+  for (const value of [item.src, item.video, item.animation, item.poster]) {
+    if (!value?.startsWith('media/')) continue;
+    if (course !== 'beginner' || !/^media\/[\w.-]+\.(mp4|webm|m4v|mov|ogv|gif|png|jpe?g|webp|avif)$/i.test(value)) {
+      throw new Error(`Media asset is not eligible for the public build: ${value}`);
+    }
+    publicMedia.add(value.slice('media/'.length));
+  }
+}
+
+async function captionText(path) {
+  if (!path) return null;
+  if (!/^media\/[\w.-]+\.vtt$/i.test(path)) throw new Error(`Expected a WebVTT file in media/: ${path}`);
+  const text = await readFile(new URL(path, root), 'utf8');
+  if (!text.trimStart().startsWith('WEBVTT')) throw new Error(`Invalid WebVTT file: ${path}`);
+  return text;
+}
+
+const publicChapterMedia = {};
+const publicLectureMedia = {};
 const content = [];
 for (const course of courses) {
   const chapters = chapterPlan[course.id];
@@ -31,7 +54,19 @@ for (const course of courses) {
   for (const [index, chapter] of chapters.entries()) {
     const number = index + 1;
     const { example, mistake, checks, topics } = chapter;
-    add(`chapter/${number}`, { example, mistake, checks });
+    const mediaKey = `${course.id}/${number}`;
+    const media = chapterMedia[mediaKey];
+    const captions = {};
+    if (media) {
+      publicChapterMedia[mediaKey] = {};
+      for (const kind of ['videos', 'animations']) {
+        if (!media[kind]) continue;
+        for (const item of media[kind]) trackMediaAssets(course.id, item);
+        publicChapterMedia[mediaKey][kind] = media[kind].map(withoutCaptions);
+        captions[kind] = await Promise.all(media[kind].map(item => captionText(item.captions)));
+      }
+    }
+    add(`chapter/${number}`, { example, mistake, checks, captions });
     for (const [i, topic] of topics.entries()) {
       add(`topic/${number}/${i + 1}`, { body: topic.body }, index === 0 && i === 0);
     }
@@ -47,8 +82,15 @@ for (const course of courses) {
   for (const [i, lesson] of course.lessons.entries()) add(`${written ? 'weekly-written' : 'weekly'}/${i + 1}`, lesson);
   for (const [d, day] of dailyCourses[course.id].entries()) {
     for (const [i, lecture] of day.lectures.entries()) {
-      const media = lectureMedia[`${course.id}/${d + 1}/${i + 1}`];
-      add(`${written ? 'lecture-written' : 'lecture'}/${d + 1}/${i + 1}`, { lecture, guide: monthlyGuides[course.id]?.[d], media }, d === 0 && i === 0);
+      const mediaKey = `${course.id}/${d + 1}/${i + 1}`;
+      const source = lectureMedia[mediaKey];
+      const media = source && withoutCaptions(source);
+      if (media) {
+        trackMediaAssets(course.id, media);
+        publicLectureMedia[mediaKey] = media;
+      }
+      const captions = await captionText(source?.captions);
+      add(`${written ? 'lecture-written' : 'lecture'}/${d + 1}/${i + 1}`, { lecture, guide: monthlyGuides[course.id]?.[d], media, captions }, d === 0 && i === 0);
     }
   }
 }
@@ -67,9 +109,8 @@ const catalog = {
     title, lectures: lectures.map(lecture => ({ title: lecture.title, written: Boolean(lecture.lines) })),
   }))])),
   learningResources,
-  // The current course has no uploaded videos. These values preserve the checklist's media slots.
-  chapterMedia,
-  lectureMedia,
+  chapterMedia: publicChapterMedia,
+  lectureMedia: publicLectureMedia,
 };
 
 const js = value => JSON.stringify(value, null, 2).replaceAll('<', '\\u003c');
@@ -88,14 +129,21 @@ const files = [
   'index.html', 'auth-callback.html', 'auth-callback.js', 'resources.html', 'course.html', 'quantum.html', 'styles.css',
   'app.js', 'profiles.js', 'plans.js', 'chapter-plan.js', 'checklist.js', 'one-month-menu.js',
   'resources-data.js', 'resources.js', 'sphere.js', 'writing.js', 'person.js', 'universe.js', 'scene.js',
-  'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'mascot.js', 'one-month-assets', 'figures.js', 'notes.js', 'media',
+  'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'mascot.js', 'one-month-assets', 'figures.js', 'notes.js',
 ];
-const generatedFiles = ['catalog.js', 'cloud-config.js', 'cloud.js', 'cloud.js.LEGAL.txt'];
+const generatedFiles = ['catalog.js', 'cloud-config.js', 'cloud.js', 'cloud.js.LEGAL.txt', 'media'];
 const unexpected = (await readdir(dist)).filter(name => !files.includes(name) && !generatedFiles.includes(name));
 if (unexpected.length) throw new Error(`Unexpected files in dist/: ${unexpected.join(', ')}`);
 for (const name of files.filter(name => name !== 'index.html')) {
   await cp(new URL(name, root), new URL(name, dist), { recursive: true });
 }
+const mediaOutput = new URL('media/', dist);
+await mkdir(mediaOutput, { recursive: true });
+for (const entry of await readdir(mediaOutput, { withFileTypes: true })) {
+  if (entry.isDirectory()) throw new Error(`Unexpected directory in dist/media/: ${entry.name}`);
+  if (!publicMedia.has(entry.name) || !entry.isFile()) await unlink(new URL(encodeURIComponent(entry.name), mediaOutput));
+}
+for (const name of publicMedia) await cp(new URL(`media/${name}`, root), new URL(name, mediaOutput));
 let html = (await readFile(new URL('index.html', root), 'utf8')).replaceAll('\r\n', '\n');
 const privateScripts = sourceFiles.filter(name => name !== 'notes.js');
 for (const name of privateScripts) html = html.replace(`  <script src="${name}" defer></script>\n`, '');
@@ -114,6 +162,9 @@ const project = {
   url: process.env.PUBLIC_SUPABASE_URL?.trim() ?? '',
   key: process.env.PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ?? '',
 };
+if (process.env.VERCEL_ENV === 'production' && (!project.url || !project.key)) {
+  throw new Error('Production needs PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_PUBLISHABLE_KEY');
+}
 if (project.key && !project.key.startsWith('sb_publishable_')) {
   throw new Error('Use a Supabase publishable key for PUBLIC_SUPABASE_PUBLISHABLE_KEY');
 }
