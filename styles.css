@@ -674,15 +674,19 @@ body:not([data-view='home']) :is(.foot-lead, .foot-doors), body[data-view='home'
 .foot-info { display: flex; flex-wrap: wrap; gap: 40px clamp(40px, 7vw, 120px); padding-block: clamp(40px, 4vw, 60px); }
 body:not([data-view='home']) .foot-info { border-top: 1px solid var(--line); }
 .foot-about { flex: 1 1 260px; }
-.foot-about p { max-width: 22em; margin-top: 12px; color: var(--quiet); font-size: 16px; }
+.foot-about p { max-width: 25em; text-wrap: balance; margin-top: 12px; color: var(--quiet); font-size: 16px; }
+.foot-about address { margin-top: 32px; font-style: normal; }
+.foot-about address p { margin-top: 0; }
+.foot-about address a { display: inline-block; padding-block: 8px; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .35); text-decoration-thickness: 1px; text-underline-offset: 5px; overflow-wrap: anywhere; }
 .foot-info nav { display: grid; align-content: start; justify-items: start; gap: 2px; }
 .foot-info h2 { margin-bottom: 8px; color: var(--quiet); font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 1.4; }
 .foot-info nav a { padding-block: 6px; }
 .foot-courses a { color: var(--level); }
-.footer-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 40px; padding-block: 0 38px; }
+.footer-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 40px; padding-block: 28px 38px; }
+.footer-row { position: relative; }
+.footer-row::before { content: ''; position: absolute; inset: 0 var(--edge) auto; border-top: 1px solid var(--line); }
 .footer-row .quiet { font-size: 16px; }
 .has-cat .footer-row { padding-right: calc(var(--edge) + 130px); }
-.has-cat .foot-info { padding-bottom: 88px; }
 dialog { width: min(440px, calc(100vw - 32px)); padding: 32px; border: 0; border-radius: 16px; background: #1c1c1c; color: var(--ink); }
 dialog::backdrop { background: rgba(0, 0, 0, .72); }
 dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spacing: -.025em; }
@@ -915,8 +919,7 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .foot-doors a, .foot-doors a + a, .foot-doors a:first-child { padding: 18px 4px 26px; }
   .enrol-view .player-actions .btn { min-width: 0; padding-inline: 14px; }
   .has-cat .footer-row { padding-right: 120px; }
-  .foot-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
-  .has-cat .foot-info { padding-bottom: 40px; }
+  .foot-info { padding-bottom: 36px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
   .foot-about { grid-column: 1 / -1; }
   .foot-courses { grid-row: span 2; }
   .foot-info nav a { padding-block: 10px; }
