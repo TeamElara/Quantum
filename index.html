@@ -84,7 +84,7 @@
           <div class="beat-side">
             <p>Short lectures, a practice question after each one, and a clear roadmap. The Beginner course is free, and basic algebra is all you need.</p>
             <div class="actions">
-              <a class="btn btn-primary" id="hero-start" href="#beginner"><span>Start free</span><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+              <a class="btn btn-primary" data-start href="#beginner"><span>Start free</span><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
               <a class="btn btn-quiet" href="#courses">See all courses</a>
             </div>
           </div>
@@ -160,7 +160,7 @@
       <a class="btn btn-quiet library-link" href="resources.html">See the full library<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
     </section>
 
-    <section class="section shell split faq" aria-labelledby="faq-title">
+    <section class="section shell split faq" id="faq" aria-labelledby="faq-title">
       <h2 id="faq-title" class="big" data-rise>Before you start</h2>
       <div class="split-side rows">
         <details><summary>Which course should I take?<span class="plus" aria-hidden="true"></span></summary><p>Choose Beginner if you’re new to quantum mechanics. Intermediate builds on those foundations and uses basic calculus. Advanced assumes you’ve studied the Intermediate material or its equivalent. Try the readiness check in Chapter 1 of either level to see where you fit.</p></details>
@@ -230,17 +230,38 @@
   <footer class="footer">
     <div class="foot-lead shell">
       <h2>Four ideas a day.<br>One strange world.</h2>
-      <a class="btn btn-primary" href="#beginner">Start free<svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
+      <a class="btn btn-primary" data-start href="#beginner"><span>Start free</span><svg class="ico" aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 8h12M9 3.5 13.5 8 9 12.5"/></svg></a>
     </div>
     <nav class="foot-doors" aria-label="Courses">
       <a class="beginner" href="#beginner"><strong>Beginner</strong><span data-price="beginner"></span></a>
       <a class="intermediate" href="#intermediate"><strong>Intermediate</strong><span data-price="intermediate"></span></a>
       <a class="advanced" href="#advanced"><strong>Advanced</strong><span data-price="advanced"></span></a>
     </nav>
+    <div class="foot-info shell">
+      <div class="foot-about">
+        <a class="wordmark" href="#home">Quantum in Four</a>
+        <p>Quantum mechanics from zero, in four short lectures a day.</p>
+      </div>
+      <nav class="foot-courses" aria-labelledby="foot-courses">
+        <h2 id="foot-courses">Courses</h2>
+        <a class="beginner" href="#beginner">Beginner</a>
+        <a class="intermediate" href="#intermediate">Intermediate</a>
+        <a class="advanced" href="#advanced">Advanced</a>
+      </nav>
+      <nav aria-labelledby="foot-practice">
+        <h2 id="foot-practice">Practice</h2>
+        <a href="#how">Today’s questions</a>
+        <a href="#lesson">Circuit lab</a>
+      </nav>
+      <nav aria-labelledby="foot-more">
+        <h2 id="foot-more">Find out more</h2>
+        <a href="resources.html">Resource library</a>
+        <a href="#faq">Common questions</a>
+      </nav>
+    </div>
     <div class="footer-row shell">
-      <a class="wordmark" href="#home">Quantum in Four</a>
-      <nav aria-label="Footer"><a href="#how">Today’s questions</a><a href="#lesson">Circuit lab</a><a href="resources.html">Full library</a><a class="top-link" href="#top">Back to top</a></nav>
       <span class="quiet">© 2026 Team Elara</span>
+      <a class="top-link" href="#top">Back to top</a>
     </div>
   </footer>
 

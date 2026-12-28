@@ -929,10 +929,11 @@ function refreshProgress() {
   // The first button on the page leads to the free course, or back to where the learner stopped
   const mine = courses.filter((course) => isEnrolled(course.id));
   const furthest = mine.reduce((best, course) => (!best || courseProgress(course) > courseProgress(best) ? course : best), null);
-  const heroStart = document.querySelector('#hero-start');
   const spot = furthest && nextLecture(furthest);
-  heroStart.href = spot ? dailyRoute(furthest, spot.day, spot.lecture) : courseRoute(furthest ?? courses[0]);
-  heroStart.firstElementChild.textContent = spot ? `Continue ${topicName(spot.day)}` : 'Start free';
+  for (const start of document.querySelectorAll('[data-start]')) {
+    start.href = spot ? dailyRoute(furthest, spot.day, spot.lecture) : courseRoute(furthest ?? courses[0]);
+    start.firstElementChild.textContent = spot ? `Continue ${topicName(spot.day)}` : 'Start free';
+  }
   document.querySelector('#learner').href = courseRoute(furthest ?? courses[0]);
   for (const item of document.querySelectorAll('[data-task]')) {
     const done = completed(item.dataset.course, item.dataset.week, item.dataset.task);
@@ -1046,7 +1047,7 @@ function showPage(moveFocus = false) {
     : view === 'schedule' ? `${course.level} roadmap` : course?.title;
   document.title = title ? `${title} · ${pageName}` : `${pageName} · Learn quantum mechanics`;
   refreshProgress();
-  const target = view === 'home' && ['courses', 'how', 'resources'].includes(hash)
+  const target = view === 'home' && ['courses', 'how', 'resources', 'faq'].includes(hash)
     ? document.getElementById(hash) : null;
   if (target) target.scrollIntoView({ behavior: 'instant' });
   else window.scrollTo({ top: 0, behavior: 'instant' });

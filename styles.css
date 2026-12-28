@@ -659,7 +659,10 @@ select { height: 46px; padding: 0 12px; border: 1.5px solid #4a4a48; border-radi
 .library-note { max-width: 40em; margin-top: 40px; color: var(--quiet); font-size: 16px; }
 
 /* Footer */
-.footer { padding-top: clamp(120px, 15vw, 230px); }
+.footer { margin-top: clamp(80px, 9vw, 130px); }
+body[data-view='home'] .footer { margin-top: clamp(120px, 15vw, 230px); }
+/* The big ending belongs to the homepage. Other pages get the links only. */
+body:not([data-view='home']) :is(.foot-lead, .foot-doors), body[data-view='home'] .foot-courses { display: none; }
 .foot-lead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px 40px; padding-bottom: clamp(48px, 6vw, 90px); }
 .foot-lead h2 { font-size: clamp(38px, 5.6vw, 88px); line-height: 1; letter-spacing: -.04em; }
 .foot-doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-inline: var(--edge); }
@@ -668,10 +671,18 @@ select { height: 46px; padding: 0 12px; border: 1.5px solid #4a4a48; border-radi
 .foot-doors a:first-child { padding-left: 24px; }
 .foot-doors strong { font-size: clamp(24px, 2.4vw, 36px); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; transition: translate .5s var(--land); }
 .foot-doors span { color: #c4c4c0; }
-.footer-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 40px; padding-block: 30px 38px; }
-.footer nav:not(.foot-doors) { display: flex; flex-wrap: wrap; gap: 12px 28px; }
+.foot-info { display: flex; flex-wrap: wrap; gap: 40px clamp(40px, 7vw, 120px); padding-block: clamp(40px, 4vw, 60px); }
+body:not([data-view='home']) .foot-info { border-top: 1px solid var(--line); }
+.foot-about { flex: 1 1 260px; }
+.foot-about p { max-width: 22em; margin-top: 12px; color: var(--quiet); font-size: 16px; }
+.foot-info nav { display: grid; align-content: start; justify-items: start; gap: 2px; }
+.foot-info h2 { margin-bottom: 8px; color: var(--quiet); font-size: 16px; font-weight: 400; letter-spacing: 0; line-height: 1.4; }
+.foot-info nav a { padding-block: 6px; }
+.foot-courses a { color: var(--level); }
+.footer-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 18px 40px; padding-block: 0 38px; }
 .footer-row .quiet { font-size: 16px; }
 .has-cat .footer-row { padding-right: calc(var(--edge) + 130px); }
+.has-cat .foot-info { padding-bottom: 88px; }
 dialog { width: min(440px, calc(100vw - 32px)); padding: 32px; border: 0; border-radius: 16px; background: #1c1c1c; color: var(--ink); }
 dialog::backdrop { background: rgba(0, 0, 0, .72); }
 dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spacing: -.025em; }
@@ -903,7 +914,12 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .foot-doors { grid-template-columns: 1fr; }
   .foot-doors a, .foot-doors a + a, .foot-doors a:first-child { padding: 18px 4px 26px; }
   .enrol-view .player-actions .btn { min-width: 0; padding-inline: 14px; }
-  .has-cat .footer-row { padding-right: var(--edge); padding-bottom: 110px; }
+  .has-cat .footer-row { padding-right: 120px; }
+  .foot-info { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
+  .has-cat .foot-info { padding-bottom: 40px; }
+  .foot-about { grid-column: 1 / -1; }
+  .foot-courses { grid-row: span 2; }
+  .foot-info nav a { padding-block: 10px; }
   .chat { right: 8px; left: 8px; bottom: 8px; width: auto; height: min(560px, calc(100dvh - 170px)); }
   .cat-hint { right: 96px; bottom: 50px; }
 }
