@@ -134,7 +134,7 @@ const files = [
   'index.html', 'auth-callback.html', 'auth-callback.js', 'resources.html', 'course.html', 'quantum.html', 'styles.css',
   'app.js', 'profiles.js', 'plans.js', 'chapter-plan.js', 'checklist.js', 'menu.js',
   'resources-data.js', 'resources.js', 'sphere.js', 'writing.js', 'person.js', 'universe.js', 'scene.js',
-  'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'mascot.js', 'figures.js', 'notes.js', 'quiz.js', 'certificate.js', 'qubit.js',
+  'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'footer.js', 'mascot.js', 'figures.js', 'notes.js', 'quiz.js', 'certificate.js', 'qubit.js',
 ];
 const hostedFiles = ['admin.html', 'admin.css', 'admin.js', 'watch-analytics.js'];
 const generatedFiles = ['catalog.js', 'cloud-config.js', 'cloud.js', 'cloud.js.LEGAL.txt', 'media', ...hostedFiles];
