@@ -20,7 +20,7 @@
       <header><strong>Qubit</strong><span id="chat-about">Helps you pick a course</span><button type="button" class="chat-close" aria-label="Close chat"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg></button></header>
       <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
       <form class="chat-say" id="chat-say"><label class="sr-only" for="chat-text">Ask Qubit</label><input id="chat-text" autocomplete="off" maxlength="600" placeholder="Or type a question"><button type="submit" aria-label="Send"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M8 13V3M3.5 7.500 8 3l4.500 4.500"/></svg></button></form>
-      <p class="chat-small" id="chat-small" hidden>Answers are written by an AI, Claude, and can be wrong.</p>
+      <p class="chat-small" id="chat-small" hidden>AI answers are powered by Groq and can be wrong.</p>
     </section>
     <button type="button" class="cat" id="cat" aria-expanded="false" aria-controls="chat"><canvas width="400" height="400" aria-hidden="true"></canvas><span class="sr-only">Ask Qubit</span></button>
     <p class="cat-hint" id="cat-hint" hidden>Not sure where to start?</p>`;

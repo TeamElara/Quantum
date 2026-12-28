@@ -43,30 +43,30 @@ The Supabase build enables free Beginner enrollment and leaves paid enrollment c
 
 **Four questions a day** are in `daily.js`. There are 112 questions, so they repeat after four weeks. Finishing all four adds a day to the streak of anyone who is signed in.
 
-**Qubit**, the cat in the corner, helps people pick a course by a short script, which costs nothing. Typed questions from signed-in learners are answered by Claude, from the Beginner lectures. See [Qubit’s answers](#qubits-answers).
+**Qubit**, the cat in the corner, helps people pick a course by a short script, which costs nothing. Typed questions from signed-in learners use Groq and the Beginner lectures. See [Qubit’s answers](#qubits-answers).
 
 The **Circuit lab** runs 100 simulated measurements of a one-qubit circuit. The **Resources** section links to Team Elara’s full library in `resources.html`.
 
 ## Qubit’s answers
 
-A typed question goes to the Supabase function `qubit`, which finds the lectures that fit, sends them to Claude with the question, and passes the answer on as it is written. Lectures have an **Ask Qubit** button, and Qubit knows which lecture is open.
+A typed question goes to the Supabase function `qubit`, which finds the lectures that fit, sends them to Groq with the question, and passes the answer on as it is written. Lectures have an **Ask Qubit** button, and Qubit knows which lecture is open.
 
 **The API key belongs on the server only.** Never put it in a file that is committed, in `cloud-config.js` or in a chat.
 
 To try it on this computer, with the offline preview:
 
-1. Put the key in `.env`, which git ignores: `ANTHROPIC_API_KEY=...`
+1. Put the key in `.env`, which git ignores: `GROQ_API_KEY=...`
 2. Run `npm run qubit` in one terminal and `python3 serve.py` in another.
 
 To put it on the hosted site:
 
 1. Apply `supabase/migrations/20261228120000_qubit_limits.sql`.
-2. In the Supabase dashboard, under Edge Functions, add the secrets `ANTHROPIC_API_KEY` and `QUBIT_ORIGINS` (the address of the site; several with commas between them).
+2. In the Supabase dashboard, under Edge Functions, add the secrets `GROQ_API_KEY` and `QUBIT_ORIGINS` (the address of the site; several with commas between them).
 3. Run `npm run qubit:knowledge` and then `supabase functions deploy qubit`. Do both again after changing the Beginner notes.
 
-- **Limits.** 25 questions a day for each learner and 500 for the whole site, counted in the database. Change them with the secrets `QUBIT_PER_LEARNER` and `QUBIT_EVERYONE`. Set a monthly spend limit in the Claude Console as well.
-- **Model.** `claude-opus-5-6`, or the one in the secret `QUBIT_MODEL`. It requires 30-day data retention at Anthropic. If a safety check stops a harmless question, another Claude model answers it.
-- **Privacy.** The site does not store conversations, only how many questions were asked. The question, the earlier messages of that chat and the matching lectures go to Anthropic. No name or email is sent. The privacy page should say so.
+- **Limits.** 25 questions a day for each learner and 500 for the whole site, counted in the database. Change them with `QUBIT_PER_LEARNER` and `QUBIT_EVERYONE`. Groq's own limits also apply. [Groq rate limits](https://console.groq.com/docs/rate-limits)
+- **Model.** `openai/gpt-oss-120b` through Groq, or the Groq model in `QUBIT_MODEL`.
+- **Privacy.** The site records question counts. It sends the question, recent messages from the same chat and the matching Beginner notes to Groq. The request does not include the learner's account name or email. [Groq data controls](https://console.groq.com/docs/your-data)
 - **Paid courses.** Qubit has only their public descriptions, so it cannot give their lectures away.
 - **Files.** `supabase/functions/qubit/core.js` has the instructions and the search, `index.ts` the hosted function, `scripts/qubit-local.mjs` the local one, and `qubit.js` the part in the page. Until the server answers, lectures have no **Ask Qubit** button and Qubit keeps to the script.
 

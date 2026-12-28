@@ -1,11 +1,12 @@
 // What Qubit knows and how it answers. Used by the Supabase function (index.ts) and by the
 // local server for testing (scripts/qubit-local.mjs), so both give the same answers.
 
-export const DEFAULT_MODEL = 'claude-opus-5-6';
+export const DEFAULT_MODEL = 'openai/gpt-oss-120b';
 export const PER_LEARNER = 25;        // questions a day for one learner
 export const EVERYONE = 500;          // questions a day for the whole site
 const MAX_QUESTION = 600;             // characters
 const MAX_TURNS = 10;                 // earlier messages that are sent along
+const MAX_ASSISTANT_MESSAGE = 800;    // keep earlier replies short for Groq's token limits
 const NOTES_PER_QUESTION = 4;         // lectures that are looked up for one question
 
 export class BadRequest extends Error {}
@@ -14,10 +15,11 @@ export class BadRequest extends Error {}
 export function readRequest(body) {
   const { messages, here } = body ?? {};
   if (!Array.isArray(messages) || !messages.length) throw new BadRequest('Ask a question first.');
-  const clean = messages.slice(-MAX_TURNS - 1).map(({ role, content } = {}) => {
+  const clean = messages.slice(-MAX_TURNS - 1).map((message) => {
+    const { role, content } = message ?? {};
     if (!['user', 'assistant'].includes(role) || typeof content !== 'string' || !content.trim()) throw new BadRequest('That message could not be read.');
     if (role === 'user' && content.length > MAX_QUESTION) throw new BadRequest(`Please keep a question under ${MAX_QUESTION} characters.`);
-    return { role, content: content.trim().slice(0, 6000) };
+    return { role, content: content.trim().slice(0, role === 'assistant' ? MAX_ASSISTANT_MESSAGE : MAX_QUESTION) };
   });
   while (clean.length && clean[0].role !== 'user') clean.shift();
   if (clean.at(-1)?.role !== 'user') throw new BadRequest('Ask a question first.');
@@ -83,7 +85,7 @@ How to answer
 - Write formulas in plain text with Unicode, such as E = hf, λ = h/p, |ψ|², Δx Δp ≥ ℏ/2, 10⁻³⁴. Never use LaTeX.
 - The chat window is small. You may use **bold** for a key word and "- " for a short list. No headings, no tables, no code blocks.
 - With a question comes a block of course notes. Prefer what they say, their words and their numbers. If they do not cover the question, answer from your own knowledge and say that this goes beyond the Beginner course.
-- Point to a lecture when it would really help, by writing its number in double square brackets, like [[6.3]] for Day 6, Lecture 3. The page turns that into a link with the title, so do not write the title or the day yourself. One link is usually enough, two at most, and only numbers from the list below.
+- Point to a lecture when it would really help, by writing its number in double square brackets, like [[6.3]] for Day 6, Lecture 3. The page turns that into a link with the title, so do not write the title or the day yourself. One link is usually enough, two at most. Use only lecture numbers in the course notes supplied with the question.
 - If you are not sure, say so. If a question rests on a wrong idea, correct it kindly.
 - If someone asks for the answer to a test question, help them work it out and do not just hand it over.
 - You are here for quantum mechanics, the physics and maths around it, studying, and this website. For anything else, say in one friendly sentence that it is not your thing, and offer something you can help with.
@@ -92,10 +94,7 @@ How to answer
 
 The courses
 ${knowledge.courses.map((course) => `- ${course.level}: ${course.title}. ${course.pitch} You need: ${course.prerequisites}${course.chapters ? ` Chapters: ${course.chapters.join('; ')}.` : ''}`).join('\n')}
-Every course takes 30 days. Beginner is free. Prices are on the course pages. Beginner has 120 lectures, a test each week, a final test, and a certificate for passing everything.
-
-The Beginner lectures (day.lecture, title, what it says)
-${knowledge.lectures.map((lecture) => `${lecture.day}.${lecture.lecture} ${lecture.title}: ${lecture.lead}`).join('\n')}`;
+Every course takes 30 days. Beginner is free. Prices are on the course pages. Beginner has 120 lectures, a test each week, a final test, and a certificate for passing everything.`;
 }
 
 function withNotes(messages, here, knowledge) {
@@ -107,23 +106,33 @@ function withNotes(messages, here, knowledge) {
 }
 
 /* ---------- The answer, piece by piece ---------- */
-export async function* answer(client, { messages, here }, knowledge, { model = DEFAULT_MODEL, signal } = {}) {
-  const stream = client.beta.messages.stream({
+/** @param {{ model?: string, signal?: AbortSignal }} [options] */
+export async function* answer(client, { messages, here }, knowledge, options = {}) {
+  const { model = DEFAULT_MODEL, signal } = options;
+  const reasoning = model.startsWith('openai/gpt-oss-') ? { reasoning_effort: 'low', include_reasoning: false } : {};
+  const stream = await client.chat.completions.create({
     model,
-    max_tokens: 3000,                                  // thinking counts too, and answers here are short
-    output_config: { effort: 'low' },
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',                              // another model steps in if a safety check stops this one by mistake
-    system: [{ type: 'text', text: systemPrompt(knowledge), cache_control: { type: 'ephemeral' } }],
-    messages: withNotes(messages, here, knowledge),
+    stream: true,
+    max_completion_tokens: 1200,
+    ...reasoning,
+    messages: [{ role: 'system', content: systemPrompt(knowledge) }, ...withNotes(messages, here, knowledge)],
   }, { signal });
-  for await (const event of stream) {
-    if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') yield { text: event.delta.text };
+
+  let answered = false;
+  for await (const chunk of stream) {
+    const choice = chunk.choices[0];
+    const text = choice?.delta?.content;
+    if (text) {
+      answered = true;
+      yield { text };
+    }
+    if (choice?.finish_reason === 'content_filter') {
+      answered = true;
+      yield { text: '\n\nI can’t help with that one. Ask me something about quantum mechanics instead.' };
+    }
+    if (answered && choice?.finish_reason === 'length') yield { text: ' …' };
   }
-  const { stop_reason: stop, usage } = await stream.finalMessage();
-  if (stop === 'refusal') yield { text: '\n\nI can’t help with that one. Ask me something about quantum mechanics instead.' };
-  if (stop === 'max_tokens') yield { text: ' …' };
-  yield { usage };
+  if (!answered) throw new Error('Groq returned no answer.');
 }
 
 /* ---------- The reply to the browser, as server-sent events ---------- */
@@ -137,7 +146,10 @@ export function reply(pieces, { left, onError } = {}) {
         controller.enqueue(line({ done: true, left }));
       } catch (error) {
         onError?.(error);
-        try { controller.enqueue(line({ error: 'I lost my train of thought. Please ask me again in a moment.' })); } catch { /* The learner has left. */ }
+        const message = error?.status === 429
+          ? 'Qubit is busy right now. Please try again later.'
+          : 'I lost my train of thought. Please ask me again in a moment.';
+        try { controller.enqueue(line({ error: message })); } catch { /* The learner has left. */ }
       }
       try { controller.close(); } catch { /* Already closed. */ }
     },

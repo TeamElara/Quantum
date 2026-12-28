@@ -2,7 +2,7 @@
 
 /* Asks Qubit's server a question and passes the answer on as it is written.
    On the hosted site that is the Supabase function `qubit`, for signed-in learners. On this
-   computer it is `npm run qubit`. The key for Claude lives on the server and never comes here. */
+   computer it is `npm run qubit`. The Groq key stays on the server. */
 const Qubit = (() => {
   const LOCAL = 'http://127.0.0.1:8791/qubit';
   const local = !cloud && ['127.0.0.1', 'localhost'].includes(location.hostname);
