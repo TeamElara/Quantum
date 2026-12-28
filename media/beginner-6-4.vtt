@@ -1,0 +1,160 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.075
+Welcome back! We know the formula for the energy of a photon.
+
+00:00:04.495 --> 00:00:09.305
+In this video, we learn a very easy trick, and we solve real problems with it.
+
+00:00:10.825 --> 00:00:14.603
+The energy of a photon is E = h c / λ.
+
+00:00:15.023 --> 00:00:19.015
+But the numbers here are very small, and that is not easy to calculate.
+
+00:00:19.435 --> 00:00:24.469
+The good news is, h and c never change. So we can multiply them only once!
+
+00:00:25.989 --> 00:00:30.913
+Here is the trick! The energy, in electron volts, is twelve hundred and forty,
+
+00:00:30.913 --> 00:00:33.438
+divided by the wavelength in nanometres.
+
+00:00:33.858 --> 00:00:36.187
+No powers of ten! It is that easy.
+
+00:00:36.607 --> 00:00:39.375
+Keep this number in mind: twelve hundred and forty.
+
+00:00:40.895 --> 00:00:42.532
+Let us use it for some colours.
+
+00:00:42.952 --> 00:00:47.513
+Red light, with seven hundred nanometres, has about one point eight electron
+
+00:00:47.513 --> 00:00:47.873
+volts.
+
+00:00:48.293 --> 00:00:51.462
+Green light, with five hundred, has about two point five.
+
+00:00:51.882 --> 00:00:54.786
+Violet light, with four hundred, has three point one.
+
+00:00:55.206 --> 00:00:59.567
+And ultraviolet light, with two hundred, has six point two electron volts.
+
+00:01:01.087 --> 00:01:05.822
+Now, a real problem. Violet light, with four hundred nanometres, falls on
+
+00:01:05.822 --> 00:01:06.276
+sodium.
+
+00:01:06.696 --> 00:01:10.994
+The work function of sodium is two point two eight electron volts. Do
+
+00:01:10.994 --> 00:01:12.178
+electrons come out?
+
+00:01:12.598 --> 00:01:17.571
+First, the photon energy. Twelve hundred and forty, divided by four hundred,
+
+00:01:17.571 --> 00:01:18.815
+is three point one.
+
+00:01:19.235 --> 00:01:23.786
+Three point one is more than two point two eight. So yes, electrons come out!
+
+00:01:24.206 --> 00:01:29.156
+And their maximum energy? Three point one, minus two point two eight, is zero
+
+00:01:29.156 --> 00:01:31.149
+point eight two electron volts.
+
+00:01:32.669 --> 00:01:35.357
+What is the longest wavelength that works for sodium?
+
+00:01:35.777 --> 00:01:39.001
+The photon needs at least two point two eight electron volts.
+
+00:01:39.421 --> 00:01:44.368
+So we divide: twelve hundred and forty by two point two eight. That is about
+
+00:01:44.368 --> 00:01:48.274
+five hundred and forty four nanometres. This is green light.
+
+00:01:48.694 --> 00:01:51.295
+A longer wavelength, like red, never works.
+
+00:01:52.815 --> 00:01:55.224
+So, here is the recipe for these problems.
+
+00:01:55.644 --> 00:01:58.134
+Step one. Find the energy of the photon.
+
+00:01:58.554 --> 00:02:00.879
+Step two. Compare it with the work function.
+
+00:02:01.299 --> 00:02:05.889
+Step three. If it is bigger, subtract. The rest is the kinetic energy.
+
+00:02:07.409 --> 00:02:08.893
+This is not only history.
+
+00:02:09.313 --> 00:02:13.777
+In a solar panel, photons give their energy to electrons, and we get
+
+00:02:13.777 --> 00:02:14.565
+electricity.
+
+00:02:14.985 --> 00:02:19.169
+And in the camera of your phone, photons free electrons, and they make your
+
+00:02:19.169 --> 00:02:19.616
+picture.
+
+00:02:21.136 --> 00:02:25.825
+Here is a common mistake. Very bright red light will free electrons at some
+
+00:02:25.825 --> 00:02:27.950
+point, because the energy adds up.
+
+00:02:28.370 --> 00:02:33.625
+No! Each electron takes only one photon. So the energy of many weak photons
+
+00:02:33.625 --> 00:02:34.746
+does not add up.
+
+00:02:36.266 --> 00:02:37.627
+Let's remember two things.
+
+00:02:38.047 --> 00:02:43.109
+One. The energy in electron volts is twelve hundred and forty, divided by the
+
+00:02:43.109 --> 00:02:44.752
+wavelength in nanometres.
+
+00:02:45.172 --> 00:02:49.675
+Two. First find the photon energy. Then compare it with the work function.
+
+00:02:51.195 --> 00:02:55.822
+Your turn! What is the energy of a photon, with a wavelength of six hundred
+
+00:02:55.822 --> 00:02:57.179
+and twenty nanometres?
+
+00:02:57.599 --> 00:02:59.050
+Pause the video and try it.
+
+00:03:03.470 --> 00:03:08.506
+Twelve hundred and forty, divided by six hundred and twenty, is two. So it has
+
+00:03:08.506 --> 00:03:09.733
+two electron volts.
+
+00:03:10.153 --> 00:03:14.619
+You finished day six. Excellent! Tomorrow, light pushes things, and we meet
+
+00:03:14.619 --> 00:03:17.180
+the first model of the atom. See you there!
