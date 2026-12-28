@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.688
+Welcome back! The electron in an atom can have only certain energies.
+
+00:00:05.108 --> 00:00:09.576
+But which energies? In this video, we find them, with the model of Niels Bohr.
+
+00:00:11.096 --> 00:00:15.268
+In 1913, the Danish physicist Niels Bohr made a bold guess.
+
+00:00:15.688 --> 00:00:19.528
+The electron in a hydrogen atom can have only certain energies.
+
+00:00:19.948 --> 00:00:24.591
+They are like the steps of a ladder. The electron can be on one step, or on
+
+00:00:24.591 --> 00:00:26.757
+another step. But never in between.
+
+00:00:28.277 --> 00:00:35.929
+Here is his formula. The energy of level n is −13.6 eV, divided by n².
+
+00:00:36.349 --> 00:00:39.920
+n is the number of the level: one, two, three, and so on.
+
+00:00:41.440 --> 00:00:42.869
+Let us put in some numbers.
+
+00:00:43.289 --> 00:00:48.147
+For n equals one, we get minus thirteen point six. This is the lowest level,
+
+00:00:48.147 --> 00:00:50.320
+and it is called the ground state.
+
+00:00:50.740 --> 00:00:55.010
+For n equals two, we divide by four. We get minus three point four.
+
+00:00:55.430 --> 00:01:00.669
+For n equals three, we divide by nine. This is about minus one point five. You
+
+00:01:00.669 --> 00:01:03.827
+see, the levels get closer and closer together.
+
+00:01:05.347 --> 00:01:09.923
+Why are these energies negative? Do not worry about the minus sign. It is only
+
+00:01:09.923 --> 00:01:11.565
+about where we put the zero.
+
+00:01:11.985 --> 00:01:16.128
+Zero means, the electron is free. It is far away from the nucleus.
+
+00:01:16.548 --> 00:01:20.789
+An electron in the atom has less than that. It is like a person in a deep
+
+00:01:20.789 --> 00:01:21.079
+hole.
+
+00:01:21.499 --> 00:01:25.619
+To climb out from the bottom, it needs thirteen point six electron volts.
+
+00:01:27.139 --> 00:01:31.561
+Now, the best part. The electron falls from a higher level to a lower one.
+
+00:01:31.981 --> 00:01:33.925
+Then the atom gives off one photon.
+
+00:01:34.345 --> 00:01:38.579
+The energy of the photon is exactly the difference between the two levels.
+
+00:01:38.999 --> 00:01:43.920
+Only certain differences exist. So only certain colours exist. This is the
+
+00:01:43.920 --> 00:01:44.452
+barcode!
+
+00:01:45.972 --> 00:01:50.206
+The electron falls from level three to level two. Which light comes out?
+
+00:01:50.626 --> 00:01:55.500
+First, the difference. Minus one point five one, minus, minus three point
+
+00:01:55.500 --> 00:01:58.504
+four, is one point eight nine electron volts.
+
+00:01:58.924 --> 00:02:04.155
+Then, our shortcut. Twelve hundred and forty, divided by one point eight nine,
+
+00:02:04.155 --> 00:02:07.240
+is about six hundred and fifty six nanometres.
+
+00:02:07.660 --> 00:02:11.530
+This is red light! And it is exactly the red line of hydrogen.
+
+00:02:13.050 --> 00:02:16.454
+The model was a great success. But one part of it is wrong.
+
+00:02:16.874 --> 00:02:20.845
+Bohr imagined that electrons move on fixed circles. They do not.
+
+00:02:21.265 --> 00:02:25.750
+The energies are right, but the circles are not. Later in this course, we will
+
+00:02:25.750 --> 00:02:28.280
+replace them with something better: a cloud.
+
+00:02:29.800 --> 00:02:31.160
+Let's remember two things.
+
+00:02:31.580 --> 00:02:34.278
+One. Only certain energies are allowed in an atom.
+
+00:02:34.698 --> 00:02:38.751
+Two. The photon energy is the higher level, minus the lower level.
+
+00:02:40.271 --> 00:02:44.699
+Your turn! How much energy do you need, to pull the electron out of hydrogen,
+
+00:02:44.699 --> 00:02:45.964
+from the lowest level?
+
+00:02:46.384 --> 00:02:47.738
+Pause the video and think.
+
+00:02:52.158 --> 00:02:57.213
+Thirteen point six electron volts. It must go from minus thirteen point six,
+
+00:02:57.213 --> 00:02:57.944
+up to zero.
+
+00:02:58.364 --> 00:03:02.841
+Congratulations! You finished your first week of quantum physics. See you in
+
+00:03:02.841 --> 00:03:03.371
+week two!
