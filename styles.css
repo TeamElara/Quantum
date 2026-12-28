@@ -678,14 +678,16 @@ body:not([data-view='home']) .foot-lead { display: none; }
   .foot-info address { grid-column: 1 / -1; }
 }
 /* The name at the edge of the water. footer.js draws the water and lets the name rise out of it. */
-.foot-sea { position: relative; margin-top: clamp(72px, 9vw, 140px); touch-action: pan-y; }
+.foot-sea { --water: clamp(230px, 21vw, 340px); --melt: clamp(13px, 1.4vw, 22px); position: relative; margin-top: clamp(72px, 9vw, 140px); touch-action: pan-y; }
 .footer .foot-name { display: block; margin-inline: var(--edge); clip-path: inset(-10% -5% 0); }
 .footer .foot-name:hover { opacity: 1; }
 .foot-name svg { display: block; width: 100%; height: auto; overflow: visible; fill: var(--ink); font-weight: 500; }
 .foot-name .two-lines { display: none; }
-.foot-sea canvas { display: none; width: 100%; height: clamp(230px, 21vw, 340px); }
+.foot-sea canvas { display: none; width: 100%; height: var(--water); }
 .has-sea .foot-name svg { translate: 0 var(--sunk, 0); }
 .has-sea .foot-sea canvas { display: block; }
+/* The foot of the letters and the top of their reflection melt into each other */
+.has-sea .foot-sea::after { content: ''; position: absolute; inset: auto 0 calc(var(--water) - var(--melt)); height: calc(2 * var(--melt)); pointer-events: none; -webkit-backdrop-filter: blur(calc(var(--melt) * .17)) brightness(.86); backdrop-filter: blur(calc(var(--melt) * .17)) brightness(.86); -webkit-mask-image: linear-gradient(transparent, #000 42%, #000 58%, transparent); mask-image: linear-gradient(transparent, #000 42%, #000 58%, transparent); }
 .footer-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 40px; padding-block: 28px 30px; }
 .has-sea .footer-row { position: absolute; inset: auto 0 0; padding-top: 0; }
 .footer-row .quiet { font-size: 16px; text-wrap: balance; }
@@ -921,7 +923,7 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
   .has-cat .footer-row { padding-right: 120px; }
   .foot-info { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 20px; }
   .foot-name .one-line { display: none; }
-  .foot-sea canvas { height: max(330px, 82vw); max-height: 480px; }
+  .foot-sea { --water: clamp(330px, 82vw, 480px); }
   .foot-name .two-lines { display: block; }
   .foot-courses { grid-row: span 2; }
   .foot-info nav a { padding-block: 10px; }
