@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.103
+Welcome back! No state has both, a sharp position and a sharp momentum.
+
+00:00:05.523 --> 00:00:09.619
+Now, we make this idea exact, with one short and famous formula.
+
+00:00:11.314 --> 00:00:15.749
+First, we need a number, that tells us how sharp something is. We met it on
+
+00:00:15.749 --> 00:00:16.990
+day four: the spread.
+
+00:00:17.410 --> 00:00:20.722
+We write it with a small triangle, the Greek letter delta.
+
+00:00:21.142 --> 00:00:25.841
+Delta x is the spread in position. Delta p is the spread in momentum.
+
+00:00:27.536 --> 00:00:31.261
+What does this number tell us? Let’s measure the position, many times.
+
+00:00:31.681 --> 00:00:36.047
+If delta x is small, we find almost the same position, every time.
+
+00:00:36.467 --> 00:00:40.432
+If delta x is large, the results are scattered all over the place.
+
+00:00:40.852 --> 00:00:43.314
+And for the momentum, it works in the same way.
+
+00:00:45.009 --> 00:00:50.508
+And here is the famous relation. Delta x, times delta p, is always greater
+
+00:00:50.508 --> 00:00:53.481
+than, or equal to, h-bar divided by two.
+
+00:00:53.901 --> 00:00:59.024
+This is true for every possible state: of an electron, of an atom, and even of
+
+00:00:59.024 --> 00:00:59.484
+a ball.
+
+00:01:01.179 --> 00:01:06.152
+What is h-bar? It is simply Planck’s constant, divided by two pi. Physicists
+
+00:01:06.152 --> 00:01:10.078
+use it all the time, because it makes many formulas shorter.
+
+00:01:10.498 --> 00:01:15.383
+And it is a very, very small number. After the decimal point, there are thirty
+
+00:01:15.383 --> 00:01:18.013
+three zeros, before the first digit comes!
+
+00:01:18.433 --> 00:01:21.418
+That is why nobody noticed this principle for so long.
+
+00:01:23.113 --> 00:01:27.250
+Think of a balloon, and squeeze it. If you press it in one direction, it gets
+
+00:01:27.250 --> 00:01:28.861
+bigger in the other direction.
+
+00:01:29.281 --> 00:01:34.713
+Make delta x smaller, and delta p must grow. Make delta p smaller, and delta x
+
+00:01:34.713 --> 00:01:35.409
+must grow.
+
+00:01:37.105 --> 00:01:41.204
+Look at the sign in the middle. It means that the product has a smallest
+
+00:01:41.204 --> 00:01:42.058
+possible value.
+
+00:01:42.478 --> 00:01:46.969
+It can be bigger. For most states, it is bigger. But it can never, ever be
+
+00:01:46.969 --> 00:01:49.032
+smaller. Nature does not allow it.
+
+00:01:50.727 --> 00:01:55.974
+Let’s do a small example. For some state, the smallest possible delta p is six
+
+00:01:55.974 --> 00:01:56.377
+units.
+
+00:01:56.797 --> 00:02:01.693
+Now, we make delta x three times smaller. What is the new smallest delta p?
+
+00:02:02.113 --> 00:02:07.163
+The product must stay the same. So delta p must be three times larger. Three
+
+00:02:07.163 --> 00:02:09.024
+times six is eighteen units.
+
+00:02:10.719 --> 00:02:15.676
+Here is a common mistake. People think that delta x is an error, made by a bad
+
+00:02:15.676 --> 00:02:16.375
+instrument.
+
+00:02:16.795 --> 00:02:20.769
+No! It is the spread of many good results, from many equal copies.
+
+00:02:21.189 --> 00:02:23.424
+Tomorrow, we look at this much more closely.
+
+00:02:25.120 --> 00:02:26.480
+Let's remember two things.
+
+00:02:26.900 --> 00:02:32.681
+One. Delta x times delta p is at least h-bar divided by two, for every state.
+
+00:02:33.101 --> 00:02:37.607
+Two. If one spread gets smaller, the smallest value of the other one gets
+
+00:02:37.607 --> 00:02:38.039
+larger.
+
+00:02:39.734 --> 00:02:44.583
+Your turn! We make delta x ten times smaller. What happens to the smallest
+
+00:02:44.583 --> 00:02:45.697
+possible delta p?
+
+00:02:46.117 --> 00:02:47.472
+Pause the video and think.
+
+00:02:51.892 --> 00:02:55.546
+It becomes ten times larger. The product has to stay the same.
+
+00:02:55.966 --> 00:02:59.804
+Excellent! In the next video, we put in real numbers. See you there!
