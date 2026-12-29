@@ -14,6 +14,8 @@ The **Sign in** dialog offers Google and a passwordless email link through Supab
 
 The database enrolls signed-in learners in Beginner, allows each learner to read their own enrollment and checklist rows, and serves the full course material after enrollment. Signed-in learners can open the first lecture and topic in each level before enrolling. Checklist updates are written to Supabase and retried if a network request fails. A new device loads the same enrollment and checklist when the learner signs in to the same account.
 
+Course access lasts two calendar months from the enrollment timestamp, calculated in UTC. Free Beginner enrollment starts the period immediately. A future paid checkout must record the verified purchase timestamp as `enrolled_at`. Supabase blocks access to locked resources and new course activity at the deadline and keeps the learner's existing enrollment and checklist. Repeating free enrollment keeps the original deadline.
+
 The build puts roadmap information in `dist/catalog.js` and private lesson material in the generated database seed. Serve `dist/` only. Keep the curriculum source files and the generated seed out of any public deployment. Access to the development repository also gives access to course scripts stored there.
 
 For the offline preview with video seeking, run `python3 serve.py` and open [the offline site](http://127.0.0.1:8080).

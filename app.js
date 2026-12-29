@@ -254,11 +254,14 @@ function glance(course) {
 }
 
 /* The course page: the steps, with one part open at a time. roadmap.js places the steps. */
+const accessDate = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeStyle: 'short' });
+
 function renderTrack(course, wanted = 0, part = -1) {
   const { id } = course;
   const topics = dailyCourses[id];
   const chapters = chapterPlan[id];
   const here = isEnrolled(id);
+  const deadline = cloud?.enrollmentDeadline(id);
   const next = nextLecture(course);
   const nextChapter = chapters.findIndex((_, index) => !chapterDone(id, index + 1)) + 1;
   views.track.className = `track-view ${id}`;
@@ -267,7 +270,7 @@ function renderTrack(course, wanted = 0, part = -1) {
     ? `<a class="btn btn-primary" href="${next ? dailyRoute(course, next.day, next.lecture) : reviewRoute(course)}">${next ? `${next.day === 1 && next.lecture === 1 ? 'Start' : 'Continue'} Day ${next.day}, Lecture ${next.lecture}` : 'Open final review'}${arrowIcon}</a>`
     : here
     ? `<a class="btn btn-primary" href="${nextChapter ? chapterRoute(course, nextChapter) : reviewRoute(course)}">${nextChapter ? `${nextChapter === 1 ? 'Start' : 'Continue to'} Chapter ${nextChapter}` : 'Open final review'}${arrowIcon}</a>`
-    : `<a class="btn btn-primary" href="${enrolRoute(course)}">Enroll now${arrowIcon}</a>`;
+    : `<a class="btn btn-primary" href="${enrolRoute(course)}">${deadline ? 'View access status' : 'Enroll now'}${arrowIcon}</a>`;
   const practiceButton = here && written ? pdfLink(id) : here
     ? `<a class="btn btn-quiet" href="${dailyRoute(course, next?.day ?? 1, next?.lecture ?? 1)}">${next ? `Practice · ${topicName(next.day)}` : 'Revisit practice'}</a>`
     : `<a class="btn btn-quiet" href="${dailyRoute(course, 1)}">${activeName ? 'Try one lecture before enrolling' : 'Log in to try a lecture'}</a>`;
@@ -300,6 +303,7 @@ function renderTrack(course, wanted = 0, part = -1) {
         <h1 id="track-title" tabindex="-1">${course.level}</h1>
         <p class="offer">${COURSE_LENGTH}, ${freeCourse(id) ? 'free' : priceOf(id)}</p>
         <p class="lead">${course.pitch}</p>
+        ${deadline ? `<p class="quiet">Access ${here ? 'ends' : 'ended'} ${accessDate.format(deadline)}.</p>` : ''}
         <div class="actions">
           ${enrolButton}
           <a class="btn btn-quiet full-roadmap-link" href="${fullRoadmapRoute(course)}">View full roadmap${arrowIcon}</a>
@@ -613,7 +617,18 @@ function renderEnrol(course, resume = false) {
   const { id } = course;
   const paid = !freeCourse(id);
   const done = isEnrolled(id);
+  const deadline = cloud?.enrollmentDeadline(id);
   views.enrol.className = `player enrol-view ${id}`;
+  if (deadline && !done) {
+    views.enrol.innerHTML = `
+      <div class="player-top"><a class="player-day" href="${courseRoute(course)}">${arrowIcon}<span>${course.level} course</span></a></div>
+      <div class="card">
+        <h1 tabindex="-1">Course access ended</h1>
+        <p>Your two-month access period ended ${accessDate.format(deadline)}. Your checklist progress is saved in your account.</p>
+      </div>
+      <div class="player-actions"><a class="btn btn-quiet" href="${courseRoute(course)}">Back to the course</a></div>`;
+    return;
+  }
   const step = (state, title, body) => `<li class="${state}"><span class="dot" aria-hidden="true">${state === 'done' ? tickIcon : ''}</span><div><h2>${title}</h2>${body}</div></li>`;
   const accountStep = activeName
     ? step('done', 'Your account', `<p>Signed in as ${escaped(activeName)}.</p>`)
@@ -632,15 +647,15 @@ function renderEnrol(course, resume = false) {
     </div>` : '';
   const ways = [['upi', 'UPI'], ['card', 'Card'], ['bank', 'Net banking']];
   const pay = !paid
-    ? step(activeName ? 'now' : 'later', 'Nothing to pay', '<p>The Beginner course is free, all 30 days of it.</p>')
-    : cloud ? step('later', 'Enrollment', '<p>Paid enrollment will be available when checkout opens.</p>')
+    ? step(activeName ? 'now' : 'later', 'Nothing to pay', cloud ? '<p>Beginner is free. You’ll have two months from enrollment to finish the 30-day course.</p>' : '<p>The Beginner course is free, all 30 days of it.</p>')
+    : cloud ? step('later', 'Enrollment', '<p>Paid enrollment will open when checkout is available. Access lasts two months from purchase.</p>')
     : step(activeName ? 'now' : 'later', `Pay ${priceOf(id)}`, `<fieldset class="ways" ${activeName ? '' : 'disabled'}><legend class="sr-only">How would you like to pay?</legend>${ways.map(([key, name], i) => `<label><input type="radio" name="way" value="${key}"${i ? '' : ' checked'}> ${name}</label>`).join('')}</fieldset>
       ${PAYMENTS_LIVE ? '' : '<p class="test-note">Payments aren’t switched on yet. This is a test checkout, so no card details are asked for and no money moves.</p>'}`);
   document.querySelector('#enrol').innerHTML = `
     <div class="player-top"><a class="player-day" href="${courseRoute(course)}">${arrowIcon}<span>${course.level} course</span></a></div>
     <div class="card">
       ${done
-        ? `<h1 tabindex="-1">You’re in.</h1><p>${course.level} is open for you, ${escaped(activeName)}. Four lectures a day, starting whenever you like.</p>`
+        ? `<h1 tabindex="-1">You’re in.</h1><p>${course.level} is open for you, ${escaped(activeName)}. ${deadline ? `Your access ends ${accessDate.format(deadline)}.` : 'Four lectures a day, starting whenever you like.'}</p>`
         : `<h1 tabindex="-1">Enroll in ${course.level}</h1><p>${resume ? 'Enroll to open the activity you selected.' : `${COURSE_LENGTH}. ${COURSE_DAYS} days, four short lectures a day.`}</p><ol class="steps">${accountStep}${pay}</ol>${mail}<p id="enrollment-error" class="feedback" role="status"></p>`}
     </div>
     <div class="player-actions">${done
@@ -1096,14 +1111,14 @@ document.querySelector('#resource-filters').addEventListener('click', event => {
 });
 
 function redraw() {
-  if (!activeName) {
+  const [id, mode, number] = location.hash.slice(1).split('/');
+  if (!activeName || (cloud?.enrollmentDeadline(id) && !isEnrolled(id))) {
     play.reading = null;
     player.replaceChildren();
     views.lesson.replaceChildren();
     views.notes.replaceChildren();
     if (views.chapter.hidden) views.chapter.replaceChildren();
   }
-  const [id, mode, number] = location.hash.slice(1).split('/');
   if (cloud && (!views.cloud.hidden || !views.chapter.hidden)) {
     showPage(true);
     return;

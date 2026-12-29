@@ -11,7 +11,8 @@ const returnPageKey = 'quantum-in-four:sign-in-page';
 let user = null;
 let loading = Boolean(client);
 let accountError = false;
-let enrollments = new Set();
+let enrollments = new Map();
+let expiryTimer;
 let progress = new Set();
 let pending = new Map();
 let generation = 0;
@@ -23,6 +24,24 @@ const activityKey = ({ course_id, position, task }) => JSON.stringify([course_id
 const contentKey = (course, resource) => `${course}/${resource}`;
 const queueKey = id => `quantum-in-four:pending:${config.url}:${id}`;
 const signal = name => window.dispatchEvent(new Event(name));
+const enrollmentDeadline = course => enrollments.get(course) ?? null;
+const isEnrolled = course => enrollmentDeadline(course) > Date.now();
+const hasExpired = course => enrollments.has(course) && !isEnrolled(course);
+
+function watchEnrollmentDeadlines() {
+  clearTimeout(expiryTimer);
+  const now = Date.now();
+  const deadline = Math.min(...[...enrollments.values()].filter(value => value > now));
+  if (!Number.isFinite(deadline)) return;
+  expiryTimer = setTimeout(() => {
+    if (Date.now() >= deadline) {
+      clearContent();
+      signal('cloudaccount');
+      void syncAccount();
+    }
+    watchEnrollmentDeadlines();
+  }, Math.min(deadline - now, 2_147_483_647));
+}
 
 function clearContent() {
   contentCache.clear();
@@ -31,6 +50,11 @@ function clearContent() {
     delete media.captions;
   }
   captionUrls.clear();
+}
+
+function cachedContent(course, resource) {
+  const item = contentCache.get(contentKey(course, resource));
+  return item && (item.preview || isEnrolled(course)) ? item.payload : null;
 }
 
 function setCaption(media, text) {
@@ -57,13 +81,29 @@ function savePending() {
   }
 }
 
+function canSyncProgress({ course_id, position, task }) {
+  if (!hasExpired(course_id)) return true;
+  if (position === 1 && ['lecture-1', 'lecture-1-answered'].includes(task)) return true;
+  return position === (course_id === 'beginner' ? 1 : 2) && task === 'topic-notes-1-read';
+}
+
 async function flushProgress() {
   if (!user || !pending.size || flushing) return;
   const version = generation;
   flushing = true;
   try {
     while (generation === version && pending.size) {
+      for (const [key, row] of pending) {
+        if (!canSyncProgress(row)) {
+          pending.delete(key);
+          progress.delete(key);
+        }
+      }
       const batch = [...pending.entries()].slice(0, 50);
+      if (!batch.length) {
+        savePending();
+        break;
+      }
       const { error } = await client.from('learning_progress').upsert(batch.map(([, row]) => row), {
         onConflict: 'user_id,course_id,position,task',
         ignoreDuplicates: true,
@@ -102,15 +142,16 @@ async function syncAccount() {
   const sequence = ++request;
   try {
     const [result, latest] = await Promise.all([
-      client.from('course_enrollments').select('course_id'),
+      client.from('course_enrollments').select('course_id,expires_at'),
       readProgress(),
     ]);
     if (result.error) throw result.error;
     if (version !== generation || sequence !== request) return;
-    const incoming = new Set(result.data.map(row => row.course_id));
-    const changed = incoming.size !== enrollments.size || [...incoming].some(id => !enrollments.has(id));
+    const incoming = new Map(result.data.map(row => [row.course_id, Date.parse(row.expires_at)]));
+    const changed = incoming.size !== enrollments.size || [...incoming].some(([id, expiry]) => expiry !== enrollments.get(id));
     if (changed) clearContent();
     enrollments = incoming;
+    watchEnrollmentDeadlines();
     // Completed items are append-only. Keep any successful writes made during this fetch.
     progress = new Set([...progress, ...latest, ...pending.keys()]);
     const announceAccount = loading || accountError || changed;
@@ -139,7 +180,8 @@ function receiveSession(session) {
   writeError = false;
   flushing = false;
   clearContent();
-  enrollments = new Set();
+  enrollments = new Map();
+  watchEnrollmentDeadlines();
   pending = user ? getPending(user.id) : new Map();
   progress = new Set(pending.keys());
   signal('cloudaccount');
@@ -230,25 +272,35 @@ async function enrollBeginner() {
   if (!user || loading || accountError) throw new Error('Sign in to enroll in Beginner.');
   const version = generation;
   const { error } = await client.rpc('enroll_in_beginner');
-  if (error) throw new Error('Could not save your enrollment. Please try again.');
   if (version !== generation) return false;
-  // Invalidate a refresh that began before this enrollment request was saved.
-  request++;
-  enrollments.add('beginner');
+  if (error) {
+    if (error.message === 'Course access has expired') {
+      await syncAccount();
+      throw new Error('Your two-month access period has ended.');
+    }
+    throw new Error('Could not save your enrollment. Please try again.');
+  }
+  // Fetch the actual server deadline after enrolling.
+  await syncAccount();
+  if (version !== generation || !isEnrolled('beginner')) return false;
   signal('enrolchange');
   return true;
 }
 
 async function loadContent(course, resource) {
   if (!user || loading || accountError) throw new Error('Sign in to open this material.');
+  const cached = cachedContent(course, resource);
+  if (cached) return cached;
   const key = contentKey(course, resource);
-  if (contentCache.has(key)) return contentCache.get(key);
   const version = generation;
-  const { data, error } = await client.from('course_content').select('payload')
+  const { data, error } = await client.from('course_content').select('payload,preview')
     .eq('course_id', course).eq('resource', resource).maybeSingle();
   if (version !== generation) throw new Error('Your session changed. Please try again.');
   if (error) throw new Error('Could not load the course material. Please try again.');
-  if (!data) throw new Error('This material is unavailable for your account.');
+  if (!data || (!data.preview && !isEnrolled(course))) {
+    if (hasExpired(course)) throw new Error('Your two-month access period has ended.');
+    throw new Error('This material is unavailable for your account.');
+  }
   const [kind, dayOrChapter, lecture] = resource.split('/');
   if (kind === 'lecture' || kind === 'lecture-written') {
     setCaption(lectureMedia[`${course}/${dayOrChapter}/${lecture}`], data.payload.captions);
@@ -258,7 +310,7 @@ async function loadContent(course, resource) {
       captions.forEach((text, index) => setCaption(media?.[section]?.[index], text));
     }
   }
-  contentCache.set(key, data.payload);
+  contentCache.set(key, data);
   return data.payload;
 }
 
@@ -280,6 +332,7 @@ async function askQubit(body, signal) {
 function markComplete(course, position, task) {
   if (!user) return;
   const row = { user_id: user.id, course_id: course, position: Number(position), task };
+  if (!canSyncProgress(row)) return;
   const key = activityKey(row);
   if (progress.has(key)) return;
   progress.add(key);
@@ -298,7 +351,7 @@ globalThis.QuantumCloud = {
   recordVideoProgress,
   adminLearners: (search, offset) => adminRequest('admin_learners', { p_search: search, p_offset: offset }),
   adminLearnerActivity: id => adminRequest('admin_learner_activity', { p_user_id: id }),
-  isEnrolled: course => enrollments.has(course),
+  isEnrolled, enrollmentDeadline,
   completed: (course, position, task) => progress.has(activityKey({ course_id: course, position: Number(position), task })),
-  content: (course, resource) => contentCache.get(contentKey(course, resource)),
+  content: cachedContent,
 };

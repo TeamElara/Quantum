@@ -28,7 +28,7 @@ test('private learner activity, preview authorization and cross-session video ra
         ('${admin}', 'google', '{"email":"admin@example.test","email_verified":false}');
       insert into auth.audit_log_entries (payload) values ('{"actor_id":"${learner}","action":"login"}');
     `);
-    for (const file of ['20261227000100_learning_backend.sql', '20261228104156_learner_admin_dashboard.sql']) {
+    for (const file of ['20261227000100_learning_backend.sql', '20261228104156_learner_admin_dashboard.sql', '20261229074704_course_access_expiry.sql']) {
       await db.exec(await readFile(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
     }
     await db.query("insert into quantum_private.learner_admins values ('admin@example.test')");
@@ -62,6 +62,14 @@ test('private learner activity, preview authorization and cross-session video ra
     await db.query('select public.enroll_in_beginner()');
     await db.query("insert into public.learning_progress (user_id, course_id, position, task) values ($1,'beginner',1,'lecture-1')", [learner]);
 
+    await db.exec('reset role');
+    await db.query("insert into public.course_enrollments (user_id, course_id) values ($1,'advanced')", [learner]);
+    await login(learner);
+    await report(learner, [[0, 10000]], 'advanced', 2);
+    await db.exec("reset role; update public.course_enrollments set enrolled_at = now() - interval '3 months' where course_id = 'advanced'");
+    await login(learner);
+    await assert.rejects(report(learner, [[10000, 20000]], 'advanced', 2), /unavailable/);
+
     await login(admin);
     await assert.rejects(db.query("select public.admin_learners('',0)"), /Admin access is required/);
     await db.exec(`reset role; update auth.identities set identity_data = '{"email":"admin@example.test","email_verified":true}' where provider = 'google'`);
@@ -74,10 +82,12 @@ test('private learner activity, preview authorization and cross-session video ra
     assert.equal(overview.learners[0].email, 'learner@example.test');
     const [{ data: detail }] = (await db.query('select public.admin_learner_activity($1) as data', [learner])).rows;
     assert.equal(detail.logins.length, 1);
-    assert.equal(detail.enrollments[0].course, 'beginner');
+    assert.deepEqual(detail.enrollments.map(entry => entry.course), ['beginner', 'advanced']);
     assert.equal(detail.lectures[0].lecture, 1);
-    assert.equal(detail.videos[0].viewed_ms, 40000);
-    assert.equal(detail.videos[0].title, 'A test video');
+    const previewVideo = detail.videos.find(video => video.course === 'beginner');
+    assert.equal(previewVideo.viewed_ms, 40000);
+    assert.equal(previewVideo.title, 'A test video');
+    assert.equal(detail.videos.find(video => video.course === 'advanced').viewed_ms, 10000);
   } finally {
     await db.close();
   }
