@@ -1,0 +1,124 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.631
+Hello, and welcome to day twenty seven! Today, we look inside a computer, and
+
+00:00:05.631 --> 00:00:07.330
+inside a hospital scanner.
+
+00:00:07.750 --> 00:00:10.812
+We begin with the most important material of our time.
+
+00:00:12.859 --> 00:00:17.643
+To build a computer, you need something that you can switch: on, and off. A
+
+00:00:17.643 --> 00:00:22.554
+metal always conducts. An insulator never does. So neither of them is enough.
+
+00:00:22.974 --> 00:00:27.831
+A semiconductor lies in between. And we can control, how well it conducts.
+
+00:00:29.879 --> 00:00:34.917
+The most famous semiconductor is silicon. It is made from sand! Its gap is
+
+00:00:34.917 --> 00:00:37.231
+about one point one electronvolts.
+
+00:00:37.651 --> 00:00:42.547
+That is small enough, that heat can lift a few electrons across. But only a
+
+00:00:42.547 --> 00:00:45.289
+few. So pure silicon conducts very weakly.
+
+00:00:47.337 --> 00:00:52.382
+There are three ways, to make silicon conduct better. First: heat. More
+
+00:00:52.382 --> 00:00:57.782
+electrons jump across the gap. Second: light. A photon can lift an electron.
+
+00:00:57.782 --> 00:01:00.766
+This is how solar panels and cameras work.
+
+00:01:01.186 --> 00:01:04.649
+And third: impurities. This is the most important way.
+
+00:01:06.697 --> 00:01:11.645
+Silicon has four outer electrons. In the crystal, all of them are busy,
+
+00:01:11.645 --> 00:01:16.662
+holding the neighbours. Now we replace one silicon atom with phosphorus.
+
+00:01:16.662 --> 00:01:19.170
+Phosphorus has five outer electrons!
+
+00:01:19.590 --> 00:01:24.043
+Four of them are busy. But the fifth one is free to move. This is called
+
+00:01:24.043 --> 00:01:24.970
+n-type silicon.
+
+00:01:27.018 --> 00:01:32.278
+Now we do the opposite. Boron has only three outer electrons. So one place
+
+00:01:32.278 --> 00:01:35.618
+stays empty. This empty place is called a hole.
+
+00:01:36.038 --> 00:01:41.029
+A neighbouring electron can jump into it, and leaves a new hole behind. So the
+
+00:01:41.029 --> 00:01:44.932
+hole moves, like a positive particle! This is p-type silicon.
+
+00:01:46.980 --> 00:01:51.968
+Adding foreign atoms on purpose is called doping. And how much do you need?
+
+00:01:51.968 --> 00:01:56.890
+Amazingly little! One foreign atom, among a million silicon atoms, already
+
+00:01:56.890 --> 00:01:58.154
+changes everything.
+
+00:02:00.202 --> 00:02:04.869
+Now put a p-type piece and an n-type piece together. You get a diode. It lets
+
+00:02:04.869 --> 00:02:08.264
+the current pass in one direction, but not in the other.
+
+00:02:08.684 --> 00:02:11.402
+LEDs and solar panels are special diodes.
+
+00:02:13.449 --> 00:02:18.282
+Here is a common mistake. Many people think: n-type silicon is negatively
+
+00:02:18.282 --> 00:02:18.812
+charged.
+
+00:02:19.232 --> 00:02:24.365
+But it is neutral! Phosphorus has one more electron. But it also has one more
+
+00:02:24.365 --> 00:02:25.832
+proton in its nucleus.
+
+00:02:27.879 --> 00:02:29.240
+Let's remember two things.
+
+00:02:29.660 --> 00:02:34.583
+One. Electrons can cross a small gap, with the help of heat, light, or doping.
+
+00:02:35.003 --> 00:02:38.835
+Two. n-type has extra electrons, and p-type has holes.
+
+00:02:40.882 --> 00:02:43.474
+Your turn! What is a hole, in a semiconductor?
+
+00:02:43.894 --> 00:02:45.249
+Pause the video and think.
+
+00:02:49.669 --> 00:02:53.925
+A place, where an electron is missing. It moves like a positive charge.
+
+00:02:54.345 --> 00:02:58.674
+Well done! In the next video, we build the most important switch in the world.
+
+00:02:58.674 --> 00:02:59.452
+See you there!
