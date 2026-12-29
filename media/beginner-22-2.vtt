@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.373
+Welcome back! Two spots on the screen. But what exactly is it, that has only
+
+00:00:05.373 --> 00:00:06.064
+two values?
+
+00:00:06.484 --> 00:00:11.086
+Its name is spin. And it is one of the strangest properties of the electron.
+
+00:00:12.606 --> 00:00:17.616
+Let’s start with the silver atom. It has forty seven electrons. Forty six of
+
+00:00:17.616 --> 00:00:20.583
+them make pairs, and their magnetism cancels.
+
+00:00:21.003 --> 00:00:26.114
+Only one electron is left, the outermost one. So the whole atom behaves like
+
+00:00:26.114 --> 00:00:28.602
+the tiny magnet of a single electron.
+
+00:00:30.122 --> 00:00:35.105
+Now measure the spin of an electron. You can choose any direction you like.
+
+00:00:35.105 --> 00:00:38.493
+Either you get plus h-bar over two. We call it: up.
+
+00:00:38.913 --> 00:00:42.109
+Or you get minus h-bar over two. We call it: down.
+
+00:00:42.529 --> 00:00:45.379
+It is never zero, and never anything in between.
+
+00:00:46.899 --> 00:00:51.212
+You know kets already. So we write a ket with an arrow up, and a ket with an
+
+00:00:51.212 --> 00:00:51.837
+arrow down.
+
+00:00:52.257 --> 00:00:56.598
+And of course, there can be a superposition of the two. Then the squares of
+
+00:00:56.598 --> 00:00:59.782
+the amplitudes tell us the chances for up and for down.
+
+00:01:01.302 --> 00:01:05.942
+Is the electron really spinning? The name was chosen, because people first
+
+00:01:05.942 --> 00:01:08.450
+imagined a small ball that turns around.
+
+00:01:08.870 --> 00:01:13.284
+But this picture fails. To make the magnetism that we measure, its surface
+
+00:01:13.284 --> 00:01:15.490
+would have to move faster than light!
+
+00:01:15.910 --> 00:01:20.193
+And as far as we know, the electron has no size at all. So nothing is
+
+00:01:20.193 --> 00:01:20.752
+rotating.
+
+00:01:22.272 --> 00:01:27.009
+So what is it then? The electron has a mass. It has a charge. And it has a
+
+00:01:27.009 --> 00:01:28.097
+spin. That’s all!
+
+00:01:28.517 --> 00:01:33.220
+You don’t ask, what the charge of an electron is made of. The electron simply
+
+00:01:33.220 --> 00:01:36.273
+has it. And with the spin, it is exactly the same.
+
+00:01:37.793 --> 00:01:42.075
+And you have met it before! Spin is the fourth quantum number from last week.
+
+00:01:42.495 --> 00:01:47.794
+It is the reason, why each orbital has room for two electrons. One is up, and
+
+00:01:47.794 --> 00:01:51.786
+one is down. So spin decides how the periodic table looks.
+
+00:01:53.306 --> 00:01:57.960
+Spin is a perfect example for everything you have learned. There are only two
+
+00:01:57.960 --> 00:02:00.377
+results. It cannot be simpler than that!
+
+00:02:00.797 --> 00:02:05.471
+And all the rules are there: superposition, amplitudes, the Born rule, and the
+
+00:02:05.471 --> 00:02:06.010
+collapse.
+
+00:02:06.430 --> 00:02:11.272
+Such a system with two states even has its own name: a qubit. You will see it
+
+00:02:11.272 --> 00:02:14.039
+again, when we talk about quantum computers.
+
+00:02:15.559 --> 00:02:20.445
+Here is a common mistake. People think that an electron can spin faster, or
+
+00:02:20.445 --> 00:02:21.487
+slower, or stop.
+
+00:02:21.907 --> 00:02:26.853
+No! You can change the direction of the spin. But its size is always the same,
+
+00:02:26.853 --> 00:02:29.073
+for every electron in the universe.
+
+00:02:30.593 --> 00:02:31.953
+Let's remember two things.
+
+00:02:32.373 --> 00:02:37.413
+One. Spin is a built-in property of the electron, like mass and charge.
+
+00:02:37.413 --> 00:02:38.832
+Nothing is rotating.
+
+00:02:39.252 --> 00:02:42.482
+Two. Every measurement gives up or down, and nothing else.
+
+00:02:44.002 --> 00:02:47.883
+Your turn! How many results can a spin measurement on an electron give?
+
+00:02:48.303 --> 00:02:49.658
+Pause the video and think.
+
+00:02:54.078 --> 00:02:56.702
+Two. And this is true for any direction you choose.
+
+00:02:57.122 --> 00:03:01.338
+Great job! In the next video, we measure the spin twice. See you there!

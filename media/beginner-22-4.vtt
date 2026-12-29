@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.454
+Welcome back! Last time, atoms behaved just like socks. If they were up, they
+
+00:00:05.454 --> 00:00:06.085
+stayed up.
+
+00:00:06.505 --> 00:00:09.978
+Today, we turn one box. And then, everything changes!
+
+00:00:11.498 --> 00:00:16.279
+We take atoms that are surely up. And we send them into a horizontal box, H.
+
+00:00:16.699 --> 00:00:21.025
+Half of them come out left, and half of them come out right. That is not so
+
+00:00:21.025 --> 00:00:23.678
+strange. We knew nothing about left and right.
+
+00:00:25.198 --> 00:00:29.573
+Now take only the atoms that came out right. What do we know about them?
+
+00:00:29.573 --> 00:00:32.065
+First, we found up. Then, we found right.
+
+00:00:32.485 --> 00:00:36.994
+If atoms were like socks, they would now be both: up, and right. Let’s check
+
+00:00:36.994 --> 00:00:38.299
+this with a third box!
+
+00:00:39.819 --> 00:00:44.453
+We send them into a V box again. They were all up before. So now, they should
+
+00:00:44.453 --> 00:00:45.416
+all be up again.
+
+00:00:45.836 --> 00:00:49.116
+But look! Half of them come out up. And half of them come out down!
+
+00:00:49.536 --> 00:00:54.312
+These atoms were surely up. We only asked them about left and right. And now,
+
+00:00:54.312 --> 00:00:55.677
+half of them are down!
+
+00:00:57.197 --> 00:01:02.102
+Let’s go through it step by step. First, we measured vertical, and kept up.
+
+00:01:02.102 --> 00:01:07.006
+Then, we measured horizontal, and kept right. Then vertical again: half up,
+
+00:01:07.006 --> 00:01:07.921
+and half down.
+
+00:01:08.341 --> 00:01:12.649
+So the horizontal measurement has erased the first result. The atoms have
+
+00:01:12.649 --> 00:01:14.360
+forgotten, that they were up.
+
+00:01:15.880 --> 00:01:20.497
+Socks do not behave like this! Take your black socks, and sort them by size:
+
+00:01:20.497 --> 00:01:24.263
+small and large. They are still black. They do not turn white!
+
+00:01:24.683 --> 00:01:29.026
+So the sock picture is wrong. The atoms did not have both answers all along.
+
+00:01:30.546 --> 00:01:35.473
+So what is the explanation? The state right is itself a superposition of up
+
+00:01:35.473 --> 00:01:39.547
+and down. Both amplitudes are one over the square root of two.
+
+00:01:39.967 --> 00:01:44.197
+Square them, and you get one half for up, and one half for down. This is
+
+00:01:44.197 --> 00:01:45.372
+exactly what we saw!
+
+00:01:46.892 --> 00:01:51.691
+So an atom that is surely right, has no definite answer for up and down. Only
+
+00:01:51.691 --> 00:01:53.622
+one of the two can be definite.
+
+00:01:54.042 --> 00:01:58.464
+Does this remind you of something? Position and momentum! They are such a
+
+00:01:58.464 --> 00:02:01.371
+pair, too. Sharp in one means open in the other.
+
+00:02:02.891 --> 00:02:07.873
+Let’s count! One thousand atoms are up. After box H, we keep only right. That
+
+00:02:07.873 --> 00:02:08.909
+is five hundred.
+
+00:02:09.329 --> 00:02:14.478
+Then box V sends half of them down. That is two hundred and fifty. And without
+
+00:02:14.478 --> 00:02:16.063
+box H, it would be zero!
+
+00:02:17.583 --> 00:02:22.387
+Here is a common mistake. People say that box H is just a bad machine, that
+
+00:02:22.387 --> 00:02:23.476
+shakes the atoms.
+
+00:02:23.896 --> 00:02:28.542
+No! It is the same with a perfect box. The state right simply contains no
+
+00:02:28.542 --> 00:02:29.942
+answer for up or down.
+
+00:02:31.462 --> 00:02:32.823
+Let's remember two things.
+
+00:02:33.243 --> 00:02:37.128
+One. Measuring one direction erases, what you knew about the other.
+
+00:02:37.548 --> 00:02:41.518
+Two. Vertical and horizontal spin cannot both be definite.
+
+00:02:43.038 --> 00:02:47.693
+Your turn! An atom has just been found right. Does it have a definite vertical
+
+00:02:47.693 --> 00:02:47.991
+spin?
+
+00:02:48.411 --> 00:02:49.766
+Pause the video and think.
+
+00:02:54.186 --> 00:02:57.341
+No. It is in an equal superposition of up and down.
+
+00:02:57.761 --> 00:03:02.192
+Wonderful! Tomorrow, particles go through walls. See you on day twenty three!
