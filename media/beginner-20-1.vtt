@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.140
+Hello, and welcome to day twenty! Today, we find out where the colours of
+
+00:00:05.140 --> 00:00:06.136
+atoms come from.
+
+00:00:06.556 --> 00:00:11.313
+Why is a neon sign red? And why does a street lamp shine yellow? It all starts
+
+00:00:11.313 --> 00:00:12.045
+with a jump.
+
+00:00:14.296 --> 00:00:19.686
+An electron can jump from one level to another one. To go up, it needs energy.
+
+00:00:19.686 --> 00:00:23.072
+So it takes in a photon. We call this absorption.
+
+00:00:23.492 --> 00:00:27.784
+And when it falls down, it must give the energy away. So it sends out a
+
+00:00:27.784 --> 00:00:29.597
+photon. We call this emission.
+
+00:00:31.848 --> 00:00:36.856
+And the energy of the photon must be exactly the energy between the two
+
+00:00:36.856 --> 00:00:41.722
+levels. So h times f equals the upper energy, minus the lower energy.
+
+00:00:42.142 --> 00:00:46.275
+This is one of the most important formulas in this whole course. So please
+
+00:00:46.275 --> 00:00:47.560
+take a good look at it.
+
+00:00:49.811 --> 00:00:54.478
+You can think of a ladder. You can stand on one step, or on the next one. But
+
+00:00:54.478 --> 00:00:55.508
+never in between.
+
+00:00:55.928 --> 00:01:00.817
+But be careful: on a real ladder, all the steps have the same distance. In an
+
+00:01:00.817 --> 00:01:04.627
+atom, they do not. They get closer and closer, near the top.
+
+00:01:06.878 --> 00:01:11.788
+What happens, if the energy of a photon does not match? Then the photon just
+
+00:01:11.788 --> 00:01:13.855
+flies past. The atom ignores it.
+
+00:01:14.275 --> 00:01:19.065
+This is why glass is transparent! Visible photons do not have enough energy,
+
+00:01:19.065 --> 00:01:22.468
+for the big gap in glass. So they go straight through.
+
+00:01:24.720 --> 00:01:29.838
+An excited electron does not stay up there for a long time. Usually, it waits
+
+00:01:29.838 --> 00:01:34.490
+only about a hundred millionth of a second. Then it falls down, all by
+
+00:01:34.490 --> 00:01:34.956
+itself.
+
+00:01:35.376 --> 00:01:40.362
+But nobody can say the exact moment. As always in quantum mechanics, we only
+
+00:01:40.362 --> 00:01:41.872
+know the probabilities.
+
+00:01:44.123 --> 00:01:49.320
+Let’s calculate an example with hydrogen. The first level is at minus thirteen
+
+00:01:49.320 --> 00:01:53.918
+point six electronvolts. The second one is at minus three point four.
+
+00:01:54.338 --> 00:01:59.226
+The difference is ten point two electronvolts. This is the photon that the
+
+00:01:59.226 --> 00:02:03.387
+atom needs. It is ultraviolet light, so our eyes cannot see it.
+
+00:02:05.639 --> 00:02:10.277
+Here is a common mistake. People think that a photon with a little too much
+
+00:02:10.277 --> 00:02:13.308
+energy is fine, and that the atom keeps the rest.
+
+00:02:13.728 --> 00:02:18.266
+No! To jump between two levels, the energy must match. Too little does not
+
+00:02:18.266 --> 00:02:20.780
+work, and too much does not work, either.
+
+00:02:23.031 --> 00:02:24.391
+Let's remember two things.
+
+00:02:24.811 --> 00:02:29.978
+One. An atom takes in, or gives away, exactly the energy between two levels.
+
+00:02:30.398 --> 00:02:34.598
+Two. If the energy of a photon does not match, it just flies past.
+
+00:02:36.850 --> 00:02:41.361
+Your turn! A gap is two electronvolts. A photon has one point five
+
+00:02:41.361 --> 00:02:43.684
+electronvolts. Can it be absorbed?
+
+00:02:44.104 --> 00:02:45.459
+Pause the video and think.
+
+00:02:49.879 --> 00:02:54.005
+No. The energy does not match the gap, so the photon flies past.
+
+00:02:54.425 --> 00:02:58.895
+Great! In the next video, we calculate the real colours of hydrogen. See you
+
+00:02:58.895 --> 00:02:59.248
+there!
