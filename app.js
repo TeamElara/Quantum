@@ -635,16 +635,6 @@ function renderEnrol(course, resume = false) {
     : step('now', 'Your account', cloud
       ? '<p>Sign in to save your enrollment and checklist progress.</p><div class="actions"><button type="button" class="btn btn-primary" data-account="old">Sign in</button></div>'
       : '<p>It keeps your progress and your streak.</p><div class="actions"><button type="button" class="btn btn-primary" data-account="new">Sign up</button><button type="button" class="btn btn-quiet" data-account="old">I have an account</button></div>');
-  const saved = mailChoice();
-  const mail = activeName ? `
-    <div class="mail">
-      <label class="mail-tick"><input type="checkbox" id="mail-ok"${saved ? ' checked' : ''}><span>I would like to receive email from Team Elara and learn about other courses related to ${escaped(course.title)}.</span></label>
-      <div class="mail-more" id="mail-more"${saved ? '' : ' hidden'}>
-        <label for="mail-address">Email</label>
-        <input type="email" id="mail-address" maxlength="254" autocomplete="email" placeholder="you@example.com" value="${escaped(saved)}"${saved ? ' required' : ''}>
-        ${MAIL_LIVE ? '' : '<p class="test-note">Emails aren’t switched on yet. For now your address is kept in this browser only.</p>'}
-      </div>
-    </div>` : '';
   const ways = [['upi', 'UPI'], ['card', 'Card'], ['bank', 'Net banking']];
   const pay = !paid
     ? step(activeName ? 'now' : 'later', 'Nothing to pay', cloud ? '<p>Beginner is free. You’ll have two months from enrollment to finish the 30-day course.</p>' : '<p>The Beginner course is free, all 30 days of it.</p>')
@@ -656,23 +646,14 @@ function renderEnrol(course, resume = false) {
     <div class="card">
       ${done
         ? `<h1 tabindex="-1">You’re in.</h1><p>${course.level} is open for you, ${escaped(activeName)}. ${deadline ? `Your access ends ${accessDate.format(deadline)}.` : 'Four lectures a day, starting whenever you like.'}</p>`
-        : `<h1 tabindex="-1">Enroll in ${course.level}</h1><p>${resume ? 'Enroll to open the activity you selected.' : `${COURSE_LENGTH}. ${COURSE_DAYS} days, four short lectures a day.`}</p><ol class="steps">${accountStep}${pay}</ol>${mail}<p id="enrollment-error" class="feedback" role="status"></p>`}
+        : `<h1 tabindex="-1">Enroll in ${course.level}</h1><p>${resume ? 'Enroll to open the activity you selected.' : `${COURSE_LENGTH}. ${COURSE_DAYS} days, four short lectures a day.`}</p><ol class="steps">${accountStep}${pay}</ol><p id="enrollment-error" class="feedback" role="status"></p>`}
     </div>
     <div class="player-actions">${done
       ? `<a class="btn btn-primary" href="${hasNotes(id) ? dailyRoute(course, 1) : chapterRoute(course, 1)}">${hasNotes(id) ? 'Start Day 1' : 'Start Chapter 1'}</a><a class="btn btn-quiet" href="${courseRoute(course)}">See the roadmap</a>`
       : cloud && paid ? `<a class="btn btn-quiet" href="${dailyRoute(course, 1)}">Try the first lecture</a>`
       : `<button type="button" class="btn btn-primary" id="enrol-go" ${activeName ? '' : 'disabled'}>${paid ? `Pay ${priceOf(id)}${PAYMENTS_LIVE ? '' : ' (test)'}` : 'Enroll for free'}</button>`}</div>`;
   for (const button of views.enrol.querySelectorAll('[data-account]')) button.addEventListener('click', () => openAccount(button.dataset.account === 'new'));
-  const mailOk = document.querySelector('#mail-ok');
-  const mailAddress = document.querySelector('#mail-address');
-  mailOk?.addEventListener('change', () => {
-    document.querySelector('#mail-more').hidden = !mailOk.checked;
-    mailAddress.required = mailOk.checked;
-    if (mailOk.checked) mailAddress.focus();
-  });
   document.querySelector('#enrol-go')?.addEventListener('click', async (event) => {
-    if (mailOk?.checked && !mailAddress.reportValidity()) return;
-    saveMailChoice(mailOk?.checked ? mailAddress.value.trim() : '');
     const learner = activeLearnerId();
     const request = location.hash;
     const button = event.currentTarget;

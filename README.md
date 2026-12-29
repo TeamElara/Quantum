@@ -40,7 +40,7 @@ Each course starts at Chapter 1. The updated PDFs supply the numbered topics for
 
 Beginner includes 120 full written lectures with examples, figures and end-of-lecture checks. The four `notes-beginner-*.js` files hold the lectures. Intermediate and Advanced each have 120 practice lectures. **Tests.** Beginner has four weekly tests of 12 questions and a final test of 25. 70% passes, and the order changes every time. The questions are in `quiz-beginner.js`, one per line, and `quiz.js` runs them. Each finished attempt sends a `testscore` event with `{ course, test, score, total }`. Passing everything and finishing the lectures opens the certificate (`certificate.js`), which the learner saves as a PDF. The browser decides who has finished, so a server has to confirm it before a certificate counts as proof. The other levels have four short checks and a final self-check.
 
-The **View full roadmap** button opens the day-by-day outline at `#level/roadmap`. Beginner also has daily PDFs and one combined download for enrolled learners. The email opt-in on the enrollment page records the choice in the current browser.
+The **View full roadmap** button opens the day-by-day outline at `#level/roadmap`. Beginner also has daily PDFs and one combined download for enrolled learners.
 
 The Supabase build enables free Beginner enrollment and leaves paid enrollment closed until a payment provider is connected. The offline design preview uses browser-only accounts and test checkout. The daily-question streak lives in browser storage.
 

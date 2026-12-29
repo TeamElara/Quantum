@@ -331,13 +331,6 @@ details[open]::details-content { height: auto; }
 .ways label:has(:checked) { background: #2a2a29; }
 .steps .test-note { max-width: 30em; margin-top: 16px; color: var(--quiet); font-size: 16px; }
 .enrol-view .player-actions .btn { min-width: 190px; }
-.mail { max-width: 32em; padding-top: 22px; border-top: 1px solid var(--line); }
-.mail-tick { display: grid; grid-template-columns: 34px 1fr; gap: 16px; font-size: 17px; line-height: 1.45; cursor: pointer; }
-.mail-tick input { justify-self: center; margin-top: 2px; }
-.mail-more { display: grid; gap: 8px; margin: 16px 0 4px 50px; }
-.mail-more input { width: 100%; height: 50px; padding: 0 16px; border: 1.5px solid #555; border-radius: 10px; background: transparent; }
-.mail-more input::placeholder { color: #8b8b87; opacity: 1; }
-.mail-more .test-note { color: var(--quiet); font-size: 16px; }
 
 /* The course at a glance, under the steps */
 .glance { padding-top: clamp(28px, 3.4vw, 52px); }
