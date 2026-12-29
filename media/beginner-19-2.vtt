@@ -1,0 +1,127 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.332
+Welcome back! Now, we take the idea of the guitar string, and use it for an
+
+00:00:05.332 --> 00:00:05.900
+electron.
+
+00:00:06.320 --> 00:00:10.475
+We put the electron into a very tiny box. And the same thing happens!
+
+00:00:12.745 --> 00:00:17.449
+Imagine a box with two hard walls. The distance between the walls is L.
+
+00:00:17.449 --> 00:00:22.551
+Inside, the electron can move freely. But it can never leave the box, because
+
+00:00:22.551 --> 00:00:24.075
+the walls are too high.
+
+00:00:24.495 --> 00:00:29.064
+It sounds like a toy. But it already explains a lot, and engineers really
+
+00:00:29.064 --> 00:00:30.503
+build such boxes today!
+
+00:00:32.773 --> 00:00:37.804
+The electron is never found outside. So outside, its wavefunction is zero.
+
+00:00:38.224 --> 00:00:42.793
+And a wavefunction cannot make a sudden jump. So at the walls, it must be
+
+00:00:42.793 --> 00:00:43.419
+zero, too.
+
+00:00:43.839 --> 00:00:48.294
+Do you see it? This is exactly the rule of the guitar string, with its two
+
+00:00:48.294 --> 00:00:51.304
+fixed ends! So we do not need any new mathematics.
+
+00:00:53.574 --> 00:00:59.039
+So again, only whole numbers of half-waves can fit. One half-wave: we call it
+
+00:00:59.039 --> 00:01:04.291
+n equals one. Two half-waves: n equals two. And three half-waves: n equals
+
+00:01:04.291 --> 00:01:04.717
+three.
+
+00:01:05.137 --> 00:01:09.806
+From the length of the box, we get the wavelength. It is two times L, divided
+
+00:01:09.806 --> 00:01:10.109
+by n.
+
+00:01:12.379 --> 00:01:17.006
+And where will we find the electron? We take the square of the wave, just like
+
+00:01:17.006 --> 00:01:21.218
+last week. For n equals one, the electron is most likely in the middle.
+
+00:01:21.638 --> 00:01:26.050
+For n equals two, there are two hills. And here, something very strange
+
+00:01:26.050 --> 00:01:29.717
+happens: the electron is never found exactly in the middle!
+
+00:01:31.987 --> 00:01:36.380
+Now you may ask: if it is never in the middle, how does it get from one side
+
+00:01:36.380 --> 00:01:39.791
+to the other? But this question comes from a wrong picture.
+
+00:01:40.211 --> 00:01:44.645
+There is no little ball, that runs from left to right. The wave is on both
+
+00:01:44.645 --> 00:01:48.241
+sides, at the same time. So nothing has to cross the middle.
+
+00:01:50.511 --> 00:01:55.804
+Let’s calculate an example. A box is two nanometres wide. For n equals one,
+
+00:01:55.804 --> 00:02:00.956
+the wavelength is two times two, divided by one. That is four nanometres.
+
+00:02:01.376 --> 00:02:06.188
+And for n equals two, it is two times two, divided by two. So it is two
+
+00:02:06.188 --> 00:02:06.934
+nanometres.
+
+00:02:09.204 --> 00:02:13.763
+Here is a common mistake. Where the wave goes below the line, people think
+
+00:02:13.763 --> 00:02:16.104
+that the electron is there less often.
+
+00:02:16.524 --> 00:02:21.585
+No! Negative values are fine for a wave. The probability is the square, and a
+
+00:02:21.585 --> 00:02:23.228
+square is never negative.
+
+00:02:25.498 --> 00:02:26.858
+Let's remember two things.
+
+00:02:27.278 --> 00:02:31.652
+One. For an electron in a box, the wavelength is two L, divided by n.
+
+00:02:32.072 --> 00:02:35.766
+Two. The square of the wave tells you, where you will probably find it.
+
+00:02:38.036 --> 00:02:42.462
+Your turn! What is the longest possible wavelength in a box, that is five
+
+00:02:42.462 --> 00:02:43.433
+nanometres wide?
+
+00:02:43.853 --> 00:02:45.207
+Pause the video and think.
+
+00:02:49.627 --> 00:02:54.077
+Ten nanometres. For n equals one, the wavelength is two times five.
+
+00:02:54.497 --> 00:02:58.832
+Excellent! In the next video, we find the energy of each wave. See you there!
