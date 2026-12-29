@@ -17,11 +17,11 @@ export function buildCourseMail(job, siteUrl, replyTo) {
   const lesson = new URL(`#${course}/day/1/1`, site).href;
   const next = new URL(`#${course}/${welcome ? 'roadmap' : 'enroll'}`, site).href;
   const unsubscribe = welcome ? '' : new URL(`email-preferences.html#${job.unsubscribeToken}`, site).href;
-  const subject = welcome ? `Welcome to ${level}. Day 01 is ready.` : 'Ready to try Day 01?';
+  const subject = welcome ? `Quantum in Four: Welcome to ${level}` : 'Quantum in Four: Try Day 01';
   const headline = welcome ? 'Your course is ready.' : 'Start with Day 01.';
   const intro = welcome
-    ? `Hi ${name}, you’re enrolled in ${level}. Start with one short lecture and follow the 30-day roadmap at your own pace.`
-    : `Hi ${name}, if you’ve been meaning to come back, start with the first lesson. You’ll see why physicists needed a new way to describe light and matter.`;
+    ? `Hi ${name}, your enrollment in ${level} on Quantum in Four is confirmed. Start with one short lecture and follow the 30-day roadmap at your own pace.`
+    : `Hi ${name}, you recently signed in to Quantum in Four. If you’re ready to start, the first lesson explores why physicists needed a new way to describe light and matter.`;
   const detailTitle = welcome ? 'Your access ends' : 'What quantum mechanics is about';
   const detail = welcome ? accessDate.format(new Date(job.expiresAt)) : 'Day 01 · Lecture 1 preview';
   const primary = welcome ? 'Start Day 01' : 'Try Day 01 for free';

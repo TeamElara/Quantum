@@ -110,7 +110,7 @@ Deno.serve(async (request) => {
         const oneClick = new URL('/functions/v1/course-mail/unsubscribe', projectUrl);
         if (job.unsubscribeToken) oneClick.searchParams.set('token', job.unsubscribeToken);
         await transport.sendMail({
-          from: { name: 'Team Elara | Quantum in Four', address: from! },
+          from: { name: 'Quantum in Four by Team Elara', address: from! },
           replyTo,
           to: job.recipient,
           ...message,

@@ -112,12 +112,16 @@ test('branded mail has correct lesson and enrollment URLs and escapes learner na
   const welcome = buildCourseMail({
     kind: 'welcome', course: 'advanced', name: '<img>', expiresAt: '2027-02-28T00:00:00Z',
   }, site, replyTo);
+  assert.equal(welcome.subject, 'Quantum in Four: Welcome to Advanced');
+  assert.match(welcome.text, /your enrollment in Advanced on Quantum in Four is confirmed/);
   assert.match(welcome.html, /course-email-banner\.jpg/);
   assert.match(welcome.html, /Hi &lt;img&gt;/);
   assert.match(welcome.html, /#advanced\/day\/1\/1/);
   assert.match(welcome.html, /#advanced\/roadmap/);
   assert.match(welcome.text, /28 February 2027/);
   const message = buildCourseMail({ kind: 'reminder', unsubscribeToken: optedOut }, site, replyTo);
+  assert.equal(message.subject, 'Quantum in Four: Try Day 01');
+  assert.match(message.text, /you recently signed in to Quantum in Four/);
   assert.match(message.html, /Try Day 01 for free/);
   assert.match(message.html, /#beginner\/day\/1\/1/);
   assert.match(message.html, /#beginner\/enroll/);
