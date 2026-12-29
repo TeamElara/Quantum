@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.415
+A wavefunction has a number for every position.
+
+00:00:03.415 --> 00:00:05.272
+That is endlessly many numbers!
+
+00:00:05.692 --> 00:00:07.976
+Luckily, there is something much simpler.
+
+00:00:07.976 --> 00:00:09.703
+A system with only two results.
+
+00:00:11.223 --> 00:00:12.823
+Here are some real examples.
+
+00:00:13.243 --> 00:00:15.717
+The spin of an electron. Up, or down.
+
+00:00:16.137 --> 00:00:18.291
+A photon at a half-silvered mirror.
+
+00:00:18.291 --> 00:00:20.383
+It passes through, or it reflects.
+
+00:00:20.803 --> 00:00:22.858
+An electron at the double slit.
+
+00:00:22.858 --> 00:00:24.515
+Left slit, or right slit.
+
+00:00:24.935 --> 00:00:26.952
+And an atom with two energy levels.
+
+00:00:26.952 --> 00:00:28.796
+The lower one, or the upper one.
+
+00:00:30.316 --> 00:00:32.215
+Do not worry about the word spin.
+
+00:00:32.215 --> 00:00:34.113
+It has its own days in week four.
+
+00:00:34.533 --> 00:00:37.029
+For now, just think of a box with one button.
+
+00:00:37.449 --> 00:00:39.671
+Press the button, and you get A, or B.
+
+00:00:39.671 --> 00:00:40.841
+Never anything else.
+
+00:00:41.261 --> 00:00:44.429
+Press it for many boxes in the same state.
+
+00:00:44.429 --> 00:00:45.485
+A, B, B, A, B.
+
+00:00:47.005 --> 00:00:49.992
+To describe such a system, you need only two numbers.
+
+00:00:50.412 --> 00:00:53.740
+One number for result A. And one number for result B.
+
+00:00:54.160 --> 00:00:56.233
+That is the complete quantum state!
+
+00:00:56.233 --> 00:00:57.595
+Nothing else is needed.
+
+00:00:58.015 --> 00:00:59.779
+Compare it with a wavefunction.
+
+00:00:59.779 --> 00:01:02.111
+There, you need a number for every place.
+
+00:01:03.631 --> 00:01:05.130
+Is this just like a coin?
+
+00:01:05.130 --> 00:01:06.809
+A coin has two results, too.
+
+00:01:07.229 --> 00:01:10.372
+But a coin under your hand already is heads, or tails.
+
+00:01:10.372 --> 00:01:11.944
+You just do not know which.
+
+00:01:12.364 --> 00:01:15.133
+In general, a quantum system is not like that.
+
+00:01:15.133 --> 00:01:16.759
+Tomorrow, you will see why.
+
+00:01:18.279 --> 00:01:20.881
+These small systems are more than a learning tool.
+
+00:01:21.301 --> 00:01:24.559
+In a quantum computer, such a system is called a qubit.
+
+00:01:24.559 --> 00:01:26.869
+The whole machine is built from qubits.
+
+00:01:27.289 --> 00:01:31.272
+So when you learn the rules for two results, you learn the rules of quantum
+
+00:01:31.272 --> 00:01:32.068
+computing, too!
+
+00:01:33.588 --> 00:01:35.103
+Let's remember three things.
+
+00:01:35.523 --> 00:01:39.363
+One. The simplest quantum systems have two possible results.
+
+00:01:39.783 --> 00:01:41.788
+Two. Their state is just two numbers.
+
+00:01:42.208 --> 00:01:45.984
+Three. When it stores information, we call such a system a qubit.
+
+00:01:47.504 --> 00:01:50.301
+Your turn! A system has two possible results.
+
+00:01:50.301 --> 00:01:52.539
+How many numbers describe its state?
+
+00:01:52.959 --> 00:01:54.324
+Pause the video and think.
+
+00:01:58.744 --> 00:02:00.301
+Two! One for each result.
+
+00:02:00.721 --> 00:02:04.501
+Great! In the next video, you learn how physicists write states.
+
+00:02:04.501 --> 00:02:06.273
+It is short, and very elegant.
+
+00:02:06.273 --> 00:02:07.100
+See you there!

@@ -1,0 +1,136 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.672
+Not every pair of numbers is a correct quantum state.
+
+00:00:04.092 --> 00:00:06.288
+In this video, you learn a simple check.
+
+00:00:06.288 --> 00:00:08.593
+And you learn how to repair a wrong state.
+
+00:00:10.113 --> 00:00:11.817
+On Day four, you learned this.
+
+00:00:11.817 --> 00:00:13.863
+All probabilities together make one.
+
+00:00:13.863 --> 00:00:15.681
+Because something has to happen.
+
+00:00:16.101 --> 00:00:19.515
+And now, the probabilities are the squares of the amplitudes.
+
+00:00:19.935 --> 00:00:22.473
+So a squared, plus b squared, must be one.
+
+00:00:22.893 --> 00:00:25.859
+A state that follows this rule is called normalised.
+
+00:00:27.379 --> 00:00:31.133
+Let's test one. Can both amplitudes be zero point five?
+
+00:00:31.553 --> 00:00:34.689
+Zero point five squared is zero point two five.
+
+00:00:35.109 --> 00:00:40.507
+And zero point two five, plus zero point two five, is only zero point five.
+
+00:00:40.507 --> 00:00:41.083
+Not one!
+
+00:00:41.503 --> 00:00:43.250
+So this is not a correct state.
+
+00:00:43.250 --> 00:00:46.687
+It would mean, that half of the time, nothing happens at all.
+
+00:00:48.207 --> 00:00:51.364
+So what are the amplitudes for a fair, fifty-fifty state?
+
+00:00:51.784 --> 00:00:53.747
+Each probability must be one half.
+
+00:00:54.167 --> 00:00:57.921
+So each amplitude is the number that gives one half, when you square it.
+
+00:00:58.341 --> 00:01:01.260
+That is one, divided by the square root of two.
+
+00:01:01.260 --> 00:01:03.248
+About zero point seven oh seven.
+
+00:01:03.668 --> 00:01:07.041
+You will see this number everywhere in quantum mechanics.
+
+00:01:07.041 --> 00:01:08.639
+It just means, fifty-fifty!
+
+00:01:10.159 --> 00:01:14.169
+Now we repair a state. Someone gives you the amplitudes three and four.
+
+00:01:14.589 --> 00:01:17.939
+Square them, and add. Nine plus sixteen is twenty-five.
+
+00:01:18.359 --> 00:01:20.385
+Take the square root. That is five.
+
+00:01:20.805 --> 00:01:23.253
+Now divide both amplitudes by five.
+
+00:01:23.253 --> 00:01:26.331
+We get zero point six, and zero point eight.
+
+00:01:26.751 --> 00:01:30.996
+Check it. Zero point three six, plus zero point six four, is one!
+
+00:01:32.516 --> 00:01:34.036
+Here is a common mistake.
+
+00:01:34.036 --> 00:01:36.953
+People check, that the amplitudes add up to one.
+
+00:01:37.373 --> 00:01:39.805
+No! Their squares must add up to one.
+
+00:01:39.805 --> 00:01:43.552
+Zero point six, plus zero point eight, is one point four.
+
+00:01:43.552 --> 00:01:44.669
+And that is fine!
+
+00:01:46.189 --> 00:01:47.661
+Let's remember two things.
+
+00:01:48.081 --> 00:01:52.113
+One. For every correct state, a squared, plus b squared, is one.
+
+00:01:52.533 --> 00:01:56.933
+Two. One over the square root of two is the amplitude for a fifty percent
+
+00:01:56.933 --> 00:01:57.355
+chance.
+
+00:01:58.875 --> 00:02:01.219
+Your turn! A system has two results.
+
+00:02:01.219 --> 00:02:03.433
+One amplitude is zero point eight.
+
+00:02:03.433 --> 00:02:05.061
+How big is the other one?
+
+00:02:05.481 --> 00:02:06.847
+Pause the video and think.
+
+00:02:11.267 --> 00:02:16.461
+Zero point six! One, minus zero point six four, is zero point three six.
+
+00:02:16.461 --> 00:02:19.779
+And the square root of that is zero point six.
+
+00:02:20.199 --> 00:02:24.287
+Well done! In the next video, we use the Born rule for a wavefunction.
+
+00:02:24.287 --> 00:02:25.105
+See you there!

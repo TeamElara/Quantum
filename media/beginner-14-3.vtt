@@ -1,0 +1,139 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.224
+The Born rule also works for a wavefunction.
+
+00:00:03.644 --> 00:00:06.396
+It tells us, where we will probably find a particle.
+
+00:00:07.916 --> 00:00:09.788
+Here is a wavefunction, psi.
+
+00:00:09.788 --> 00:00:12.396
+Every position x has its own amplitude.
+
+00:00:12.816 --> 00:00:15.141
+It goes above zero, and below zero.
+
+00:00:15.561 --> 00:00:17.461
+Now we square it, at every place.
+
+00:00:17.461 --> 00:00:18.612
+This is psi squared.
+
+00:00:19.032 --> 00:00:20.397
+It is never negative!
+
+00:00:20.817 --> 00:00:24.790
+Where psi is far from zero, up or down, psi squared is large.
+
+00:00:24.790 --> 00:00:26.940
+Here, we often find the particle.
+
+00:00:27.360 --> 00:00:30.195
+And where psi is zero, psi squared is zero, too.
+
+00:00:30.195 --> 00:00:32.203
+The particle is never found there.
+
+00:00:33.723 --> 00:00:36.321
+Here is a small, but important question.
+
+00:00:36.321 --> 00:00:39.957
+What is the chance, to find the particle at exactly two?
+
+00:00:39.957 --> 00:00:42.555
+Two point zero, zero, zero, without end?
+
+00:00:42.975 --> 00:00:46.260
+The answer is zero! There are endlessly many exact points.
+
+00:00:46.680 --> 00:00:49.174
+So we always ask about a small region.
+
+00:00:49.174 --> 00:00:53.507
+For example, between two point zero, and two point one nanometres.
+
+00:00:55.027 --> 00:00:58.425
+This is why we call psi squared a probability density.
+
+00:00:58.425 --> 00:01:01.320
+It means, probability for each unit of length.
+
+00:01:01.740 --> 00:01:05.111
+And the probability for a region is the area under the curve.
+
+00:01:05.531 --> 00:01:08.183
+Think of a map, with people per square kilometre.
+
+00:01:08.183 --> 00:01:11.269
+To get a number of people, you must first choose an area.
+
+00:01:11.689 --> 00:01:14.290
+And the total area under the whole curve is one.
+
+00:01:14.290 --> 00:01:16.404
+Because the particle must be somewhere!
+
+00:01:17.924 --> 00:01:22.596
+Let's try one. In some place, the density is zero point two per nanometre.
+
+00:01:23.016 --> 00:01:24.568
+Take a small region there.
+
+00:01:24.568 --> 00:01:26.777
+It is zero point one nanometres wide.
+
+00:01:26.777 --> 00:01:29.523
+What is the chance to find the particle in it?
+
+00:01:29.943 --> 00:01:32.908
+The probability is about the density, times the width.
+
+00:01:33.328 --> 00:01:37.749
+Zero point two, times zero point one, is zero point zero two.
+
+00:01:37.749 --> 00:01:38.619
+Two percent!
+
+00:01:40.139 --> 00:01:41.575
+Here is a common mistake.
+
+00:01:41.575 --> 00:01:44.619
+People read the height of the curve as a probability.
+
+00:01:45.039 --> 00:01:46.798
+The height is only a density.
+
+00:01:46.798 --> 00:01:50.073
+You need a width, too. Only the area is a probability.
+
+00:01:51.593 --> 00:01:53.065
+Let's remember two things.
+
+00:01:53.485 --> 00:01:56.600
+One. Psi squared is the probability per unit of length.
+
+00:01:57.020 --> 00:01:59.836
+Two. The area under the curve gives the probability.
+
+00:02:01.356 --> 00:02:04.812
+Your turn! At one place, psi is minus zero point five.
+
+00:02:04.812 --> 00:02:07.692
+At another place, it is plus zero point five.
+
+00:02:07.692 --> 00:02:10.508
+Where will you find the particle more often?
+
+00:02:10.928 --> 00:02:12.293
+Pause the video and think.
+
+00:02:16.713 --> 00:02:18.996
+Equally often! The squares are the same.
+
+00:02:19.416 --> 00:02:22.891
+Great! In the last video of this week, everything comes together.
+
+00:02:22.891 --> 00:02:23.640
+See you there!

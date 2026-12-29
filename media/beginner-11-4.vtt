@@ -1,0 +1,151 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.239
+You know why there are stripes.
+
+00:00:02.239 --> 00:00:04.248
+Now, you can calculate where they are!
+
+00:00:04.668 --> 00:00:06.908
+And the formula is wonderfully simple.
+
+00:00:08.428 --> 00:00:09.687
+We need three lengths.
+
+00:00:10.107 --> 00:00:12.581
+Small d is the distance between the two slits.
+
+00:00:13.001 --> 00:00:15.689
+Big D is the distance from the slits to the screen.
+
+00:00:16.109 --> 00:00:17.795
+And lambda is the wavelength.
+
+00:00:19.315 --> 00:00:21.249
+Remember the rule from Day eight.
+
+00:00:21.249 --> 00:00:25.587
+A point is bright, if one path is longer by a whole number of wavelengths.
+
+00:00:26.007 --> 00:00:27.769
+In the middle, both paths are equal.
+
+00:00:27.769 --> 00:00:30.167
+So there is always a bright stripe in the middle.
+
+00:00:30.587 --> 00:00:34.021
+Now move to the side. One path gets longer than the other.
+
+00:00:34.441 --> 00:00:38.068
+When the difference is one full wavelength, we meet the next bright stripe!
+
+00:00:39.588 --> 00:00:42.809
+If the screen is far away, we get a very simple result.
+
+00:00:43.229 --> 00:00:48.029
+The distance between the stripes is lambda, times big D, divided by small d.
+
+00:00:48.449 --> 00:00:51.772
+Let us read it. A longer wavelength makes wider stripes.
+
+00:00:51.772 --> 00:00:54.679
+So red light makes wider stripes than blue light.
+
+00:00:55.099 --> 00:00:58.171
+A screen that is further away makes wider stripes, too.
+
+00:00:58.591 --> 00:01:02.171
+And slits that are closer together also make wider stripes!
+
+00:01:02.171 --> 00:01:04.052
+This one surprises many people.
+
+00:01:05.572 --> 00:01:09.901
+Let's try one. Light of five hundred nanometres falls on two slits.
+
+00:01:09.901 --> 00:01:12.615
+They are zero point one millimetres apart.
+
+00:01:12.615 --> 00:01:14.553
+The screen is two metres away.
+
+00:01:14.973 --> 00:01:16.637
+How far apart are the stripes?
+
+00:01:17.057 --> 00:01:19.148
+First, we write everything in metres.
+
+00:01:19.568 --> 00:01:22.107
+Then lambda times D, divided by d.
+
+00:01:22.107 --> 00:01:24.720
+That is zero point zero one metres.
+
+00:01:24.720 --> 00:01:25.840
+One centimetre!
+
+00:01:26.260 --> 00:01:27.945
+You can see that with your own eyes.
+
+00:01:29.465 --> 00:01:31.353
+The formula also works backwards.
+
+00:01:31.353 --> 00:01:34.671
+Measure the stripes, and you can calculate the wavelength!
+
+00:01:35.091 --> 00:01:37.885
+In this way, the wavelength of electrons was checked.
+
+00:01:38.305 --> 00:01:40.441
+For crystals, there is a similar rule.
+
+00:01:40.441 --> 00:01:41.847
+It is called Bragg's law.
+
+00:01:43.367 --> 00:01:44.856
+Here is a common mistake.
+
+00:01:44.856 --> 00:01:48.252
+People think that slits further apart make wider stripes.
+
+00:01:48.672 --> 00:01:50.251
+It is the other way round!
+
+00:01:50.251 --> 00:01:51.770
+Small d is at the bottom.
+
+00:01:51.770 --> 00:01:53.835
+A bigger d makes narrower stripes.
+
+00:01:55.355 --> 00:01:56.827
+Let's remember two things.
+
+00:01:57.247 --> 00:02:00.255
+One. The stripe distance is lambda D, over d.
+
+00:02:00.675 --> 00:02:04.472
+Two. A longer wavelength, or closer slits, make wider stripes.
+
+00:02:05.992 --> 00:02:08.667
+Your turn! You replace red light with blue light.
+
+00:02:08.667 --> 00:02:10.195
+What happens to the stripes?
+
+00:02:10.615 --> 00:02:11.980
+Pause the video and think.
+
+00:02:16.400 --> 00:02:17.778
+They move closer together!
+
+00:02:17.778 --> 00:02:19.685
+Blue light has a shorter wavelength.
+
+00:02:20.105 --> 00:02:22.442
+Great work! You have finished Chapter three.
+
+00:02:22.442 --> 00:02:24.354
+Tomorrow, we meet the quantum state.
+
+00:02:24.354 --> 00:02:25.097
+See you there!

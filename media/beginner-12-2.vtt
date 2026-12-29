@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.365
+Two days ago, a wave went through both slits.
+
+00:00:03.365 --> 00:00:05.208
+Now, we give it its real name.
+
+00:00:05.628 --> 00:00:07.207
+It is called the wavefunction.
+
+00:00:08.727 --> 00:00:10.943
+Take a particle that can move in space.
+
+00:00:10.943 --> 00:00:13.613
+We write its quantum state with a Greek letter.
+
+00:00:13.613 --> 00:00:14.295
+This is psi.
+
+00:00:14.715 --> 00:00:18.661
+Psi of x. It means, for every position x, there is one number.
+
+00:00:19.081 --> 00:00:21.941
+So a wavefunction is a long list of numbers.
+
+00:00:21.941 --> 00:00:23.241
+One for every place.
+
+00:00:24.761 --> 00:00:28.601
+Think of a weather map. For every town, the map gives you a temperature.
+
+00:00:29.021 --> 00:00:32.571
+In the same way, the wavefunction gives a number for every place.
+
+00:00:32.571 --> 00:00:35.357
+For every place, where you could find the particle.
+
+00:00:36.877 --> 00:00:38.301
+What do these numbers mean?
+
+00:00:38.301 --> 00:00:39.672
+Look at this wavefunction.
+
+00:00:40.092 --> 00:00:43.804
+Where psi is far from zero, the particle is likely to be found.
+
+00:00:44.224 --> 00:00:46.976
+Where psi is zero, the particle is never found.
+
+00:00:47.396 --> 00:00:49.561
+And psi can be positive, or negative.
+
+00:00:49.561 --> 00:00:51.727
+Just like the height of a water wave.
+
+00:00:53.247 --> 00:00:55.529
+This last point makes cancelling possible.
+
+00:00:55.949 --> 00:00:58.996
+If psi were a probability, it could never be negative.
+
+00:00:58.996 --> 00:01:01.027
+Then there would be no dark stripes!
+
+00:01:01.447 --> 00:01:03.878
+So psi is not the probability itself.
+
+00:01:03.878 --> 00:01:06.375
+It is one step before the probability.
+
+00:01:06.795 --> 00:01:10.229
+On Day fourteen, you learn a very simple rule for this step.
+
+00:01:11.749 --> 00:01:16.960
+Let's try one. A wavefunction is zero everywhere, except between zero and one
+
+00:01:16.960 --> 00:01:17.637
+nanometre.
+
+00:01:18.057 --> 00:01:19.700
+What do you know about the particle?
+
+00:01:20.120 --> 00:01:22.019
+You never find it where psi is zero.
+
+00:01:22.439 --> 00:01:26.951
+So when you measure its position, you always get a value between zero and one
+
+00:01:26.951 --> 00:01:27.537
+nanometre.
+
+00:01:29.057 --> 00:01:30.603
+Here is a common mistake.
+
+00:01:30.603 --> 00:01:35.116
+People think that the wavefunction is a cloud, made of electron material.
+
+00:01:35.536 --> 00:01:38.933
+It is not a material, and you cannot take a photo of it.
+
+00:01:38.933 --> 00:01:42.512
+We calculate with it. And its predictions are always right.
+
+00:01:44.032 --> 00:01:45.504
+Let's remember two things.
+
+00:01:45.924 --> 00:01:49.060
+One. Psi of x gives one number for every position.
+
+00:01:49.480 --> 00:01:52.253
+Two. This number can be positive, or negative.
+
+00:01:53.773 --> 00:01:55.968
+Your turn! At some place, psi is zero.
+
+00:01:55.968 --> 00:01:57.123
+What does that mean?
+
+00:01:57.543 --> 00:01:58.908
+Pause the video and think.
+
+00:02:03.328 --> 00:02:05.291
+The particle will never be found there.
+
+00:02:05.711 --> 00:02:08.643
+Well done! Next, we look at something much simpler.
+
+00:02:08.643 --> 00:02:10.367
+Systems with only two results.
+
+00:02:10.367 --> 00:02:11.172
+See you there!

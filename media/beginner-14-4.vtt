@@ -1,0 +1,154 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:02.439
+Why do we need amplitudes at all?
+
+00:00:02.439 --> 00:00:05.059
+Why not just use probabilities, from the start?
+
+00:00:05.479 --> 00:00:08.636
+In this last video of the week, everything comes together.
+
+00:00:10.156 --> 00:00:12.265
+Probabilities have one big problem.
+
+00:00:12.265 --> 00:00:13.591
+They can never cancel!
+
+00:00:14.011 --> 00:00:17.915
+They are never negative. So when you add more, the sum can only get bigger.
+
+00:00:18.335 --> 00:00:20.641
+But we know that nature can cancel things.
+
+00:00:20.641 --> 00:00:22.068
+Remember the dark stripes.
+
+00:00:22.488 --> 00:00:25.495
+So nature must use something that can be negative.
+
+00:00:25.495 --> 00:00:26.157
+Amplitudes!
+
+00:00:27.677 --> 00:00:31.122
+Here is the rule. A result can happen in two different ways.
+
+00:00:31.122 --> 00:00:33.992
+And nothing in the world records which way it was.
+
+00:00:34.412 --> 00:00:36.225
+Then you add the amplitudes first.
+
+00:00:36.225 --> 00:00:37.612
+And only then, you square!
+
+00:00:38.032 --> 00:00:41.723
+Add first, then square. This is the heart of quantum mechanics.
+
+00:00:43.243 --> 00:00:45.094
+Let us see, what this does.
+
+00:00:45.094 --> 00:00:47.013
+First, only one way is open.
+
+00:00:47.013 --> 00:00:49.275
+Its amplitude is zero point five.
+
+00:00:49.275 --> 00:00:51.605
+The square is zero point two five.
+
+00:00:52.025 --> 00:00:55.494
+Now we open a second way, with the same amplitude.
+
+00:00:55.494 --> 00:00:58.685
+Zero point five, plus zero point five, is one.
+
+00:00:58.685 --> 00:01:00.281
+And one squared is one!
+
+00:01:00.701 --> 00:01:03.283
+Not twice as much, but four times as much!
+
+00:01:03.703 --> 00:01:07.228
+Now the second amplitude is minus zero point five.
+
+00:01:07.228 --> 00:01:10.401
+The sum is zero. And the probability is zero!
+
+00:01:10.821 --> 00:01:13.829
+We opened a second way, and the result stopped happening.
+
+00:01:15.349 --> 00:01:17.499
+And what if there is a record of the way?
+
+00:01:17.499 --> 00:01:19.019
+Like a detector at the slits.
+
+00:01:19.439 --> 00:01:22.945
+Then the two ways can be told apart, and the rule changes.
+
+00:01:22.945 --> 00:01:24.879
+Now, square first, and then add.
+
+00:01:25.299 --> 00:01:30.010
+Zero point two five, plus zero point two five, is zero point five.
+
+00:01:30.010 --> 00:01:32.723
+Always. No cancelling, and no stripes.
+
+00:01:33.143 --> 00:01:35.703
+That is exactly what we saw, on Day eleven!
+
+00:01:37.223 --> 00:01:38.660
+Here is a common mistake.
+
+00:01:38.660 --> 00:01:40.039
+People square too early.
+
+00:01:40.459 --> 00:01:44.602
+If nobody can tell the ways apart, always add the amplitudes first.
+
+00:01:44.602 --> 00:01:45.344
+Then square.
+
+00:01:46.864 --> 00:01:48.336
+Let's remember two things.
+
+00:01:48.756 --> 00:01:50.315
+One. No record of the way.
+
+00:01:50.315 --> 00:01:52.233
+Add the amplitudes, then square.
+
+00:01:52.653 --> 00:01:55.320
+Two. There is a record. Square each one, then add.
+
+00:01:56.840 --> 00:01:59.542
+Your turn! Two ways can not be told apart.
+
+00:01:59.542 --> 00:02:03.787
+Their amplitudes are zero point three, and minus zero point three.
+
+00:02:03.787 --> 00:02:05.331
+What is the probability?
+
+00:02:05.751 --> 00:02:07.116
+Pause the video and think.
+
+00:02:11.536 --> 00:02:13.953
+Zero! The amplitudes add up to zero.
+
+00:02:13.953 --> 00:02:15.632
+And zero squared is zero.
+
+00:02:16.052 --> 00:02:18.601
+Congratulations! You have finished week two.
+
+00:02:18.601 --> 00:02:21.149
+You now know the heart of quantum mechanics.
+
+00:02:21.149 --> 00:02:23.582
+Next week, we ask what a measurement does.
+
+00:02:23.582 --> 00:02:24.393
+See you there!
