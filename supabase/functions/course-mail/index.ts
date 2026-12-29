@@ -28,7 +28,7 @@ const transport = from && replyTo && email.test(from) && email.test(replyTo) && 
   ? nodemailer.createTransport({ ...smtpOptions, auth: { user: from, pass: password } })
   : null;
 
-function authorized(key: string | null) {
+function hasDiagnosticKey(key: string | null) {
   if (!workerKey || !key) return false;
   const supplied = encoder.encode(key);
   const expected = encoder.encode(workerKey);
@@ -71,25 +71,26 @@ Deno.serve(async (request) => {
   const url = new URL(request.url);
   if (url.pathname.endsWith('/unsubscribe')) return unsubscribe(request, url);
   if (request.method !== 'POST') return new Response(null, { status: 405 });
-  if (!authorized(request.headers.get('x-course-mail-key'))) return new Response(null, { status: 401 });
-  if (url.searchParams.get('verify') === 'connection') {
-    try {
-      await nodemailer.createTransport(smtpOptions).verify();
-      return Response.json({ reachable: true });
-    } catch {
-      return Response.json({ error: 'Could not reach Gmail SMTP' }, { status: 503 });
-    }
-  }
-  if (!transport) return Response.json({ error: 'Course email sender is unconfigured' }, { status: 503 });
 
   if (url.searchParams.has('verify')) {
+    if (!hasDiagnosticKey(request.headers.get('x-course-mail-key'))) return new Response(null, { status: 401 });
+    const connectionOnly = url.searchParams.get('verify') === 'connection';
+    const verificationTransport = connectionOnly ? nodemailer.createTransport(smtpOptions) : transport;
+    if (!verificationTransport) return Response.json({ error: 'Course email sender is unconfigured' }, { status: 503 });
     try {
-      await transport.verify();
-      return Response.json({ ready: true });
+      await verificationTransport.verify();
+      return Response.json(connectionOnly ? { reachable: true } : { ready: true });
     } catch {
-      return Response.json({ error: 'Could not authenticate the mailbox' }, { status: 503 });
+      return Response.json({ error: connectionOnly ? 'Could not reach Gmail SMTP' : 'Could not authenticate the mailbox' }, { status: 503 });
     }
   }
+
+  const ticket = request.headers.get('x-course-mail-ticket');
+  if (!ticket || !uuid.test(ticket)) return new Response(null, { status: 401 });
+  const permit = await admin.rpc('consume_course_mail_ticket', { p_ticket: ticket });
+  if (permit.error) return new Response(null, { status: 503 });
+  if (!permit.data) return new Response(null, { status: 401 });
+  if (!transport) return Response.json({ error: 'Course email sender is unconfigured' }, { status: 503 });
 
   let sent = 0;
   const stopAt = Date.now() + 26000;

@@ -114,3 +114,25 @@ test('branded mail has correct lesson and enrollment URLs and escapes learner na
   assert.equal(deliveryOutcome({ responseCode: 550 }), 'failed');
   assert.equal(deliveryOutcome({ code: 'ETIMEDOUT' }), 'review');
 });
+
+test('only the worker can consume a valid scheduler ticket, and only once', async () => {
+  const db = new PGlite();
+  try {
+    await db.exec(`
+      create role anon; create role authenticated; create role service_role;
+      create schema quantum_private; create schema vault;
+      create table vault.secrets (name text);
+      grant usage on schema quantum_private to service_role;
+    `);
+    await db.exec(await readFile(new URL('../supabase/migrations/20261229101044_use_single_use_course_mail_tickets.sql', import.meta.url), 'utf8'));
+    const [{ ticket }] = (await db.query('insert into quantum_private.course_mail_tickets default values returning ticket')).rows;
+    const [{ ticket: expired }] = (await db.query("insert into quantum_private.course_mail_tickets (expires_at) values (now()-interval '1 second') returning ticket")).rows;
+    const consume = async value => (await db.query('select public.consume_course_mail_ticket($1) as claimed', [value])).rows[0].claimed;
+    await db.exec('set role authenticated');
+    await assert.rejects(consume(ticket), /permission denied/);
+    await db.exec('reset role; set role service_role');
+    assert.equal(await consume(expired), false);
+    assert.equal(await consume(ticket), true);
+    assert.equal(await consume(ticket), false);
+  } finally { await db.close(); }
+});
