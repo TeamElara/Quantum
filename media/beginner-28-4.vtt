@@ -1,0 +1,142 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:03.798
+Welcome back! This is the last new lecture of the course.
+
+00:00:04.218 --> 00:00:08.317
+We look at the best clocks in the world, and at messages that nobody can
+
+00:00:08.317 --> 00:00:09.114
+secretly read.
+
+00:00:10.634 --> 00:00:15.695
+Every clock needs something that repeats. An old clock has a pendulum. But no
+
+00:00:15.695 --> 00:00:20.427
+two pendulums are exactly alike. And they change, when it gets warmer or
+
+00:00:20.427 --> 00:00:20.887
+colder.
+
+00:00:21.307 --> 00:00:26.043
+Atoms are different. All caesium atoms in the universe are exactly the same!
+
+00:00:27.563 --> 00:00:32.116
+They all have the same levels, and the same gap. So they all absorb exactly
+
+00:00:32.116 --> 00:00:33.269
+the same frequency.
+
+00:00:33.689 --> 00:00:38.674
+An atomic clock sends microwaves to the atoms, and changes the frequency,
+
+00:00:38.674 --> 00:00:43.454
+until the atoms absorb as strongly as possible. Now it matches the gap
+
+00:00:43.454 --> 00:00:46.595
+perfectly. And then, you just count the waves!
+
+00:00:48.115 --> 00:00:53.212
+This is even how the second is defined! One second is the time, in which this
+
+00:00:53.212 --> 00:00:58.310
+radiation makes nine billion, one hundred and ninety two million, six hundred
+
+00:00:58.310 --> 00:01:02.083
+and thirty one thousand, seven hundred and seventy waves.
+
+00:01:02.503 --> 00:01:06.690
+The best atomic clocks would be wrong by less than one second, in the whole
+
+00:01:06.690 --> 00:01:07.807
+age of the universe.
+
+00:01:09.327 --> 00:01:13.999
+Who needs such a clock? You do! Your phone finds its place with satellites.
+
+00:01:13.999 --> 00:01:17.176
+Each one carries atomic clocks, and sends the time.
+
+00:01:17.596 --> 00:01:22.246
+Your phone compares, how long the signals took. An error of only a millionth
+
+00:01:22.246 --> 00:01:25.427
+of a second would put you three hundred metres away!
+
+00:01:26.947 --> 00:01:32.160
+The same idea makes other sensors. Atoms and spins feel very small changes
+
+00:01:32.160 --> 00:01:37.443
+around them. So they can measure the weak magnetic fields of your brain, or
+
+00:01:37.443 --> 00:01:39.134
+tiny changes in gravity.
+
+00:01:40.654 --> 00:01:45.731
+And now, secret messages. For these, two people need a secret key: a long
+
+00:01:45.731 --> 00:01:49.486
+random list of zeros and ones, that nobody else knows.
+
+00:01:49.906 --> 00:01:55.121
+Alice sends single photons. For each one, she chooses a bit, and one of two
+
+00:01:55.121 --> 00:01:59.709
+directions, at random. Bob measures each photon, in one of the two
+
+00:01:59.709 --> 00:02:01.586
+directions, also at random.
+
+00:02:03.106 --> 00:02:07.755
+Then they tell each other, which directions they used. But not the results!
+
+00:02:07.755 --> 00:02:12.341
+They keep only the cases, where the directions were the same. There, their
+
+00:02:12.341 --> 00:02:14.758
+bits agree. And this is the secret key!
+
+00:02:16.278 --> 00:02:20.546
+And what if somebody listens in? You know the answer, from day twenty two.
+
+00:02:20.546 --> 00:02:23.717
+Measuring in the wrong direction erases what was there.
+
+00:02:24.137 --> 00:02:28.914
+So a listener leaves mistakes behind. Alice and Bob compare a few bits, and if
+
+00:02:28.914 --> 00:02:32.160
+there are too many mistakes, they throw the key away.
+
+00:02:33.680 --> 00:02:38.007
+Here is a common mistake. Many people think, that an atomic clock is
+
+00:02:38.007 --> 00:02:38.770
+radioactive.
+
+00:02:39.190 --> 00:02:43.925
+It has nothing to do with radioactivity! It only counts the waves, which match
+
+00:02:43.925 --> 00:02:45.017
+a gap in the atom.
+
+00:02:46.537 --> 00:02:47.897
+Let's remember two things.
+
+00:02:48.317 --> 00:02:52.715
+One. All atoms of one kind are identical. So they make perfect clocks.
+
+00:02:53.135 --> 00:02:57.472
+Two. Anyone who listens in on a quantum key, leaves mistakes behind.
+
+00:02:58.992 --> 00:03:02.421
+Your turn! Why is an atom better for a clock, than a pendulum?
+
+00:03:02.841 --> 00:03:04.196
+Pause the video and think.
+
+00:03:08.616 --> 00:03:12.784
+All atoms of one kind are exactly the same, and they never wear out.
+
+00:03:13.204 --> 00:03:17.850
+Fantastic! Tomorrow, we look back at everything. See you on day twenty nine!

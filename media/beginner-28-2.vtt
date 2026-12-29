@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:04.908
+Welcome back! Everybody talks about quantum computers. But what is inside
+
+00:00:04.908 --> 00:00:05.203
+them?
+
+00:00:05.623 --> 00:00:09.746
+The smallest part is called a qubit. And you already know almost everything
+
+00:00:09.746 --> 00:00:10.241
+about it!
+
+00:00:12.757 --> 00:00:18.358
+An ordinary computer stores everything in bits. A bit is like a switch: it is
+
+00:00:18.358 --> 00:00:23.669
+either zero, or one. Every photo, every song, and every message is just a
+
+00:00:23.669 --> 00:00:25.633
+long row of zeros and ones.
+
+00:00:28.149 --> 00:00:33.342
+A quantum computer uses qubits. That is short for: quantum bits. A qubit is a
+
+00:00:33.342 --> 00:00:37.321
+quantum system with two states. We call them zero, and one.
+
+00:00:37.741 --> 00:00:42.508
+But a qubit can also be in a superposition of both. And you know this formula,
+
+00:00:42.508 --> 00:00:43.364
+from week two!
+
+00:00:45.880 --> 00:00:51.147
+Many different things can be a qubit. The spin of an electron: up and down.
+
+00:00:51.147 --> 00:00:56.344
+Two energy levels of one atom. A photon, that takes one of two paths. Or a
+
+00:00:56.344 --> 00:01:00.768
+tiny electric circuit, which is cooled almost to absolute zero.
+
+00:01:03.284 --> 00:01:08.223
+But now be careful! What happens, when you read a qubit? You get just a zero,
+
+00:01:08.223 --> 00:01:12.264
+or a one. By chance! And after that, the superposition is gone.
+
+00:01:12.684 --> 00:01:17.359
+You can never read out the two amplitudes. So from one qubit, you get no more
+
+00:01:17.359 --> 00:01:18.574
+than one single bit.
+
+00:01:21.089 --> 00:01:25.708
+And there is one more difference. A bit can be copied as often as you like.
+
+00:01:25.708 --> 00:01:29.403
+But an unknown qubit cannot be copied. No machine can do it!
+
+00:01:29.823 --> 00:01:34.699
+For a computer, this is a problem. But for secret messages, it is very useful.
+
+00:01:37.215 --> 00:01:42.286
+So where is the power of a quantum computer? It is in many qubits together!
+
+00:01:42.286 --> 00:01:47.492
+For one qubit, you need two amplitudes. For two qubits, four: zero zero, zero
+
+00:01:47.492 --> 00:01:49.318
+one, one zero, and one one.
+
+00:01:49.738 --> 00:01:53.175
+For three qubits, eight. Every new qubit doubles the number!
+
+00:01:55.691 --> 00:02:00.617
+Ten qubits have one thousand and twenty four amplitudes. Fifty qubits: about a
+
+00:02:00.617 --> 00:02:05.291
+million billion! And with three hundred qubits, there are more amplitudes,
+
+00:02:05.291 --> 00:02:08.007
+than atoms in the universe that we can see.
+
+00:02:08.427 --> 00:02:11.415
+No ordinary computer could ever write them all down.
+
+00:02:13.931 --> 00:02:18.917
+Here is a common mistake. People say: a qubit can store endless information,
+
+00:02:18.917 --> 00:02:22.132
+because its amplitudes can be almost any numbers.
+
+00:02:22.552 --> 00:02:25.496
+But you cannot read them. You get one bit out, not more.
+
+00:02:28.012 --> 00:02:29.373
+Let's remember two things.
+
+00:02:29.793 --> 00:02:34.863
+One. A qubit can be in a superposition. But if you read it, you get only zero,
+
+00:02:34.863 --> 00:02:35.318
+or one.
+
+00:02:35.738 --> 00:02:39.159
+Two. Every extra qubit doubles the number of amplitudes.
+
+00:02:41.675 --> 00:02:44.839
+Your turn! How many amplitudes do you need for four qubits?
+
+00:02:45.259 --> 00:02:46.614
+Pause the video and think.
+
+00:02:51.034 --> 00:02:54.542
+Two, times two, times two, times two. That is sixteen.
+
+00:02:54.962 --> 00:02:58.984
+Excellent! In the next video, we let the qubits calculate. See you there!

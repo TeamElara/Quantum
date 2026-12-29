@@ -1,0 +1,133 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.182
+Welcome back! You know the qubit. Now, how does a quantum computer calculate?
+
+00:00:05.602 --> 00:00:09.330
+The true answer is more beautiful, than what most people say about it.
+
+00:00:11.353 --> 00:00:16.302
+You can put many qubits into a superposition of all possible answers. Three
+
+00:00:16.302 --> 00:00:21.186
+qubits, for example, give eight answers at the same time. That sounds like
+
+00:00:21.186 --> 00:00:21.582
+magic!
+
+00:00:22.002 --> 00:00:26.002
+But if you measure now, you get only one of them, at random. You could have
+
+00:00:26.002 --> 00:00:26.748
+thrown a dice.
+
+00:00:28.772 --> 00:00:33.575
+The real trick is the one that you know from the double slit: interference!
+
+00:00:33.575 --> 00:00:38.186
+Amplitudes with the same sign add up. And amplitudes with opposite signs
+
+00:00:38.186 --> 00:00:38.634
+cancel.
+
+00:00:40.657 --> 00:00:45.452
+A quantum program is a list of steps, which change the amplitudes. A good
+
+00:00:45.452 --> 00:00:50.378
+program is made in such a way, that the wrong answers cancel, and the right
+
+00:00:50.378 --> 00:00:51.231
+answer grows.
+
+00:00:51.651 --> 00:00:55.850
+Look: step by step, the golden bar gets larger, and the others almost
+
+00:00:55.850 --> 00:00:56.459
+disappear.
+
+00:00:58.482 --> 00:01:03.273
+Only at the end, you measure. And now, the right answer comes out with a high
+
+00:01:03.273 --> 00:01:07.504
+probability. In our little example, it is about ninety five percent.
+
+00:01:07.924 --> 00:01:12.328
+To find such a clever program is difficult. So far, we know it only for
+
+00:01:12.328 --> 00:01:13.940
+certain kinds of problems.
+
+00:01:15.963 --> 00:01:20.872
+What will quantum computers help with? First of all, with molecules and new
+
+00:01:20.872 --> 00:01:25.780
+materials. For example, to find new medicines. And with very large numbers,
+
+00:01:25.780 --> 00:01:27.744
+which matter for secret codes.
+
+00:01:28.164 --> 00:01:32.508
+But they will not help you to write letters, or to watch videos. For that,
+
+00:01:32.508 --> 00:01:33.800
+your laptop is better.
+
+00:01:35.823 --> 00:01:40.593
+So why don’t we all have one at home? Because of day eleven! Any contact with
+
+00:01:40.593 --> 00:01:44.620
+the outside leaves a record, and this destroys the superposition.
+
+00:01:45.040 --> 00:01:49.916
+So the qubits must be protected extremely well. Many of them are colder than
+
+00:01:49.916 --> 00:01:52.290
+space! And still, they make mistakes.
+
+00:01:54.313 --> 00:01:58.922
+There is a way to correct these mistakes. But for one good qubit, you need
+
+00:01:58.922 --> 00:02:02.222
+many extra ones. Perhaps hundreds, or even thousands!
+
+00:02:02.642 --> 00:02:07.565
+The machines of today do impressive experiments. But for most uses, they are
+
+00:02:07.565 --> 00:02:11.839
+still too small. Nobody knows for sure, how fast this will change.
+
+00:02:13.862 --> 00:02:18.365
+Here is the common mistake. You will often read: a quantum computer tries
+
+00:02:18.365 --> 00:02:21.140
+every answer at once, and picks the best one.
+
+00:02:21.560 --> 00:02:25.967
+Now you know better. It uses interference, to make the good answers likely.
+
+00:02:27.990 --> 00:02:29.350
+Let's remember two things.
+
+00:02:29.770 --> 00:02:34.250
+One. The power comes from interference: wrong answers cancel, and right
+
+00:02:34.250 --> 00:02:35.071
+answers grow.
+
+00:02:35.491 --> 00:02:39.350
+Two. Quantum computers help with certain problems, but not with all.
+
+00:02:41.373 --> 00:02:45.970
+Your turn! Why is it not enough, to put all the answers into a superposition?
+
+00:02:46.390 --> 00:02:47.745
+Pause the video and think.
+
+00:02:52.165 --> 00:02:54.662
+Measuring would give just one of them, at random.
+
+00:02:55.082 --> 00:02:59.147
+Super! In the next video, we look at the best clocks in the world. See you
+
+00:02:59.147 --> 00:02:59.476
+there!
