@@ -16,6 +16,14 @@ The database enrolls signed-in learners in Beginner, allows each learner to read
 
 Course access lasts two calendar months from the enrollment timestamp, calculated in UTC. Free Beginner enrollment starts the period immediately. A future paid checkout must record the verified purchase timestamp as `enrolled_at`. Supabase blocks access to locked resources and new course activity at the deadline and keeps the learner's existing enrollment and checklist. Repeating free enrollment keeps the original deadline.
 
+## Course emails
+
+- A confirmed new enrollment queues one branded welcome email. The mail includes the first lesson, roadmap and the actual access deadline.
+- An optional checkbox at sign-in requests one Day 01 reminder. Supabase schedules it for 72 hours after that sign-in, checks for enrollment before sending, and honors the email’s unsubscribe link.
+- The `course-mail` Edge Function sends through the Team Elara Gmail mailbox over SMTP on port 465. Configure `COURSE_MAIL_FROM` with the mailbox address and `COURSE_MAIL_GMAIL_APP_PASSWORD` with its Google app password in Supabase Edge Function Secrets. `COURSE_MAIL_REPLY_TO` is optional. Keep these credentials out of the browser and repository.
+- Set `COURSE_MAIL_WORKER_KEY` in the function’s secrets, and the same value as `course_mail_worker_key` in Supabase Vault. The Vault value `course_mail_endpoint` points to `https://<project-ref>.supabase.co/functions/v1/course-mail`. Cron runs the queue worker every minute, and the enrollment trigger requests an immediate run.
+- The worker accepts `POST ?verify=1` with the worker-key header to verify the mailbox without sending a message. A job marked `review` may have reached the mailbox provider before a connection was lost. Check Gmail Sent before resending it.
+
 The build puts roadmap information in `dist/catalog.js` and private lesson material in the generated database seed. Serve `dist/` only. Keep the curriculum source files and the generated seed out of any public deployment. Access to the development repository also gives access to course scripts stored there.
 
 For the offline preview with video seeking, run `python3 serve.py` and open [the offline site](http://127.0.0.1:8080).

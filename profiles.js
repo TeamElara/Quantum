@@ -13,11 +13,13 @@ const emailForm = document.querySelector('#email-sign-in');
 const emailLogin = document.querySelector('#email-login');
 const emailAddress = document.querySelector('#sign-in-email');
 const accountStatus = document.querySelector('#account-status');
+const reminderConsent = document.querySelector('#course-reminder-consent');
 const cloud = globalThis.QuantumCloud;
 const sessionKey = 'quantum-in-four:session';
 const profilePrefix = 'quantum-in-four:profile:';
 let activeName = '';
 let creatingProfile = false;
+let savingReminderConsent = false;
 const activeLearnerId = () => cloud ? cloud.user?.id : activeName.toLowerCase();
 
 function profileKey(name) {
@@ -121,6 +123,7 @@ profileForm.addEventListener('submit', async (event) => {
 account.addEventListener('close', () => {
   profileForm.reset();
   emailForm.reset();
+  reminderConsent.checked = false;
 });
 switchMode.addEventListener('click', () => openAccount(!creatingProfile));
 document.querySelector('#login').addEventListener('click', () => openAccount(false));
@@ -151,14 +154,53 @@ async function runCloudSignIn(action, successMessage = '') {
   }
 }
 
+const reminderChoiceKey = 'quantum-in-four:pending-day-01-reminder';
+
+function rememberReminderConsent(address) {
+  try {
+    const storage = address ? localStorage : sessionStorage;
+    if (!reminderConsent.checked) {
+      storage.removeItem(reminderChoiceKey);
+      return;
+    }
+    storage.setItem(reminderChoiceKey, JSON.stringify({
+      address: address?.toLowerCase(),
+      deadline: Date.now() + 60 * 60 * 1000,
+    }));
+  } catch { /* A browser without storage can still sign in. */ }
+}
+
+async function syncReminderConsent() {
+  if (!cloud.user || cloud.loading || savingReminderConsent) return;
+  savingReminderConsent = true;
+  try {
+    const stores = [sessionStorage, localStorage];
+    for (const storage of stores) {
+      const saved = JSON.parse(storage.getItem(reminderChoiceKey) ?? 'null');
+      if (!saved) continue;
+      if (saved.deadline <= Date.now()) {
+        storage.removeItem(reminderChoiceKey);
+        continue;
+      }
+      if (saved.address && saved.address !== cloud.user?.email?.toLowerCase()) continue;
+      if (await cloud.enableCourseReminders()) storage.removeItem(reminderChoiceKey);
+    }
+  } catch { /* Leave a pending choice available after a temporary failure. */ }
+  finally { savingReminderConsent = false; }
+}
+
 if (cloud) {
   profileForm.hidden = switchMode.hidden = true;
   cloudSignIn.hidden = !cloud.configured;
   document.querySelector('#signup').hidden = true;
-  googleLogin.addEventListener('click', () => runCloudSignIn(cloud.signIn));
+  googleLogin.addEventListener('click', () => {
+    rememberReminderConsent();
+    void runCloudSignIn(cloud.signIn);
+  });
   emailForm.addEventListener('submit', event => {
     event.preventDefault();
     const email = emailAddress.value.trim();
+    rememberReminderConsent(email);
     void runCloudSignIn(() => cloud.signInWithEmail(email), 'Check your inbox. Open the sign-in link in this browser.');
   });
   window.addEventListener('cloudaccount', () => {
@@ -168,7 +210,9 @@ if (cloud) {
     renderAccount();
     if (activeName && !cloud.loading && account.open) account.close();
     window.dispatchEvent(new Event('profilechange'));
+    void syncReminderConsent();
   });
+  window.addEventListener('online', syncReminderConsent);
   window.addEventListener('cloudprogress', () => {
     showCloudStatus(cloud.writeError ? 'Checklist changes are waiting to sync.' : '');
   });

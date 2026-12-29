@@ -132,6 +132,7 @@ await rm(dist, { recursive: true, force: true });   // nothing from an older bui
 await mkdir(dist, { recursive: true });
 const files = [
   'index.html', 'auth-callback.html', 'auth-callback.js', 'resources.html', 'course.html', 'quantum.html', 'styles.css',
+  'email-preferences.html', 'email-preferences.js', 'course-email-banner.jpg',
   'app.js', 'profiles.js', 'plans.js', 'chapter-plan.js', 'checklist.js', 'menu.js',
   'resources-data.js', 'resources.js', 'sphere.js', 'writing.js', 'person.js', 'universe.js', 'scene.js',
   'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'footer.js', 'mascot.js', 'figures.js', 'notes.js', 'quiz.js', 'certificate.js', 'qubit.js',

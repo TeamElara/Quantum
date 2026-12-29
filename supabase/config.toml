@@ -11,3 +11,6 @@ additional_redirect_urls = ["http://localhost:3000/auth-callback.html"]
 # The function checks the learner's session itself, before it does anything else.
 [functions.qubit]
 verify_jwt = false
+
+[functions.course-mail]
+verify_jwt = false
