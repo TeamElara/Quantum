@@ -19,7 +19,7 @@ Course access lasts two calendar months from the enrollment timestamp, calculate
 ## Course emails
 
 - A confirmed new enrollment queues one branded welcome email. The mail includes the first lesson, roadmap and the actual access deadline.
-- Supabase schedules one Day 01 reminder 72 hours after the learner's first successful sign-in under this rule. It checks for enrollment before sending and honors the email’s unsubscribe link. Prior sign-ins are not backfilled.
+- Supabase schedules one Day 01 reminder three hours after the learner's first successful sign-in under this rule. It checks for enrollment before sending and honors the email’s unsubscribe link. Prior sign-ins are not backfilled.
 - The `course-mail` Edge Function sends through the Team Elara Gmail mailbox over SMTP on port 465. Configure `COURSE_MAIL_FROM` with the mailbox address and `COURSE_MAIL_GMAIL_APP_PASSWORD` with its Google app password in Supabase Edge Function Secrets. `COURSE_MAIL_REPLY_TO` is optional. Keep these credentials out of the browser and repository.
 - Set the Vault value `course_mail_endpoint` to `https://<project-ref>.supabase.co/functions/v1/course-mail`. Cron runs the queue worker every minute, and the enrollment trigger requests an immediate run. Each worker call uses a single-use ticket that expires after 60 seconds.
 - An operator can set `COURSE_MAIL_WORKER_KEY` as an Edge Function secret and use it as the `x-course-mail-key` header on `POST ?verify=1` to verify the mailbox without sending a message. A job marked `review` may have reached the mailbox provider before a connection was lost. Check Gmail Sent before resending it.

@@ -10,13 +10,14 @@ const migrations = [
   '20261229074704_course_access_expiry.sql',
   '20261229095727_course_email_automation.sql',
   '20261229144935_automatically_schedule_course_reminders.sql',
+  '20261229150708_send_course_reminder_after_three_hours.sql',
 ];
 const ids = Array.from({ length: 8 }, (_, index) => `10000000-0000-4000-8000-00000000000${index + 1}`);
 const [learner, reminder, recent, enrolled, optedOut, interrupted, unverified, newLearner] = ids;
-const [base, admin, expiry, mail, automatic] = await Promise.all(migrations.map(name =>
+const [base, admin, expiry, mail, automatic, threeHours] = await Promise.all(migrations.map(name =>
   readFile(new URL(`../supabase/migrations/${name}`, import.meta.url), 'utf8')));
 
-test('server sign-in schedules one reminder, waits three days and respects enrollment and unsubscribe', async () => {
+test('server sign-in schedules one reminder, waits three hours and respects enrollment and unsubscribe', async () => {
   const db = new PGlite();
   try {
     await db.exec(`
@@ -52,21 +53,32 @@ test('server sign-in schedules one reminder, waits three days and respects enrol
     const claim = async () => (await db.query('select public.claim_course_email() as job')).rows[0].job;
     const finish = (job, outcome) => db.query('select public.finish_course_email($1,$2,$3)', [job.id, job.attempt, outcome]);
 
-    await signIn(learner, 73);
+    // Two pending reminders predate the change. Their original sign-in times still apply.
+    await signIn(reminder, 5);
+    await signIn(recent, 1);
+    await signIn(optedOut, 1);
+    await db.query("update quantum_private.course_email_queue set attempts=1, outcome='retry' where user_id=$1", [optedOut]);
+    const retryDue = (await db.query('select due_at from quantum_private.course_email_queue where user_id=$1', [optedOut])).rows[0].due_at;
+    await db.exec(threeHours);
+    assert.deepEqual((await db.query('select due_at from quantum_private.course_email_queue where user_id=$1', [optedOut])).rows[0].due_at, retryDue);
+
+    await signIn(learner, 4);
     await login(learner);
     await assert.rejects(db.query('select * from quantum_private.course_email_queue'), /permission denied/);
     await assert.rejects(claim(), /permission denied/);
     await db.exec('select public.enroll_in_beginner(); select public.enroll_in_beginner()');
 
-    for (const [id, hours] of [[reminder,74], [recent,24], [enrolled,73], [optedOut,73], [interrupted,73], [unverified,73]]) {
+    for (const [id, hours] of [[enrolled, 4], [interrupted, 4], [unverified, 4]]) {
       await signIn(id, hours);
     }
     await db.exec('set role supabase_auth_admin');
     await db.query("insert into auth.users values ($1,'new@example.test',now(),now(),'{}')", [newLearner]);
     await db.exec('reset role');
     const [{ token }] = (await db.query('select unsubscribe_token as token from quantum_private.course_reminder_preferences where user_id=$1', [optedOut])).rows;
-    const [pending] = (await db.query("select due_at = sign_in.last_sign_in_at + interval '72 hours' as correct, due_at > now() as still_waiting from quantum_private.course_email_queue join auth.users sign_in on sign_in.id = user_id where user_id=$1", [recent])).rows;
+    const [pending] = (await db.query("select due_at = sign_in.last_sign_in_at + interval '3 hours' as correct, due_at > now() as still_waiting from quantum_private.course_email_queue join auth.users sign_in on sign_in.id = user_id where user_id=$1", [recent])).rows;
     assert.deepEqual(pending, { correct: true, still_waiting: true });
+    const [firstSignIn] = (await db.query("select due_at = last_sign_in_at + interval '3 hours' as correct from quantum_private.course_email_queue join auth.users on auth.users.id = user_id where user_id=$1", [newLearner])).rows;
+    assert.deepEqual(firstSignIn, { correct: true });
     await signIn(reminder, 0);
     await signIn(recent, 0);
 
