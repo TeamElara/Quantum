@@ -1,0 +1,157 @@
+WEBVTT
+
+00:00:00.600 --> 00:00:05.705
+Hello, and welcome to day fifteen! Last time, we added amplitudes with plus
+
+00:00:05.705 --> 00:00:06.795
+and minus signs.
+
+00:00:07.215 --> 00:00:10.739
+Today, we learn a picture that makes this very easy: arrows.
+
+00:00:12.259 --> 00:00:17.424
+Plus and minus are only two special cases. Two waves can be exactly in step.
+
+00:00:17.424 --> 00:00:19.803
+Or they can be exactly out of step.
+
+00:00:20.223 --> 00:00:24.325
+But they can also be a little out of step. How do we add the amplitudes then?
+
+00:00:25.845 --> 00:00:30.672
+So, we draw each amplitude as an arrow. The length of the arrow is the size of
+
+00:00:30.672 --> 00:00:31.538
+the amplitude.
+
+00:00:31.958 --> 00:00:36.056
+And the direction of the arrow is its phase, just like the hand of a clock.
+
+00:00:37.576 --> 00:00:41.768
+How do we add two arrows? Draw the first one. Then put the second one where
+
+00:00:41.768 --> 00:00:42.830
+the first one ends.
+
+00:00:43.250 --> 00:00:45.770
+Now draw a new arrow, from the start to the end.
+
+00:00:46.190 --> 00:00:49.612
+And square the length of this new arrow. That is the probability!
+
+00:00:51.132 --> 00:00:54.057
+Take two arrows of the same length, and call this length a.
+
+00:00:54.477 --> 00:00:59.193
+If they point the same way, the sum is twice as long. And squared, we get four
+
+00:00:59.193 --> 00:01:01.007
+times the square of one arrow.
+
+00:01:01.427 --> 00:01:04.509
+If they meet at a right angle, we get two times this square.
+
+00:01:04.929 --> 00:01:08.835
+And if they point against each other, they cancel. The result is zero.
+
+00:01:10.355 --> 00:01:14.801
+Let’s try it with numbers. Both arrows have a length of zero point five, and
+
+00:01:14.801 --> 00:01:16.907
+there is a right angle between them.
+
+00:01:17.327 --> 00:01:22.320
+At a right angle, we can simply add the squares. Zero point two five, plus
+
+00:01:22.320 --> 00:01:25.018
+zero point two five, is zero point five.
+
+00:01:25.438 --> 00:01:27.167
+So the probability is one half.
+
+00:01:28.687 --> 00:01:33.207
+Now we can explain the stripes! An electron can take the left slit, or the
+
+00:01:33.207 --> 00:01:35.407
+right slit. So there are two arrows.
+
+00:01:35.827 --> 00:01:40.206
+In the middle, both paths are equally long. The arrows point the same way: a
+
+00:01:40.206 --> 00:01:41.013
+bright stripe.
+
+00:01:41.433 --> 00:01:45.873
+Move a little to the side. One path gets longer, so its arrow turns a bit
+
+00:01:45.873 --> 00:01:47.759
+more, and the sum gets shorter.
+
+00:01:48.179 --> 00:01:52.390
+When the arrows are opposite, we get a dark stripe. And after one full turn,
+
+00:01:52.390 --> 00:01:53.443
+it is bright again.
+
+00:01:54.963 --> 00:01:59.204
+And what if there is a detector at the slits? Then there is a record, and we
+
+00:01:59.204 --> 00:02:00.487
+cannot join the arrows.
+
+00:02:00.907 --> 00:02:05.376
+We square each arrow alone, and then we add. The result is two times the
+
+00:02:05.376 --> 00:02:07.363
+square of one arrow, everywhere.
+
+00:02:07.783 --> 00:02:10.166
+No bright, no dark. The stripes are gone.
+
+00:02:11.686 --> 00:02:16.067
+Here is a common mistake. People think that at a dark stripe, electrons from
+
+00:02:16.067 --> 00:02:18.950
+the left and from the right crash into each other.
+
+00:02:19.370 --> 00:02:24.635
+No! Even one single electron never lands there. Both arrows belong to the same
+
+00:02:24.635 --> 00:02:26.390
+electron, and they cancel.
+
+00:02:27.910 --> 00:02:29.322
+Let's remember three things.
+
+00:02:29.742 --> 00:02:34.077
+One. The length of the arrow is the size, and its direction is the phase.
+
+00:02:34.497 --> 00:02:37.302
+Two. Join the arrows, and square the length of the sum.
+
+00:02:37.722 --> 00:02:41.661
+Three. If there is a record, square each arrow first. Then there are no
+
+00:02:41.661 --> 00:02:42.105
+stripes.
+
+00:02:43.625 --> 00:02:48.192
+Your turn! Two arrows have the same length, and point in opposite directions.
+
+00:02:48.192 --> 00:02:49.615
+What is the probability?
+
+00:02:50.035 --> 00:02:51.389
+Pause the video and think.
+
+00:02:55.809 --> 00:03:00.677
+It is zero. The arrows cancel, so the sum has no length. And zero squared is
+
+00:03:00.677 --> 00:03:00.997
+zero.
+
+00:03:01.417 --> 00:03:05.563
+Great! In the next video, we find out what happens when we measure. See you
+
+00:03:05.563 --> 00:03:05.895
+there!
