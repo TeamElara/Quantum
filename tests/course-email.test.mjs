@@ -9,59 +9,71 @@ const migrations = [
   '20261228104156_learner_admin_dashboard.sql',
   '20261229074704_course_access_expiry.sql',
   '20261229095727_course_email_automation.sql',
+  '20261229144935_automatically_schedule_course_reminders.sql',
 ];
-const ids = Array.from({ length: 6 }, (_, index) => `10000000-0000-4000-8000-00000000000${index + 1}`);
-const [learner, reminder, recent, enrolled, optedOut, interrupted] = ids;
-const [base, admin, expiry, mail] = await Promise.all(migrations.map(name =>
+const ids = Array.from({ length: 8 }, (_, index) => `10000000-0000-4000-8000-00000000000${index + 1}`);
+const [learner, reminder, recent, enrolled, optedOut, interrupted, unverified, newLearner] = ids;
+const [base, admin, expiry, mail, automatic] = await Promise.all(migrations.map(name =>
   readFile(new URL(`../supabase/migrations/${name}`, import.meta.url), 'utf8')));
 
-test('course mail queues once, waits three days, checks enrollment and stays private', async () => {
+test('server sign-in schedules one reminder, waits three days and respects enrollment and unsubscribe', async () => {
   const db = new PGlite();
   try {
     await db.exec(`
-      create role anon; create role authenticated; create role service_role;
+      create role anon; create role authenticated; create role service_role; create role supabase_auth_admin;
       create schema auth;
       create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz,
         last_sign_in_at timestamptz, raw_user_meta_data jsonb);
       create function auth.uid() returns uuid language sql stable as
         $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
       grant usage on schema auth to authenticated;
+      grant usage on schema auth to supabase_auth_admin;
+      grant select, insert, update on auth.users to supabase_auth_admin;
     `);
-    for (const [index, id] of ids.entries()) {
-      await db.query(`insert into auth.users values ($1,$2,now(),now()-($3::int * interval '1 hour'),$4)`,
-        [id, `learner${index}@example.test`, index === 2 ? 24 : index === 1 ? 74 : 73, { given_name: 'Alex' }]);
+    for (const [index, id] of ids.slice(0, -1).entries()) {
+      await db.query(`insert into auth.users values ($1,$2,case when $3::boolean then now() end,now()-interval '7 days',$4)`,
+        [id, `learner${index}@example.test`, id !== unverified, { given_name: 'Alex' }]);
     }
     for (const sql of [base, admin, expiry]) await db.exec(sql);
     await db.query("insert into public.course_enrollments (user_id,course_id) values ($1,'beginner')", [enrolled]);
     await db.exec(mail);
+    await db.exec(automatic);
     assert.equal((await db.query('select count(*) as count from quantum_private.course_email_queue')).rows[0].count, 0);
 
     const login = async id => {
       await db.exec('reset role; set role authenticated');
       await db.query("select set_config('request.jwt.claim.sub',$1,false)", [id]);
     };
-    const optIn = () => db.query('select public.set_course_reminders(true)');
+    const signIn = async (id, hoursAgo) => {
+      await db.exec('reset role; set role supabase_auth_admin');
+      await db.query("update auth.users set last_sign_in_at=now()-($2::int * interval '1 hour') where id=$1", [id, hoursAgo]);
+      await db.exec('reset role');
+    };
     const claim = async () => (await db.query('select public.claim_course_email() as job')).rows[0].job;
     const finish = (job, outcome) => db.query('select public.finish_course_email($1,$2,$3)', [job.id, job.attempt, outcome]);
 
+    await signIn(learner, 73);
     await login(learner);
     await assert.rejects(db.query('select * from quantum_private.course_email_queue'), /permission denied/);
     await assert.rejects(claim(), /permission denied/);
-    await optIn();
     await db.exec('select public.enroll_in_beginner(); select public.enroll_in_beginner()');
 
-    for (const id of [reminder, recent, enrolled, optedOut, interrupted]) {
-      await login(id);
-      await optIn();
-      await optIn();
+    for (const [id, hours] of [[reminder,74], [recent,24], [enrolled,73], [optedOut,73], [interrupted,73], [unverified,73]]) {
+      await signIn(id, hours);
     }
+    await db.exec('set role supabase_auth_admin');
+    await db.query("insert into auth.users values ($1,'new@example.test',now(),now(),'{}')", [newLearner]);
     await db.exec('reset role');
     const [{ token }] = (await db.query('select unsubscribe_token as token from quantum_private.course_reminder_preferences where user_id=$1', [optedOut])).rows;
     const [pending] = (await db.query("select due_at = sign_in.last_sign_in_at + interval '72 hours' as correct, due_at > now() as still_waiting from quantum_private.course_email_queue join auth.users sign_in on sign_in.id = user_id where user_id=$1", [recent])).rows;
     assert.deepEqual(pending, { correct: true, still_waiting: true });
+    await signIn(reminder, 0);
+    await signIn(recent, 0);
 
     await db.exec('set role service_role');
     await db.query('select public.unsubscribe_course_reminders($1)', [token]);
+    await signIn(optedOut, 0);
+    await db.exec('set role service_role');
     const welcome = await claim();
     assert.equal(welcome.kind, 'welcome');
     assert.equal(welcome.course, 'beginner');
@@ -89,6 +101,7 @@ test('course mail queues once, waits three days, checks enrollment and stays pri
       { user_id: recent, kind: 'reminder', state: 'pending', outcome: null },
       { user_id: optedOut, kind: 'reminder', state: 'skipped', outcome: 'unsubscribed' },
       { user_id: interrupted, kind: 'reminder', state: 'review', outcome: 'delivery_unknown' },
+      { user_id: newLearner, kind: 'reminder', state: 'pending', outcome: null },
     ]);
   } finally { await db.close(); }
 });

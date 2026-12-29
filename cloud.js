@@ -259,13 +259,6 @@ async function recordVideoProgress(details) {
   if (error) throw error;
 }
 
-async function enableCourseReminders() {
-  if (!user) return false;
-  const version = generation;
-  const { error } = await client.rpc('set_course_reminders', { p_enabled: true });
-  return version === generation && !error;
-}
-
 async function adminRequest(operation, args) {
   if (!user) throw new Error('Sign in to view the learner dashboard.');
   const version = generation;
@@ -356,7 +349,6 @@ globalThis.QuantumCloud = {
   get writeError() { return writeError; },
   start, signIn, signInWithEmail, completeSignIn, signOut, enrollBeginner, syncAccount, loadContent, markComplete, askQubit, qubitAnswers,
   recordVideoProgress,
-  enableCourseReminders,
   adminLearners: (search, offset) => adminRequest('admin_learners', { p_search: search, p_offset: offset }),
   adminLearnerActivity: id => adminRequest('admin_learner_activity', { p_user_id: id }),
   isEnrolled, enrollmentDeadline,

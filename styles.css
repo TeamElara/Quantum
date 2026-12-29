@@ -700,7 +700,6 @@ dialog h2 { padding-right: 40px; font-size: 26px; line-height: 1.15; letter-spac
 #profile-form input, #email-sign-in input { min-width: 0; height: 52px; margin-bottom: 8px; padding: 0 16px; border: 1.5px solid #555; border-radius: 10px; background: transparent; }
 #profile-form input::placeholder { color: #8b8b87; opacity: 1; }
 #cloud-sign-in .btn { width: 100%; }
-.course-reminder-consent { margin-bottom: 14px; color: var(--quiet); font-size: 14px; }
 .account-divider { display: flex; align-items: center; gap: 12px; margin-block: 12px; color: var(--quiet); font-size: 14px; }
 .account-divider::before, .account-divider::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
 #account-status { margin-top: 12px; color: var(--quiet); font-size: 16px; }
