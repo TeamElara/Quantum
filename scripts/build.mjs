@@ -2,6 +2,7 @@ import { cp, mkdir, readdir, readFile, rm, unlink, writeFile } from 'node:fs/pro
 import { fileURLToPath } from 'node:url';
 import { runInContext, createContext } from 'node:vm';
 import { build } from 'esbuild';
+import { courseMediaPaths, privateMediaPrefix } from '../supabase/functions/_shared/course-media.js';
 
 const root = new URL('../', import.meta.url);
 const dist = new URL('dist/', root);
@@ -63,6 +64,9 @@ for (const course of courses) {
       for (const kind of ['videos', 'animations']) {
         if (!media[kind]) continue;
         for (const item of media[kind]) trackMediaAssets(course.id, item);
+        if (course.id !== 'beginner' && media[kind].length) {
+          throw new Error(`Paid videos must be assigned to a private lecture: ${mediaKey}`);
+        }
         publicChapterMedia[mediaKey][kind] = media[kind].map(withoutCaptions);
         captions[kind] = await Promise.all(media[kind].map(item => captionText(item.captions)));
       }
@@ -91,6 +95,13 @@ for (const course of courses) {
       const media = source && withoutCaptions(source);
       if (media) {
         trackMediaAssets(course.id, media);
+        if (course.id !== 'beginner' && (media.video || media.poster || media.animation)) {
+          const paths = courseMediaPaths(course.id, d + 1, i + 1);
+          if (media.video !== privateMediaPrefix + paths.video ||
+              (media.poster && media.poster !== privateMediaPrefix + paths.poster) || media.animation) {
+            throw new Error(`Paid lecture media must use its private video or poster path: ${mediaKey}`);
+          }
+        }
         publicLectureMedia[mediaKey] = media;
       }
       const captions = await captionText(source?.captions);
@@ -137,7 +148,7 @@ const files = [
   'resources-data.js', 'resources.js', 'sphere.js', 'writing.js', 'person.js', 'universe.js', 'scene.js',
   'steps.js', 'roadmap.js', 'home.js', 'daily.js', 'motion.js', 'footer.js', 'mascot.js', 'figures.js', 'notes.js', 'quiz.js', 'certificate.js', 'qubit.js',
 ];
-const hostedFiles = ['admin.html', 'admin.css', 'admin.js', 'watch-analytics.js'];
+const hostedFiles = ['admin.html', 'admin.css', 'admin.js', 'watch-analytics.js', 'private-media-player.js'];
 const generatedFiles = ['catalog.js', 'cloud-config.js', 'cloud.js', 'cloud.js.LEGAL.txt', 'media', ...hostedFiles];
 const unexpected = (await readdir(dist)).filter(name => !files.includes(name) && !generatedFiles.includes(name));
 if (unexpected.length) throw new Error(`Unexpected files in dist/: ${unexpected.join(', ')}`);
@@ -166,6 +177,7 @@ html = html.replace('  <script src="chapter-plan.js" defer></script>', [
 ].join('\n'));
 html = html.replace('  <script src="app.js" defer></script>', [
   '  <script src="app.js" defer></script>',
+  '  <script src="private-media-player.js" defer></script>',
   '  <script src="watch-analytics.js" defer></script>',
 ].join('\n'));
 if (privateScripts.some(name => html.includes(`src="${name}"`))) throw new Error('A private content script is still referenced');

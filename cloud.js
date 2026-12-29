@@ -314,6 +314,20 @@ async function loadContent(course, resource) {
   return data.payload;
 }
 
+async function signedLectureMedia(course, day, lecture) {
+  if (!user) throw new Error('Sign in to watch this video.');
+  const version = generation;
+  const { data, error } = await client.functions.invoke('course-media', { body: { course, day, lecture } });
+  if (version !== generation) throw new Error('Your session changed. Please sign in again.');
+  if (error) {
+    const status = error.context?.status;
+    if (status === 401 || status === 403) throw new Error('This video is unavailable for your account.');
+    if (status === 404) throw new Error('This video has not been uploaded yet.');
+    throw new Error('Could not load this video.');
+  }
+  return data;
+}
+
 // Is Qubit's server there? It turns this request down, but only if it exists.
 const qubitAnswers = () => fetch(new URL('/functions/v1/qubit', config.url)).then((response) => response.status === 405, () => false);
 
@@ -348,7 +362,7 @@ globalThis.QuantumCloud = {
   get accountError() { return accountError; },
   get writeError() { return writeError; },
   start, signIn, signInWithEmail, completeSignIn, signOut, enrollBeginner, syncAccount, loadContent, markComplete, askQubit, qubitAnswers,
-  recordVideoProgress,
+  recordVideoProgress, signedLectureMedia,
   adminLearners: (search, offset) => adminRequest('admin_learners', { p_search: search, p_offset: offset }),
   adminLearnerActivity: id => adminRequest('admin_learner_activity', { p_user_id: id }),
   isEnrolled, enrollmentDeadline,

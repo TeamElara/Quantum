@@ -704,6 +704,27 @@ function lectureSteps(id, lectureNumber) {
   return steps;
 }
 
+const isPrivateLectureVideo = (media) => media?.video?.startsWith('private-media/');
+
+function showDailyVideo(course, day, lecture) {
+  const media = lectureMedia[`${course}/${day}/${lecture}`];
+  if (!isPrivateLectureVideo(media)) return renderLectureMedia(course, day, lecture);
+  const slot = document.querySelector('#lecture-media');
+  const bar = document.querySelector('#media-bar');
+  slot.parentElement.classList.add('has-media');
+  bar.innerHTML = '<span>Video</span><span class="auto-note" id="video-note"></span>';
+  showPrivateDailyVideo(slot, media, course, day, lecture);
+}
+
+function showPrivateDailyVideo(container, media, course, day, lecture) {
+  if (!globalThis.QuantumCloud || typeof mountPrivateCourseVideo !== 'function') {
+    container.textContent = 'Sign in on the hosted site to watch this video.';
+    return;
+  }
+  const title = dailyCourses[course][day - 1].lectures[lecture - 1].title;
+  mountPrivateCourseVideo(container, { course, day, lecture, title, media, label: document.querySelector('#video-note') });
+}
+
 function renderDaily(course, dayNumber, lectureNumber, reading) {
   Object.assign(play, { course, day: dayNumber, lecture: lectureNumber, steps: lectureSteps(course.id, lectureNumber), answered: false, reading });
   // Going back should land where the previous lecture ended, not at its start
@@ -716,7 +737,7 @@ function renderDaily(course, dayNumber, lectureNumber, reading) {
   document.querySelector('#day-head').innerHTML = written ? `<p class="chapter-meta">${topicName(dayNumber)} of ${COURSE_DAYS}</p><p class="day-title">${escaped(day.title)}</p>` : '';
   document.querySelector('#day-aside').innerHTML = written ? lectureList(course, dayNumber) : '';
   if (!written || mediaHidden) { clearLectureMedia(); document.querySelector('#media-bar').replaceChildren(); }
-  else renderLectureMedia(course.id, dayNumber, lectureNumber);
+  else showDailyVideo(course.id, dayNumber, lectureNumber);
   document.querySelectorAll('#day-aside li')[lectureNumber - 1]?.classList.add('is-here');
   player.innerHTML = `
     <div class="player-top">
@@ -733,7 +754,19 @@ function renderDaily(course, dayNumber, lectureNumber, reading) {
       <button type="button" class="btn btn-primary" id="player-next"></button>
       ${written ? '<button type="button" class="btn btn-quiet ask-qubit" id="ask-qubit" aria-label="Ask Qubit about this lecture"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4.5 11V4.5l4.3 2.9h6.4l4.3-2.9V11a7.5 7.5 0 0 1-15 0Z"/><path d="M9 11.2v.6M15 11.2v.6"/></svg><span>Ask Qubit</span></button>' : '<span class="key-hint" aria-hidden="true">or press space</span>'}
     </div>`;
-  document.querySelector('#media-toggle')?.addEventListener('click', () => toggleMedia(course.id, dayNumber, lectureNumber));
+  document.querySelector('#media-toggle')?.addEventListener('click', () => {
+    if (!isPrivateLectureVideo(lectureMedia[`${course.id}/${dayNumber}/${lectureNumber}`])) {
+      toggleMedia(course.id, dayNumber, lectureNumber);
+      return;
+    }
+    mediaHidden = !mediaHidden;
+    try { localStorage.setItem(mediaChoiceKey, mediaHidden ? 'hidden' : 'shown'); } catch { /* Kept for this visit. */ }
+    if (mediaHidden) {
+      clearLectureMedia();
+      document.querySelector('#media-bar').replaceChildren();
+    } else showDailyVideo(course.id, dayNumber, lectureNumber);
+    showMediaChoice();
+  });
   if (written) showMediaChoice();
   document.querySelector('#player-back').addEventListener('click', playBack);
   document.querySelector('#player-next').addEventListener('click', playNext);
@@ -749,6 +782,7 @@ function renderStep() {
   const current = reading?.lecture ?? today.lectures[lecture - 1];
   const guide = reading?.guide ?? monthlyGuides[course.id]?.[day - 1];
   const media = reading?.media ?? lectureMedia[`${course.id}/${day}/${lecture}`];
+  const privateVideo = isPrivateLectureVideo(media);
   const kind = steps[step];
   const card = document.querySelector('#card');
   const title = `<h1 tabindex="-1">${escaped(current.title)}</h1>`;
@@ -758,8 +792,10 @@ function renderStep() {
     html = `<h1 tabindex="-1">${escaped(today.title)}</h1>${sentences(guide.goal)}`;
     label = 'Begin';
   } else if (kind === 'idea') {
+    const video = privateVideo ? '<div id="private-lecture-video"></div>'
+      : media?.video ? `<video controls preload="metadata" src="${escaped(media.video)}"></video>` : '';
     html = `${title}${sentences(current.reading)}
-      ${media?.video ? `<video controls preload="metadata" src="${escaped(media.video)}"></video><p class="auto-note" id="video-note"></p>` : ''}
+      ${video ? `${video}<p class="auto-note" id="video-note"></p>` : ''}
       ${media?.resources?.length ? `<ul class="media-links">${media.resources.map(resource => `<li><a href="${escaped(resource.url)}">${escaped(resource.title)}</a></li>`).join('')}</ul>` : ''}`;
   } else if (kind === 'notes') {
     html = lectureNotes(course.id, day, lecture, current);
@@ -785,6 +821,8 @@ function renderStep() {
   if (kind === 'notes') followNotes(course, day, lecture);
   const video = card.querySelector('video');
   if (video) followLecture(video, card.querySelector('#video-note'), course.id, day, lecture);
+  const privateContainer = card.querySelector('#private-lecture-video');
+  if (privateContainer) showPrivateDailyVideo(privateContainer, { ...media, captions: lectureMedia[`${course.id}/${day}/${lecture}`]?.captions }, course.id, day, lecture);
   document.querySelector('#player-next').textContent = label;
   document.querySelector('#player-back').hidden = step === 0 && lecture === 1 && day === 1;
   // The galaxy lights up as the day goes on, and is whole when all four lectures are done

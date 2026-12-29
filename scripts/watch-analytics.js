@@ -58,7 +58,7 @@
     if (!route) return;
     const [, course, day, lecture = '1'] = route;
     const src = lectureMedia[`${course}/${day}/${lecture}`]?.video;
-    if (!src || video.getAttribute('src') !== src) return;
+    if (!src || (video.dataset.courseMedia ?? video.getAttribute('src')) !== src) return;
     const live = Array.from({ length: video.played.length }, (_, i) => [video.played.start(i), video.played.end(i)]);
     const duration = Math.round(video.duration * 1000);
     const ranges = mergeRanges([...savedRanges(`profile:${learner}`, src), ...live]).map(([start, end]) => [

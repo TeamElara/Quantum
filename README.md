@@ -16,6 +16,22 @@ The database enrolls signed-in learners in Beginner, allows each learner to read
 
 Course access lasts two calendar months from the enrollment timestamp, calculated in UTC. Free Beginner enrollment starts the period immediately. A future paid checkout must record the verified purchase timestamp as `enrolled_at`. Supabase blocks access to locked resources and new course activity at the deadline and keeps the learner's existing enrollment and checklist. Repeating free enrollment keeps the original deadline.
 
+## Private course videos
+
+The private **course-media** Storage bucket holds paid lecture videos and posters. To add Intermediate Day 1 Lecture 1, upload `intermediate/intermediate-1-1.mp4` and `intermediate/intermediate-1-1.jpg` to the bucket. Use `cacheControl: '0'` on uploads to avoid serving expired signed URLs from cache. Keep the bucket private.
+
+In local `media.js`, set:
+
+```js
+'intermediate/1/1': {
+  video: 'private-media/intermediate/intermediate-1-1.mp4',
+  poster: 'private-media/intermediate/intermediate-1-1.jpg',
+  captions: 'media/intermediate-1-1.vtt',
+},
+```
+
+Omit `captions` when there is no WebVTT file. The build puts captions and notes in the seed and keeps the paid video and poster out of `dist/`. The `course-media` Edge Function checks the signed-in account and enrollment deadline before issuing a link for up to ten minutes. A signed-in learner can watch Day 1 Lecture 1 as a preview. Upload the private media and load the Intermediate seed before pushing the matching course content on a private repo.
+
 ## Course emails
 
 - A confirmed new enrollment queues one branded welcome email. The mail includes the first lesson, roadmap and the actual access deadline.
