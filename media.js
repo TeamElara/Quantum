@@ -111,4 +111,8 @@ const lectureMedia = {
   'beginner/23/2': { video: 'media/beginner-23-2.mp4', captions: 'media/beginner-23-2.vtt', poster: 'media/beginner-23-2.jpg' },
   'beginner/23/3': { video: 'media/beginner-23-3.mp4', captions: 'media/beginner-23-3.vtt', poster: 'media/beginner-23-3.jpg' },
   'beginner/23/4': { video: 'media/beginner-23-4.mp4', captions: 'media/beginner-23-4.vtt', poster: 'media/beginner-23-4.jpg' },
+  'beginner/24/1': { video: 'media/beginner-24-1.mp4', captions: 'media/beginner-24-1.vtt', poster: 'media/beginner-24-1.jpg' },
+  'beginner/24/2': { video: 'media/beginner-24-2.mp4', captions: 'media/beginner-24-2.vtt', poster: 'media/beginner-24-2.jpg' },
+  'beginner/24/3': { video: 'media/beginner-24-3.mp4', captions: 'media/beginner-24-3.vtt', poster: 'media/beginner-24-3.jpg' },
+  'beginner/24/4': { video: 'media/beginner-24-4.mp4', captions: 'media/beginner-24-4.vtt', poster: 'media/beginner-24-4.jpg' },
 };
